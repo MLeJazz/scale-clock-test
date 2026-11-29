@@ -271,6 +271,7 @@
         #grids-root .gr-bar.gr-now { border-color: #34d399; }
         #grids-root .gr-slot.gr-now.gr-sel { border-color: #34d399; }
         #grids-root .gr-cn { font-size: 1rem; font-weight: 800; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+        @media (max-width: 430px) { #grids-root .gr-slot:not(:only-child) .gr-cn { font-size: .86rem; } #grids-root .gr-slot:not(:only-child) { padding-left: .1rem; padding-right: .1rem; } }
         #grids-root .gr-rest .gr-cn { color: #94a3b8; font-weight: 500; }
         #grids-root .gr-rn { font-size: .68rem; color: #cbd5e1; }
         #grids-root .gr-scn { font-size: .62rem; color: #6ee7b7; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -292,6 +293,23 @@
         #grids-root .gr-sc.gr-chosen { border-color: #34d399; }
         #grids-root .gr-sc-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .5rem; color: #f8fafc; font-size: .9rem; }
         #grids-root .gr-ok { color: #6ee7b7; font-size: .75rem; font-weight: 700; }
+        /* L'enveloppe de l'app coupe ses coins avec overflow:hidden, ce qui empêche tout élément collant : « clip » coupe pareil sans créer de zone de défilement */
+        @supports (overflow: clip) { .max-w-6xl.mx-auto.bg-slate-800.rounded-xl.shadow-2xl { overflow: clip; } }
+        /* Suivi en direct : bandeau collé en haut de l'écran pendant la lecture */
+        #grids-root .gr-live { position: sticky; top: max(.3rem, env(safe-area-inset-top)); z-index: 30; border-color: #34d399; background: #064e3b; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+        #grids-root .gr-live[hidden] { display: none; }
+        #grids-root .gr-live-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; }
+        #grids-root .gr-live-chord { font-size: 1.7rem; font-weight: 800; color: #fff; line-height: 1.15; }
+        #grids-root .gr-live-sc { font-size: 1rem; font-weight: 700; color: #6ee7b7; }
+        #grids-root .gr-live-cnt { font-size: .8rem; font-weight: 700; color: #fcd34d; text-transform: uppercase; letter-spacing: .04em; }
+        #grids-root .gr-live-notes .gr-line { font-size: 1.45rem; line-height: 1.5; margin: .2rem 0 0; display: flex; flex-wrap: wrap; gap: .1rem .65rem; color: #cbd5e1; }
+        #grids-root .gr-live-notes .gr-ct { color: #fff; font-weight: 800; }
+        #grids-root .gr-live-notes .gr-av { color: #fcd34d; }
+        #grids-root .gr-live-cell { margin-top: .3rem; font-size: 1.1rem; color: #fde68a; }
+        #grids-root .gr-live-cell b { color: #fff; letter-spacing: .03em; }
+        #grids-root .gr-live-next { margin-top: .35rem; font-size: .9rem; color: #d1fae5; }
+        #grids-root .gr-live-next .gr-live-chord { font-size: 1rem; font-weight: 700; }
+        #grids-root .gr-live-next .gr-live-sc { font-size: .85rem; }
         #grids-root .gr-no5 { color: #c4b5fd; font-size: .72rem; font-weight: 700; }
         #grids-root .gr-star { color: #fcd34d; font-size: .72rem; font-weight: 700; }
         #grids-root .gr-auto { color: #94a3b8; font-size: .72rem; }
@@ -747,6 +765,7 @@
             <div id="grids-root">
                 <section class="gr-card"><h3 class="sr-only"><span class="fr">Réglages de la grille</span><span class="en">Chart settings</span></h3><div id="gr-head"></div></section>
                 <section class="gr-card"><h3 class="sr-only"><span class="fr">Lecture</span><span class="en">Playback</span></h3><div id="gr-bar"></div></section>
+                <section class="gr-card gr-live" id="gr-live" hidden aria-label="Suivi en direct / Live follow"></section>
                 <section class="gr-card"><h3 class="sr-only"><span class="fr">La grille</span><span class="en">The chart</span></h3><div id="gr-grid"></div></section>
                 <section class="gr-card" id="gr-edit"></section>
                 <section class="gr-card" id="gr-compat"></section>
@@ -5924,7 +5943,14 @@ const GR_TPL = [
     { id: 'giant', fr: 'Giant Steps, Coltrane (16 mesures, tonalité d\'origine : Si)', en: 'Giant Steps, Coltrane (16 bars, original key: B)', k: 'maj', root: 11, giant: true }
 ];
 
-const GR = { g: null, sel: { b: 0, i: 0 }, set: { bpm: 80, loop: true, count: true, click: true, style: 'padbass', over: 'off', mode: 'notes', written: false, fn: 0, named: true, no5: true, shown: 24 }, play: null, saved: [], msg: '', tplId: 'ii-v-i', tplRoot: 0 };
+// Cellule 1-2-3-5 du cours (chapitre 7) : 24 permutations, classées en 4 groupes selon la note de départ
+const GR_PERM_NOTE = { '1235': ['arpège ascendant', 'ascending arpeggio'], '1325': ['légèrement brisée, saut de tierce initial', 'slightly broken, initial third skip'], '5321': ['très « Coltranienne », cascade descendante', 'very "Coltrane", fluid descending cascade'], '3152': ['angulaire, grands intervalles', 'angular, large intervals'] };
+const GR_PERMS = (() => {
+    const out = [], perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(r => [x, ...r]));
+    [1, 2, 3, 5].forEach((st, gi) => perm([1, 2, 3, 5].filter(x => x !== st)).forEach(r => { const d = [st, ...r]; out.push({ id: d.join(''), d, g: gi + 1 }); }));
+    return out;
+})();
+const GR = { g: null, sel: { b: 0, i: 0 }, set: { bpm: 80, loop: true, count: true, click: true, style: 'padbass', over: 'off', mode: 'notes', written: false, fn: 0, named: true, no5: true, comp: '24', clickOn: 'all', live: true, perm: '1235', order: 'fixed', rate: 'e', shown: 24 }, play: null, saved: [], msg: '', tplId: 'ii-v-i', tplRoot: 0 };
 
 // ---------- Modèle ----------
 const grMeter = g => GR_METERS.find(m => m.k === g.meter) || GR_METERS[2];
@@ -6024,6 +6050,13 @@ function grScaleList() {
     return out;
 }
 const GR_NORDER = { 7: 0, 6: 1, 8: 2, 5: 3, 9: 4, 10: 5 };
+// notes d'évitement d'une gamme sur un accord : notes de la gamme à un demi-ton au-dessus d'une note de l'accord ; aucune sur un accord altéré ni sur une gamme sans quinte juste posée sur une dominante
+function grAvoidOf(q, pcs) {
+    const qq = GR_QBY[q];
+    if (qq.noav || (grIsDom(q) && !pcs.includes(7))) return [];
+    const cs = new Set(qq.pcs);
+    return pcs.filter(p => !cs.has(p) && cs.has(mod12(p - 1)));
+}
 function grCompat(q, fn, named, no5) {
     const qq = GR_QBY[q], cp = qq.pcs, cm = grNeed(q, !!no5).reduce((a, p) => a | (1 << p), 0), cs = new Set(cp);
     const items = [];
@@ -6033,7 +6066,7 @@ function grCompat(q, fn, named, no5) {
         if (fn && s.n !== fn) continue;
         // sans quinte juste (altérée, par tons…) : les tensions b9/#9/#11/b13 sont voulues, aucune note d'évitement n'est signalée
         const sans5 = !!no5 && grIsDom(q) && !(s.m & (1 << 7));
-        const avoid = qq.noav || sans5 ? [] : s.pcs.filter(p => !cs.has(p) && cs.has(mod12(p - 1)));
+        const avoid = grAvoidOf(q, s.pcs);
         items.push({ sig: s.sig, pcs: s.pcs, n: s.n, nm: s.nm, avoid, no5: sans5, classic: s.sig === GR_CLASSIC[q] });
     }
     items.sort((a, b) => (b.classic - a.classic) || (!!b.nm - !!a.nm) || (GR_NORDER[a.n] - GR_NORDER[b.n]) || (a.avoid.length - b.avoid.length) || (a.nm && b.nm ? a.nm.nameFr.localeCompare(b.nm.nameFr, 'fr') : 0) || (a.sig < b.sig ? -1 : 1));
@@ -6097,11 +6130,79 @@ function grPend(j, n, len) {
     const h = Math.max(1, Math.min(Math.floor(n / 2), len - 1)), m = j % (2 * h);
     return m <= h ? m : 2 * h - m;
 }
+// ---- Cellule 1-2-3-5 : degrés 1, 2, 3 et 5 de la gamme choisie pour chaque accord ----
+const GR_DEG = { 1: 0, 2: 1, 3: 2, 5: 4 };
+function grBlock(r, sig, d, prevLast) {
+    const pcs = sig.split(',').map(Number);
+    let notes = d.map(x => 60 + mod12(r) + pcs[GR_DEG[x]]);
+    if (prevLast !== null) { const sh = Math.round((prevLast - notes[0]) / 12) * 12; notes = notes.map(m => m + sh); }
+    while (notes[0] > 79) notes = notes.map(m => m - 12);
+    while (notes[0] < 55) notes = notes.map(m => m + 12);
+    return notes;
+}
+// Plan de la cellule de chaque accord, calculé depuis le début de la grille (donc identique à chaque tour)
+function grCellPlan(P, k) {
+    const S = GR.set, base = GR_PERMS.find(p => p.id === S.perm) || GR_PERMS[0], grp = GR_PERMS.filter(p => p.g === base.g);
+    let prev = null, cnt = 0, res = null;
+    for (let i = 0; i <= k; i++) {
+        const sl = P.flat[i], bar = sl && GR.g.cells[sl.b], c = bar && bar[sl.i];
+        res = null;
+        if (!c || c.r === null) continue;
+        const sig = c.s || grAutoScale(c.q);
+        if (!sig) continue;
+        let perm = base, notes;
+        if (S.order === 'rotate') perm = grp[(grp.indexOf(base) + cnt) % grp.length];
+        if (S.order === 'smooth' && prev !== null) {
+            // toutes les permutations dans toutes les octaves (bloc entier entre Ré3 et Mi6) : on garde celle dont la 1re note est à un demi-ton ou un ton
+            // de la dernière note jouée (règle du cours) ; à égalité, celui qui finit le plus près du registre central, pour ne pas monter indéfiniment
+            let best = null;
+            for (const p of GR_PERMS) {
+                const b0 = grBlock(c.r, sig, p.d, null);
+                for (const sh of [-24, -12, 0, 12, 24]) {
+                    const nn = b0.map(m => m + sh);
+                    if (Math.min(...nn) < 50 || Math.max(...nn) > 88) continue;
+                    const dist = Math.abs(nn[0] - prev), rank = dist === 1 || dist === 2 ? 0 : dist === 0 ? 1 : dist === 3 ? 2 : 3 + dist;
+                    const score = rank * 100 + Math.abs(nn[3] - 67);
+                    if (!best || score < best.score) best = { p, nn, score };
+                }
+            }
+            perm = best.p; notes = best.nn;
+        } else notes = grBlock(c.r, sig, perm.d, S.order === 'smooth' ? prev : null);
+        res = { perm, notes }; prev = notes[3]; cnt++;
+    }
+    return res;
+}
+
+// ---- Style jazz : basse qui marche + accords courts sur les temps choisis ----
+const grMarked = (bb, mode) => mode === 'all' || (mode === '24' ? bb % 2 === 1 : bb % 2 === 0);   // bb = numéro du temps dans la mesure, à partir de 0
+const grNear = (pc, prev) => { let m = prev + ((mod12(pc - prev) + 6) % 12) - 6; while (m < 38) m += 12; while (m > 57) m -= 12; return m; };
+// n temps : fondamentale, notes de l'accord, puis note d'approche chromatique vers l'accord suivant (ou quinte s'il n'y en a pas)
+function grWalk(r, q, n, nextR) {
+    const qq = GR_QBY[q], ct = qq.pcs.filter(p => p), out = [grBassMidi(r)];
+    for (let j = 1; j < n; j++) {
+        const last = j === n - 1 && n > 1;
+        if (last && nextR !== null) {
+            const up = grNear(mod12(nextR + 1), out[j - 1]), dn = grNear(mod12(nextR - 1), out[j - 1]);
+            out.push(Math.abs(up - out[j - 1]) <= Math.abs(dn - out[j - 1]) ? up : dn);
+        } else out.push(grNear(mod12(r + (last ? (ct.includes(7) ? 7 : ct[ct.length - 1]) : ct[(j - 1) % ct.length])), out[j - 1]));
+    }
+    return out;
+}
+function grNextRoot(P, slot) {
+    const k = P.flat.indexOf(slot);
+    if (k < 0 || (!GR.set.loop && k + 1 >= P.flat.length)) return null;
+    const nx = P.flat[(k + 1) % P.flat.length], c = GR.g.cells[nx.b] && GR.g.cells[nx.b][nx.i];
+    return c && c.r !== null ? c.r : null;
+}
 function grSchedSlot(P, slot, t, spb) {
     const bar = GR.g.cells[slot.b], s = bar && bar[slot.i];
     if (!s || s.r === null) return;
     const q = GR_QBY[s.q], vp = q.vp || q.pcs, dur = slot.beats * spb, st = GR.set.style;
-    if (st !== 'bass') grVoice(P, s.r, vp).forEach(m => grTone(m, t, dur * 0.97, Math.min(0.085, 0.3 / vp.length), 'triangle'));
+    if (st === 'swing') {
+        const v = grVoice(P, s.r, vp), start = slot.start % P.pul, vol = Math.min(0.085, 0.3 / vp.length) * 1.1;
+        for (let j = 0; j < slot.beats; j++) if (grMarked(start + j, GR.set.comp)) v.forEach(m => grTone(m, t + j * spb, spb * 0.55, vol, 'triangle'));
+        grWalk(s.r, s.q, slot.beats, grNextRoot(P, slot)).forEach((m, j) => grTone(m, t + j * spb, spb * 0.92, 0.26, 'triangle'));
+    } else if (st !== 'bass') grVoice(P, s.r, vp).forEach(m => grTone(m, t, dur * 0.97, Math.min(0.085, 0.3 / vp.length), 'triangle'));
     if (st === 'padbass') grTone(grBassMidi(s.r), t, Math.min(dur, spb * 2) * 0.95, 0.26, 'triangle');
     if (st === 'bass') {
         const fifth = q.pcs.includes(7) ? 7 : (q.pcs.includes(6) ? 6 : 8);
@@ -6110,6 +6211,11 @@ function grSchedSlot(P, slot, t, spb) {
     if (GR.set.over !== 'off') {
         const sig = s.s || grAutoScale(s.q);
         if (sig) {
+            if (GR.set.over === 'cell') {
+                const cell = grCellPlan(P, P.flat.indexOf(slot)), sub = grSub(GR.g) * (GR.set.rate === 's' ? 2 : 1), n = slot.beats * sub;
+                if (cell) for (let j = 0; j < n; j++) grTone(cell.notes[j % 4], t + j * spb / sub, spb / sub * 0.9, 0.11, 'sine');
+                return;
+            }
             const ud = GR.set.over === 'updown', seq = grScaleSeq(s.r, sig, ud ? 'up' : GR.set.over), sub = grSub(GR.g), n = slot.beats * sub;
             for (let j = 0; j < n; j++) grTone(seq[ud ? grPend(j, n, seq.length) : j % seq.length], t + j * spb / sub, spb / sub * 0.9, 0.11, 'sine');
         }
@@ -6165,7 +6271,7 @@ function grTick() {
             if (!GR.set.loop && k >= P.total) { if (P.endAt === null) P.endAt = P.next; break; }
             const pos = k % P.total, slot = P.slotAt[pos];
             P.ev.push({ t: P.next, pos });
-            if (GR.set.click) grClick(P.next, pos % P.pul === 0);
+            if (GR.set.click) { const bb = pos % P.pul, ck = GR.set.clickOn; if (ck === 'all') grClick(P.next, bb === 0); else if (grMarked(bb, ck)) grClick(P.next, false); }
             if (slot) grSchedSlot(P, slot, P.next, spb);
             P.cursor++; P.next += spb;
         }
@@ -6183,11 +6289,54 @@ function gridHalt() {
     grWake(false);
     try { grPaint(); grRenderBar(); } catch (e) { /* onglet absent */ }
 }
+// ---------- Suivi en direct : accord et gamme en cours, en grand (pupitre) ----------
+function grLiveCell(P, slot) { const bar = GR.g.cells[slot.b]; return bar ? bar[slot.i] || null : null; }
+function grLiveHTML(P, slot, count) {
+    const c = grLiveCell(P, slot), g = GR.g, idx = P.flat.indexOf(slot);
+    const nxSlot = P.flat[(idx + 1) % P.flat.length], hasNext = (GR.set.loop || idx + 1 < P.flat.length) && nxSlot !== slot;
+    const one = (cc, big) => {
+        if (!cc || cc.r === null) return `<span class="gr-live-chord">${tr('Silence', 'Rest')}</span>`;
+        const sig = cc.s || grAutoScale(cc.q), rm = grRoman(cc.r, cc.q, g.key);
+        return `<span class="gr-live-chord">${esc(grChordName(cc.r, cc.q))}</span>${rm ? ` <small class="gr-rn">${esc(rm)}</small>` : ''}${sig ? ` <span class="gr-live-sc">${esc(grScaleName(sig))}</span>` : ''}`;
+    };
+    let notes = '';
+    if (c && c.r !== null) {
+        const sig = c.s || grAutoScale(c.q);
+        if (sig) { const pcs = sig.split(',').map(Number); notes = grNotesHTML({ pcs, avoid: grAvoidOf(c.q, pcs) }, c.r, c.q); }
+    }
+    const nx = hasNext ? grLiveCell(P, nxSlot) : null;
+    let cellHTML = '';
+    if (GR.set.over === 'cell' && c && c.r !== null) {
+        const cell = grCellPlan(P, idx);
+        if (cell) cellHTML = `<div class="gr-live-cell">${tr('Cellule', 'Cell')} ${cell.perm.d.join('-')} : <b>${cell.notes.map(m => esc(grNote(mod12(m)))).join(' ')}</b></div>`;
+    }
+    return `<div class="gr-live-h">${count ? `<span class="gr-live-cnt">${tr('Premier accord', 'First chord')}</span> ` : ''}${one(c)}</div>
+        <div class="gr-live-notes">${notes}</div>${cellHTML}
+        ${hasNext && nx ? `<div class="gr-live-next">${tr('Ensuite', 'Next')} : ${one(nx).replace(/<small[^>]*>.*?<\/small>/, '')}</div>` : ''}`;
+}
+function grRenderLive() {
+    const el = document.getElementById('gr-live');
+    if (!el) return;
+    const P = GR.play;
+    let slot = null, count = false;
+    if (P && GR.set.live) {
+        if (P.countCur > 0 && !P.cur) { slot = P.flat[0]; count = true; }
+        else if (P.cur) slot = P.flat[P.slotOf[P.cur.pos]] || null;
+    }
+    if (!slot) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } GR.liveKey = null; return; }
+    const c = grLiveCell(P, slot), idx = P.flat.indexOf(slot), nx = P.flat[(idx + 1) % P.flat.length], cn = nx && grLiveCell(P, nx);
+    const key = JSON.stringify([idx, count, c, cn, GR.set.over, GR.set.perm, GR.set.order, GR.set.mode, GR.set.written, GR.set.loop, isEnglish, GR.g.key, noteNames === noteNamesAlp]);
+    if (key === GR.liveKey && !el.hidden) return;
+    GR.liveKey = key;
+    el.innerHTML = grLiveHTML(P, slot, count);
+    el.hidden = false;
+}
 function grPaint() {
     const root = document.getElementById('grids-root');
     if (!root) return;
     const P = GR.play, st = document.getElementById('gr-status');
     root.querySelectorAll('.gr-now').forEach(el => el.classList.remove('gr-now'));
+    grRenderLive();
     if (!P) { if (st) st.textContent = ''; return; }
     if (P.countCur > 0 && !P.cur) { if (st) st.textContent = tr('Décompte', 'Count-in') + ' ' + P.countCur + ' / ' + P.pul; return; }
     if (!P.cur) return;
@@ -6222,7 +6371,8 @@ function grCleanSet(s) {
         bpm, loop: typeof o.loop === 'boolean' ? o.loop : d.loop, count: typeof o.count === 'boolean' ? o.count : d.count,
         click: typeof o.click === 'boolean' ? o.click : d.click, written: typeof o.written === 'boolean' ? o.written : d.written,
         named: typeof o.named === 'boolean' ? o.named : d.named, no5: typeof o.no5 === 'boolean' ? o.no5 : d.no5,
-        style: ['pad', 'padbass', 'bass'].includes(o.style) ? o.style : d.style, over: ['off', 'up', 'down', 'updown'].includes(o.over) ? o.over : d.over,
+        style: ['pad', 'padbass', 'bass', 'swing'].includes(o.style) ? o.style : d.style, comp: ['24', '13', 'all'].includes(o.comp) ? o.comp : d.comp, clickOn: ['all', '24', '13'].includes(o.clickOn) ? o.clickOn : d.clickOn, live: typeof o.live === 'boolean' ? o.live : d.live, over: ['off', 'up', 'down', 'updown', 'cell'].includes(o.over) ? o.over : d.over,
+        perm: GR_PERMS.some(p => p.id === o.perm) ? o.perm : d.perm, order: ['fixed', 'rotate', 'smooth'].includes(o.order) ? o.order : d.order, rate: o.rate === 's' ? 's' : 'e',
         mode: o.mode === 'yam' ? 'yam' : 'notes', fn: [0, 5, 6, 7, 8].includes(o.fn) ? o.fn : 0, shown: 24
     };
 }
@@ -6249,6 +6399,8 @@ function grLoad() {
 
 // ---------- Rendu ----------
 const grById = id => document.getElementById(id);
+// instrument transpositeur : la grille est écrite en notes écrites, à rappeler sur les exports et l'impression
+const grWrittenTag = () => (GR.set.written && instOff()) ? ` · ${tr('notes écrites', 'written pitch')} (${instShort()})` : '';
 function grSelHTML(id, label, opts, val, cls) {
     return `<label class="gr-f ${cls || ''}"><span>${esc(label)}</span><select id="${id}" class="gr-sel">${opts.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(val) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
 }
@@ -6279,12 +6431,23 @@ function grRenderBar() {
             <span id="gr-status" class="gr-status" role="status" aria-live="off"></span>
         </div>
         <div class="gr-row">
-            ${grSelHTML('gr-style', tr('Accompagnement', 'Backing'), [['pad', tr('Accords', 'Chords')], ['padbass', tr('Accords + basse', 'Chords + bass')], ['bass', tr('Basse seule', 'Bass only')]], S.style)}
-            ${grSelHTML('gr-over', tr('Gamme jouée par-dessus', 'Scale played on top'), [['off', tr('Non', 'No')], ['up', tr('Montante', 'Ascending')], ['down', tr('Descendante', 'Descending')], ['updown', tr('Aller-retour', 'Up and down')]], S.over)}
+            ${grSelHTML('gr-style', tr('Accompagnement', 'Backing'), [['pad', tr('Accords', 'Chords')], ['padbass', tr('Accords + basse', 'Chords + bass')], ['bass', tr('Basse seule', 'Bass only')], ['swing', tr('Jazz (basse qui marche + accords)', 'Jazz (walking bass + chords)')]], S.style)}
+            ${grSelHTML('gr-over', tr('Gamme jouée par-dessus', 'Scale played on top'), [['off', tr('Non', 'No')], ['up', tr('Montante', 'Ascending')], ['down', tr('Descendante', 'Descending')], ['updown', tr('Aller-retour', 'Up and down')], ['cell', tr('Cellule 1-2-3-5 (permutations)', 'Cell 1-2-3-5 (permutations)')]], S.over)}
+        </div>
+        ${S.over === 'cell' ? `<div class="gr-row">
+            ${grSelHTML('gr-perm', tr('Permutation', 'Permutation'), GR_PERMS.map(p => [p.id, `${tr('G', 'G')}${p.g} · ${p.d.join('-')}${GR_PERM_NOTE[p.id] ? ' — ' + tr(GR_PERM_NOTE[p.id][0], GR_PERM_NOTE[p.id][1]) : ''}`]), S.perm)}
+            ${grSelHTML('gr-order', tr('Sur les accords', 'Over the chords'), [['fixed', tr('Même permutation partout', 'Same permutation everywhere')], ['rotate', tr('Rotation du groupe', 'Rotate through the group')], ['smooth', tr('Enchaînement fluide', 'Smooth linking')]], S.order)}
+            ${grSelHTML('gr-rate', tr('Vitesse', 'Speed'), [['e', tr('Croches', 'Eighth notes')], ['s', tr('Doubles-croches', 'Sixteenth notes')]], S.rate)}
+        </div>
+        <p class="gr-hint">${tr('Cellule du chapitre 7 : fondamentale, seconde, tierce et quinte (1-2-3-5) prises sur la gamme choisie pour chaque accord, donc la tierce est majeure ou mineure selon la gamme. G1 à G4 : groupes selon la note de départ (fondamentale, seconde, tierce, quinte). « Même permutation partout » : l\'exercice du cours ; « Rotation » : une permutation du groupe par accord ; « Enchaînement fluide » : le motif dont la première note est la plus proche (un demi-ton ou un ton) de la dernière note du précédent.', 'Chapter 7 cell: root, second, third and fifth (1-2-3-5) taken from the scale chosen for each chord, so the third is major or minor depending on the scale. G1 to G4: groups by starting note (root, second, third, fifth). "Same permutation everywhere": the course exercise; "Rotate": one permutation of the group per chord; "Smooth linking": the pattern whose first note is closest (a half or whole step) to the last note of the previous one.')}</p>` : ''}
+        <div class="gr-row">
+            ${S.style === 'swing' ? grSelHTML('gr-comp', tr('Accords marqués sur', 'Chords played on'), [['24', tr('Temps 2 et 4 (jazz)', 'Beats 2 and 4 (jazz)')], ['13', tr('Temps 1 et 3', 'Beats 1 and 3')], ['all', tr('Tous les temps', 'Every beat')]], S.comp) : ''}
+            ${grSelHTML('gr-clickon', tr('Métronome sur', 'Metronome on'), [['all', tr('Tous les temps', 'Every beat')], ['24', tr('Temps 2 et 4 (jazz)', 'Beats 2 and 4 (jazz)')], ['13', tr('Temps 1 et 3', 'Beats 1 and 3')]], S.clickOn)}
         </div>
         <div class="gr-row gr-checks">
-            ${grChk('gr-loop', tr('En boucle', 'Loop'), S.loop)}${grChk('gr-count', tr('Décompte d\'une mesure', 'One-bar count-in'), S.count)}${grChk('gr-click', tr('Métronome', 'Metronome'), S.click)}
+            ${grChk('gr-loop', tr('En boucle', 'Loop'), S.loop)}${grChk('gr-count', tr('Décompte d\'une mesure', 'One-bar count-in'), S.count)}${grChk('gr-click', tr('Métronome', 'Metronome'), S.click)}${grChk('gr-live-c', tr('Suivi en direct', 'Live follow'), S.live)}
         </div>
+        ${S.style === 'swing' ? `<p class="gr-hint">${tr('Basse qui marche (fondamentale, notes de l\'accord, approche chromatique vers l\'accord suivant) sur chaque temps ; accords courts sur les temps choisis. Le temps marqué du jazz est le 2 et le 4.', 'Walking bass (root, chord tones, chromatic approach to the next chord) on every beat; short chords on the beats you choose. Jazz accents fall on beats 2 and 4.')}</p>` : ''}
         ${S.over !== 'off' ? `<p class="gr-hint">${tr('La gamme jouée est celle que tu as choisie pour chaque accord ; sans choix, l\'app prend la première gamme compatible de la liste.', 'The scale played is the one you chose for each chord; without a choice, the app uses the first compatible scale in the list.')}${S.over === 'updown' ? ' ' + tr('Aller-retour : la gamme monte puis redescend dans chaque accord, au rythme de la mesure ; plus l\'accord dure, plus elle monte haut.', 'Up and down: the scale rises then comes back down within each chord, in time with the bar; the longer the chord, the higher it climbs.') : ''}</p>` : ''}`;
 }
 function grRenderCells() {
@@ -6411,7 +6574,7 @@ function grStep(d) {
 function grText() {
     const g = GR.g, rows = [];
     for (let b = 0; b < g.bars; b += 4) rows.push('| ' + g.cells.slice(b, b + 4).map(bar => bar.map(s => grChordName(s.r, s.q)).join(' ')).join(' | ') + ' |');
-    const out = [g.name || tr('Grille', 'Chart'), `${appName()} · ${g.meter} · ${GR.set.bpm} bpm`, g.key ? `${tr('Tonalité', 'Key')} : ${grNote(g.key.r)} ${g.key.m === 'min' ? tr('mineur', 'minor') : tr('majeur', 'major')}` : '', '', ...rows];
+    const out = [g.name || tr('Grille', 'Chart'), `${appName()} · ${g.meter} · ${GR.set.bpm} bpm${grWrittenTag()}`, g.key ? `${tr('Tonalité', 'Key')} : ${grNote(g.key.r)} ${g.key.m === 'min' ? tr('mineur', 'minor') : tr('majeur', 'major')}` : '', '', ...rows];
     const sc = [];
     g.cells.forEach((bar, bi) => bar.forEach(s => { if (s.s && s.r !== null) sc.push(`${tr('Mesure', 'Bar')} ${bi + 1} : ${grChordName(s.r, s.q)} → ${grScaleName(s.s)} (${s.s.split(',').map(p => grNote(mod12(s.r + Number(p)))).join(' ')})`); }));
     if (sc.length) out.push('', tr('Gammes choisies', 'Chosen scales'), ...sc);
@@ -6424,7 +6587,7 @@ function grPrint() {
     const sc = [];
     g.cells.forEach((bar, bi) => bar.forEach(s => { if (s.s && s.r !== null) sc.push(`<li><b>${tr('Mesure', 'Bar')} ${bi + 1}</b> ${esc(grChordName(s.r, s.q))} → ${esc(grScaleName(s.s))} : ${s.s.split(',').map(p => esc(grNote(mod12(s.r + Number(p))))).join(' ')}</li>`); }));
     el.innerHTML = `<h1>${esc(g.name || tr('Grille d\'accords', 'Chord chart'))}</h1>
-        <p class="ps-sub">${esc(appName())} · ${esc(g.meter)} · ${GR.set.bpm} bpm${g.key ? ' · ' + esc(grNote(g.key.r)) + ' ' + (g.key.m === 'min' ? tr('mineur', 'minor') : tr('majeur', 'major')) : ''} · ${esc(date)}</p>
+        <p class="ps-sub">${esc(appName())} · ${esc(g.meter)} · ${GR.set.bpm} bpm${grWrittenTag()}${g.key ? ' · ' + esc(grNote(g.key.r)) + ' ' + (g.key.m === 'min' ? tr('mineur', 'minor') : tr('majeur', 'major')) : ''} · ${esc(date)}</p>
         <div class="gr-ps-bars">${g.cells.map((bar, bi) => `<div class="gr-ps-bar"><i>${bi + 1}</i>${bar.map(s => `<span>${esc(grChordName(s.r, s.q))}${g.key && s.r !== null ? `<small>${esc(grRoman(s.r, s.q, g.key))}</small>` : ''}</span>`).join('')}</div>`).join('')}</div>
         ${sc.length ? `<h2 class="gr-ps-h">${tr('Gammes choisies', 'Chosen scales')}</h2><ul class="gr-ps-sc">${sc.join('')}</ul>` : ''}`;
     window.print();
@@ -6517,10 +6680,16 @@ function grOnChange(e) {
     else if (id === 'gr-meter') { g.meter = GR_METERS.some(m => m.k === t.value) ? t.value : '4/4'; stopAudio(); parts = ['cells', 'edit', 'saved']; }
     else if (id === 'gr-key') { g.key = t.value === '' ? null : { r: Number(t.value), m: g.key ? g.key.m : 'maj' }; parts = ['head', 'cells', 'edit']; }
     else if (id === 'gr-keym') { if (g.key) g.key.m = t.value === 'min' ? 'min' : 'maj'; parts = ['cells', 'edit']; }
-    else if (id === 'gr-written') { S.written = t.checked; parts = ['cells', 'edit', 'compat', 'head']; }
+    else if (id === 'gr-written') { S.written = t.checked; GR.liveKey = null; parts = ['cells', 'edit', 'compat', 'head', 'saved']; }
     else if (id === 'gr-q') { grApplyChord(undefined, GR_QBY[t.value] ? t.value : 'maj7'); parts = ['cells', 'edit', 'compat']; }
-    else if (id === 'gr-style') { S.style = ['pad', 'padbass', 'bass'].includes(t.value) ? t.value : 'padbass'; parts = []; }
-    else if (id === 'gr-over') { S.over = ['off', 'up', 'down', 'updown'].includes(t.value) ? t.value : 'off'; parts = ['bar', 'compat']; }
+    else if (id === 'gr-style') { S.style = ['pad', 'padbass', 'bass', 'swing'].includes(t.value) ? t.value : 'padbass'; parts = ['bar']; }
+    else if (id === 'gr-comp') { S.comp = ['24', '13', 'all'].includes(t.value) ? t.value : '24'; parts = []; }
+    else if (id === 'gr-clickon') { S.clickOn = ['all', '24', '13'].includes(t.value) ? t.value : 'all'; parts = []; }
+    else if (id === 'gr-live-c') { S.live = t.checked; GR.liveKey = null; parts = []; }
+    else if (id === 'gr-over') { S.over = ['off', 'up', 'down', 'updown', 'cell'].includes(t.value) ? t.value : 'off'; GR.liveKey = null; parts = ['bar', 'compat']; }
+    else if (id === 'gr-perm') { S.perm = GR_PERMS.some(p => p.id === t.value) ? t.value : '1235'; GR.liveKey = null; parts = []; }
+    else if (id === 'gr-order') { S.order = ['fixed', 'rotate', 'smooth'].includes(t.value) ? t.value : 'fixed'; GR.liveKey = null; parts = []; }
+    else if (id === 'gr-rate') { S.rate = t.value === 's' ? 's' : 'e'; parts = []; }
     else if (id === 'gr-loop') { S.loop = t.checked; parts = []; }
     else if (id === 'gr-count') { S.count = t.checked; parts = []; }
     else if (id === 'gr-click') { S.click = t.checked; parts = []; }
