@@ -3098,6 +3098,7 @@
             noteNamesSyl.splice(0, 12, ...(sharp ? sharpsSyl : flatsSyl));
             noteNamesAlp.splice(0, 12, ...(sharp ? sharpsAlp : flatsAlp));
             drawShape();
+            if (typeof grOnLang === 'function') grOnLang();
         }
         // Lues dès le chargement du script, avant que le premier rendu ne puisse les écraser.
         const STORED_PREFS = (() => { try { return JSON.parse(localStorage.getItem('yc-prefs')); } catch (e) { return null; } })();
@@ -6133,10 +6134,30 @@ function grPend(j, n, len) {
     return m <= h ? m : 2 * h - m;
 }
 // ---- Cellule 1-2-3-5 : degrés 1, 2, 3 et 5 de la gamme choisie pour chaque accord ----
-const GR_DEG = { 1: 0, 2: 1, 3: 2, 5: 4 };
-function grBlock(r, sig, d, prevLast) {
-    const pcs = sig.split(',').map(Number);
-    let notes = d.map(x => 60 + mod12(r) + pcs[GR_DEG[x]]);
+// Les 4 notes sont choisies par fonction harmonique (pas par rang dans la gamme, faux sur une pentatonique, une bebop, l'altérée ou une diminuée) :
+// 1 = fondamentale ; 3 = tierce de l'accord (majeure ou mineure), sinon la note de suspension ; 5 = quinte de l'accord (juste, b5 ou #5),
+// sinon la quinte la plus proche présente dans la gamme ; 2 = b9 si l'accord la porte, sinon la seconde de la gamme, sinon la b9, sinon la note voisine.
+// Les quatre notes ont toujours des hauteurs de classe différentes.
+function grCellPcs(sig, q) {
+    const sc = sig.split(',').map(Number), inSc = x => sc.includes(x), cq = GR_QBY[q], cp = cq ? cq.pcs : [];
+    const used = [0], take = list => { const v = list.find(x => inSc(x) && !used.includes(x)); if (v !== undefined) used.push(v); return v; };
+    const near = t => { const c = sc.filter(x => !used.includes(x)).sort((a, b) => Math.abs(a - t) - Math.abs(b - t) || a - b); if (c.length) used.push(c[0]); return c.length ? c[0] : t; };
+    const has = (list, f) => list.filter(f);
+    let third = take(has([4, 3], x => cp.includes(x)));
+    if (third === undefined) third = take(has([5, 2], x => cp.includes(x) && !cp.includes(4) && !cp.includes(3)));
+    if (third === undefined) third = take([4, 3]);
+    if (third === undefined) third = near(4);
+    let fifth = take(has([7, 6, 8], x => cp.includes(x)));
+    if (fifth === undefined) fifth = take([7, 6, 8]);
+    if (fifth === undefined) fifth = near(7);
+    let second = take(cp.includes(1) ? [1] : []);
+    if (second === undefined) second = take([2, 1]);
+    if (second === undefined) second = near(2);
+    return { 1: 0, 2: second, 3: third, 5: fifth };
+}
+function grBlock(r, sig, d, prevLast, q) {
+    const pc = grCellPcs(sig, q);
+    let notes = d.map(x => 60 + mod12(r) + pc[x]);
     if (prevLast !== null) { const sh = Math.round((prevLast - notes[0]) / 12) * 12; notes = notes.map(m => m + sh); }
     while (notes[0] > 79) notes = notes.map(m => m - 12);
     while (notes[0] < 55) notes = notes.map(m => m + 12);
@@ -6159,7 +6180,7 @@ function grCellPlan(P, k) {
             // de la dernière note jouée (règle du cours) ; à égalité, celui qui finit le plus près du registre central, pour ne pas monter indéfiniment
             let best = null;
             for (const p of GR_PERMS) {
-                const b0 = grBlock(c.r, sig, p.d, null);
+                const b0 = grBlock(c.r, sig, p.d, null, c.q);
                 for (const sh of [-24, -12, 0, 12, 24]) {
                     const nn = b0.map(m => m + sh);
                     if (Math.min(...nn) < 50 || Math.max(...nn) > 88) continue;
@@ -6169,7 +6190,7 @@ function grCellPlan(P, k) {
                 }
             }
             perm = best.p; notes = best.nn;
-        } else notes = grBlock(c.r, sig, perm.d, S.order === 'smooth' ? prev : null);
+        } else notes = grBlock(c.r, sig, perm.d, S.order === 'smooth' ? prev : null, c.q);
         res = { perm, notes }; prev = notes[3]; cnt++;
     }
     return res;
@@ -6327,7 +6348,7 @@ function grRenderLive() {
     }
     if (!slot) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } GR.liveKey = null; return; }
     const c = grLiveCell(P, slot), idx = P.flat.indexOf(slot), nx = P.flat[(idx + 1) % P.flat.length], cn = nx && grLiveCell(P, nx);
-    const key = JSON.stringify([idx, count, c, cn, GR.set.over, GR.set.perm, GR.set.order, GR.set.mode, GR.set.written, GR.set.loop, isEnglish, GR.g.key, noteNames === noteNamesAlp]);
+    const key = JSON.stringify([idx, count, c, cn, GR.set.over, GR.set.perm, GR.set.order, GR.set.mode, GR.set.written, GR.set.loop, isEnglish, GR.g.key, noteNames === noteNamesAlp, sharpNames]);
     if (key === GR.liveKey && !el.hidden) return;
     GR.liveKey = key;
     el.innerHTML = grLiveHTML(P, slot, count);
@@ -6441,10 +6462,10 @@ function grRenderBar() {
             ${grSelHTML('gr-order', tr('Sur les accords', 'Over the chords'), [['fixed', tr('Même permutation partout', 'Same permutation everywhere')], ['rotate', tr('Rotation du groupe', 'Rotate through the group')], ['smooth', tr('Enchaînement fluide', 'Smooth linking')]], S.order)}
             ${grSelHTML('gr-rate', tr('Vitesse', 'Speed'), [['e', tr('Croches', 'Eighth notes')], ['s', tr('Doubles-croches', 'Sixteenth notes')]], S.rate)}
         </div>
-        <p class="gr-hint">${tr('Cellule du chapitre 7 : fondamentale, seconde, tierce et quinte (1-2-3-5) prises sur la gamme choisie pour chaque accord, donc la tierce est majeure ou mineure selon la gamme. G1 à G4 : groupes selon la note de départ (fondamentale, seconde, tierce, quinte). « Même permutation partout » : l\'exercice du cours ; « Rotation » : une permutation du groupe par accord ; « Enchaînement fluide » : le motif dont la première note est la plus proche (un demi-ton ou un ton) de la dernière note du précédent.', 'Chapter 7 cell: root, second, third and fifth (1-2-3-5) taken from the scale chosen for each chord, so the third is major or minor depending on the scale. G1 to G4: groups by starting note (root, second, third, fifth). "Same permutation everywhere": the course exercise; "Rotate": one permutation of the group per chord; "Smooth linking": the pattern whose first note is closest (a half or whole step) to the last note of the previous one.')}</p>` : ''}
+        <p class="gr-hint">${tr('Cellule du chapitre 7 : fondamentale, seconde, tierce et quinte (1-2-3-5) choisies selon la fonction de chaque note dans l\'accord (tierce majeure ou mineure selon l\'accord, quinte juste, b5 ou #5, seconde ou b9), en restant dans la gamme choisie. G1 à G4 : groupes selon la note de départ (fondamentale, seconde, tierce, quinte). « Même permutation partout » : l\'exercice du cours ; « Rotation » : une permutation du groupe par accord ; « Enchaînement fluide » : le motif dont la première note est la plus proche (un demi-ton ou un ton) de la dernière note du précédent.', 'Chapter 7 cell: root, second, third and fifth (1-2-3-5) chosen by their function in each chord (third major or minor as the chord requires, perfect, b5 or #5 fifth, second or b9) while staying inside the chosen scale. G1 to G4: groups by starting note (root, second, third, fifth). "Same permutation everywhere": the course exercise; "Rotate": one permutation of the group per chord; "Smooth linking": the pattern whose first note is closest (a half or whole step) to the last note of the previous one.')}</p>` : ''}
         <div class="gr-row">
             ${S.style === 'swing' ? grSelHTML('gr-comp', tr('Accords marqués sur', 'Chords played on'), [['24', tr('Temps 2 et 4 (jazz)', 'Beats 2 and 4 (jazz)')], ['13', tr('Temps 1 et 3', 'Beats 1 and 3')], ['all', tr('Tous les temps', 'Every beat')]], S.comp) : ''}
-            ${grSelHTML('gr-clickon', tr('Métronome sur', 'Metronome on'), [['all', tr('Tous les temps', 'Every beat')], ['24', tr('Temps 2 et 4 (jazz)', 'Beats 2 and 4 (jazz)')], ['13', tr('Temps 1 et 3', 'Beats 1 and 3')]], S.clickOn)}
+            ${S.click ? grSelHTML('gr-clickon', tr('Métronome sur', 'Metronome on'), [['all', tr('Tous les temps', 'Every beat')], ['24', tr('Temps 2 et 4 (jazz)', 'Beats 2 and 4 (jazz)')], ['13', tr('Temps 1 et 3', 'Beats 1 and 3')]], S.clickOn) : ''}
         </div>
         <div class="gr-row gr-checks">
             ${grChk('gr-loop', tr('En boucle', 'Loop'), S.loop)}${grChk('gr-count', tr('Décompte d\'une mesure', 'One-bar count-in'), S.count)}${grChk('gr-click', tr('Métronome', 'Metronome'), S.click)}${grChk('gr-live-c', tr('Suivi en direct', 'Live follow'), S.live)}
@@ -6700,7 +6721,7 @@ function grOnChange(e) {
     else if (id === 'gr-rate') { S.rate = t.value === 's' ? 's' : 'e'; parts = []; }
     else if (id === 'gr-loop') { S.loop = t.checked; parts = []; }
     else if (id === 'gr-count') { S.count = t.checked; parts = []; }
-    else if (id === 'gr-click') { S.click = t.checked; parts = []; }
+    else if (id === 'gr-click') { S.click = t.checked; parts = ['bar']; }
     else if (id === 'gr-no5') { S.no5 = t.checked; S.shown = 24; parts = ['compat']; }
     else if (id === 'gr-named') { S.named = t.checked; S.shown = 24; parts = ['compat']; }
     else if (id === 'gr-bpm') { const v = Math.round(Number(t.value)); S.bpm = Number.isFinite(v) ? Math.max(30, Math.min(240, v)) : S.bpm; t.value = S.bpm; grSave(); return; }
