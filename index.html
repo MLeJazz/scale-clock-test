@@ -2480,6 +2480,7 @@
 
                     drawShape();
                     updateMasterclassView();
+                    if (typeof grOnLang === 'function') grOnLang();
                 });
             }
 
@@ -2495,6 +2496,7 @@
                         noteNames = noteNamesSyl;
                     }
                     drawShape(); 
+                    if (typeof grOnLang === 'function') grOnLang();
                 });
             }
 
@@ -6173,7 +6175,7 @@ function grCellPlan(P, k) {
     return res;
 }
 
-// ---- Style jazz : basse qui marche + accords courts sur les temps choisis ----
+// ---- Style jazz : walking bass + accords courts sur les temps choisis ----
 const grMarked = (bb, mode) => mode === 'all' || (mode === '24' ? bb % 2 === 1 : bb % 2 === 0);   // bb = numéro du temps dans la mesure, à partir de 0
 const grNear = (pc, prev) => { let m = prev + ((mod12(pc - prev) + 6) % 12) - 6; while (m < 38) m += 12; while (m > 57) m -= 12; return m; };
 // n temps : fondamentale, notes de l'accord, puis note d'approche chromatique vers l'accord suivant (ou quinte s'il n'y en a pas)
@@ -6431,7 +6433,7 @@ function grRenderBar() {
             <span id="gr-status" class="gr-status" role="status" aria-live="off"></span>
         </div>
         <div class="gr-row">
-            ${grSelHTML('gr-style', tr('Accompagnement', 'Backing'), [['pad', tr('Accords', 'Chords')], ['padbass', tr('Accords + basse', 'Chords + bass')], ['bass', tr('Basse seule', 'Bass only')], ['swing', tr('Jazz (basse qui marche + accords)', 'Jazz (walking bass + chords)')]], S.style)}
+            ${grSelHTML('gr-style', tr('Accompagnement', 'Backing'), [['pad', tr('Accords', 'Chords')], ['padbass', tr('Accords + basse', 'Chords + bass')], ['bass', tr('Basse seule', 'Bass only')], ['swing', tr('Jazz (walking bass + accords)', 'Jazz (walking bass + chords)')]], S.style)}
             ${grSelHTML('gr-over', tr('Gamme jouée par-dessus', 'Scale played on top'), [['off', tr('Non', 'No')], ['up', tr('Montante', 'Ascending')], ['down', tr('Descendante', 'Descending')], ['updown', tr('Aller-retour', 'Up and down')], ['cell', tr('Cellule 1-2-3-5 (permutations)', 'Cell 1-2-3-5 (permutations)')]], S.over)}
         </div>
         ${S.over === 'cell' ? `<div class="gr-row">
@@ -6447,7 +6449,7 @@ function grRenderBar() {
         <div class="gr-row gr-checks">
             ${grChk('gr-loop', tr('En boucle', 'Loop'), S.loop)}${grChk('gr-count', tr('Décompte d\'une mesure', 'One-bar count-in'), S.count)}${grChk('gr-click', tr('Métronome', 'Metronome'), S.click)}${grChk('gr-live-c', tr('Suivi en direct', 'Live follow'), S.live)}
         </div>
-        ${S.style === 'swing' ? `<p class="gr-hint">${tr('Basse qui marche (fondamentale, notes de l\'accord, approche chromatique vers l\'accord suivant) sur chaque temps ; accords courts sur les temps choisis. Le temps marqué du jazz est le 2 et le 4.', 'Walking bass (root, chord tones, chromatic approach to the next chord) on every beat; short chords on the beats you choose. Jazz accents fall on beats 2 and 4.')}</p>` : ''}
+        ${S.style === 'swing' ? `<p class="gr-hint">${tr('Walking bass (fondamentale, notes de l\'accord, approche chromatique vers l\'accord suivant) sur chaque temps ; accords courts sur les temps choisis. Le temps marqué du jazz est le 2 et le 4.', 'Walking bass (root, chord tones, chromatic approach to the next chord) on every beat; short chords on the beats you choose. Jazz accents fall on beats 2 and 4.')}</p>` : ''}
         ${S.over !== 'off' ? `<p class="gr-hint">${tr('La gamme jouée est celle que tu as choisie pour chaque accord ; sans choix, l\'app prend la première gamme compatible de la liste.', 'The scale played is the one you chose for each chord; without a choice, the app uses the first compatible scale in the list.')}${S.over === 'updown' ? ' ' + tr('Aller-retour : la gamme monte puis redescend dans chaque accord, au rythme de la mesure ; plus l\'accord dure, plus elle monte haut.', 'Up and down: the scale rises then comes back down within each chord, in time with the bar; the longer the chord, the higher it climbs.') : ''}</p>` : ''}`;
 }
 function grRenderCells() {
@@ -6541,6 +6543,12 @@ function grRenderSaved() {
         </div>
         <p id="gr-msg" class="gr-hint" role="status" aria-live="polite">${esc(GR.msg)}</p>
         ${GR.saved.length ? `<ul class="gr-list gr-savedlist">${GR.saved.map(x => `<li class="gr-sc"><div class="gr-sc-h"><strong>${esc(x.g.name || tr('Sans nom', 'Untitled'))}</strong> <span class="gr-meta">${x.g.meter} · ${x.g.bars} ${tr('mesures', 'bars')}</span></div><div class="gr-row gr-acts"><button type="button" class="gr-btn" data-act="open" data-id="${esc(x.id)}">${tr('Ouvrir', 'Open')}</button><button type="button" class="gr-btn" data-act="del" data-id="${esc(x.id)}">${tr('Supprimer', 'Delete')}</button></div></li>`).join('')}</ul>` : `<p class="gr-hint">${tr('Aucune grille enregistrée pour l\'instant : elles restent sur cet appareil.', 'No saved chart yet: they stay on this device.')}</p>`}`;
+}
+// langue ou notation changées : redessiner l'onglet immédiatement, lecture en cours comprise (la lecture continue, le bandeau se reconstruit)
+function grOnLang() {
+    const el = document.getElementById('content-grids');
+    if (!el || !el.classList.contains('active') || !GR.g) return;
+    GR.liveKey = null; renderGrids();
 }
 function renderGrids() {
     const root = grById('grids-root');
