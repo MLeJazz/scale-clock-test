@@ -325,6 +325,19 @@
             #print-sheet .gr-ps-h { font-size: 12pt; margin: 4mm 0 1mm; }
             #print-sheet .gr-ps-sc { font-size: 9.5pt; padding-left: 5mm; margin: 0; }
         }
+    
+        /* Codes des formes : « Yamaguchi » (nN(x), S.L.T.) ou « Neutre » (motif d'écarts) */
+        body:not(.shapes-neutral) .neu-only { display: none; }
+        body.shapes-neutral .yam-only { display: none; }
+        body:not(.shapes-neutral) .shp-yam-label { color: #60a5fa; }
+        body:not(.shapes-neutral) .shp-neu-label { color: #8795ab; }
+        body.shapes-neutral .shp-yam-label { color: #8795ab; }
+        body.shapes-neutral .shp-neu-label { color: #34d399; }
+        /* Appui long sur le clavier, les notes du cadran, les boutons : ni sélection de texte ni bulle « Copier » (iOS / Android) */
+        .node, .node *, #piano, #piano *, svg, svg *, canvas, button, summary, [role="button"], select, nav, label.cursor-pointer, .gr-cell, .gr-cell * {
+            -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+        }
+        input, textarea { -webkit-user-select: text; user-select: text; }
     </style>
 </head>
 <body class="p-4 md:p-8">
@@ -376,13 +389,24 @@
                         </label>
                         <span class="text-sm font-bold text-slate-200">♯</span>
                     </div>
+
+                    <!-- Switch 4 : codes des formes -->
+                    <div class="flex items-center gap-2 bg-slate-800 p-2 rounded-lg border border-slate-600 shadow-inner">
+                        <span class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest mr-1"><span class="fr">Formes:</span><span class="en">Shapes:</span></span>
+                        <span class="text-xs font-bold transition-colors shp-yam-label">Yamaguchi</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="shapes-toggle" aria-label="Codes des formes : Yamaguchi ou neutre (shape codes: Yamaguchi or neutral)" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                        </label>
+                        <span class="text-xs font-bold transition-colors shp-neu-label"><span class="fr">Neutre</span><span class="en">Neutral</span></span>
+                    </div>
                 </div>
                 
                 <div class="hidden md:block text-right mt-1">
                     <p class="text-xs text-slate-500 uppercase tracking-widest">
                         <span class="fr">Masterclass Active</span><span class="en">Active Masterclass</span>
                     </p>
-                    <p class="text-sm font-bold text-slate-300">Yamaguchi / Coltrane / Messiaen</p>
+                    <p class="text-sm font-bold text-slate-300"><span class="yam-only">Yamaguchi / Coltrane / Messiaen</span><span class="neu-only">Coltrane / Messiaen</span></p>
                 </div>
             </div>
         </header>
@@ -425,13 +449,24 @@
                     </p>
                     
                     <div class="bg-slate-900 p-4 rounded-lg mb-6 border border-slate-700">
-                        <h3 class="text-lg font-bold text-red-400 mb-2 math-font">4N(6)a 1  2  b5  b6  (SLT. 4)</h3>
-                        <ul class="space-y-3 text-sm text-slate-300 fr">
+                        <h3 class="text-lg font-bold text-red-400 mb-2 math-font neu-only">[2-4-2-4] &nbsp;1  2  b5  b6  (6 transp.)</h3>
+                        <ul class="space-y-3 text-sm text-slate-300 fr neu-only">
+                            <li><strong class="text-white">[2-4-2-4]</strong> = Motif d'écarts : les intervalles successifs de la forme, en demi-tons, jusqu'à retomber sur la tonique (ici 2 + 4 + 2 + 4 = 12). Le nombre de chiffres est le nombre de notes.</li>
+                            <li><strong class="text-white">1 2 b5 b6</strong> = Formule intervallique (ADN).</li>
+                            <li><strong class="text-white">6 transp.</strong> = Symétrie : la forme se superpose à elle-même après un demi-tour de l'horloge, elle n'a donc que 6 transpositions distinctes (transposition limitée, comme les modes de Messiaen).</li>
+                        </ul>
+                        <ul class="space-y-3 text-sm text-slate-300 en neu-only">
+                            <li><strong class="text-white">[2-4-2-4]</strong> = Step pattern: the successive intervals of the shape, in semitones, until you come back to the root (here 2 + 4 + 2 + 4 = 12). The number of figures is the number of notes.</li>
+                            <li><strong class="text-white">1 2 b5 b6</strong> = Intervallic formula (DNA).</li>
+                            <li><strong class="text-white">6 transp.</strong> = Symmetry: the shape maps onto itself after a half turn of the clock, so it has only 6 distinct transpositions (limited transposition, like Messiaen's modes).</li>
+                        </ul>
+                        <h3 class="text-lg font-bold text-red-400 mb-2 math-font yam-only">4N(6)a 1  2  b5  b6  (SLT. 4)</h3>
+                        <ul class="space-y-3 text-sm text-slate-300 fr yam-only">
                             <li><strong class="text-white">4N(6)a</strong> = Code de Yamaguchi : <strong>4N</strong> = forme à 4 notes, <strong>(6)</strong> = son numéro parmi les 43 formes à 4 notes, <strong>a</strong> = position (a = forme normale ; b, c, d… = dérivés obtenus en tournant).</li>
                             <li><strong class="text-white">1 2 b5 b6</strong> = Formule intervallique (ADN).</li>
                             <li><strong class="text-white">SLT. 4</strong> = Subset of Limited Transposition (symétrie pure) : 15 formes au total, dont les 7 modes de Messiaen (M.T.L.).</li>
                         </ul>
-                        <ul class="space-y-3 text-sm text-slate-300 en">
+                        <ul class="space-y-3 text-sm text-slate-300 en yam-only">
                             <li><strong class="text-white">4N(6)a</strong> = Yamaguchi code: <strong>4N</strong> = a 4-note shape, <strong>(6)</strong> = its number among the 43 four-note shapes, <strong>a</strong> = position (a = normal form; b, c, d… = derivatives obtained by rotating).</li>
                             <li><strong class="text-white">1 2 b5 b6</strong> = Intervallic formula (DNA).</li>
                             <li><strong class="text-white">SLT. 4</strong> = Subset of Limited Transposition (pure symmetry): 15 shapes in all, including Messiaen's 7 modes (M.T.L.).</li>
@@ -716,8 +751,8 @@
             <h2 class="text-2xl font-bold text-white mb-2">
                 <span class="fr">Catalogue des 351 formes</span><span class="en">Catalogue of the 351 shapes</span>
             </h2>
-            <p class="text-sm text-slate-400 mb-5 max-w-3xl fr">Toutes les façons d'allumer 1 à 12 notes sur l'horloge, <strong>à transposition près</strong> : deux gammes qui se superposent en les faisant glisser sur le cadran comptent pour une seule forme. C'est l'esprit du thésaurus de Yamaguchi. Chaque forme porte son code de Yamaguchi : <strong>6N(15)</strong> = forme n° 15 parmi les formes à 6 notes ; la lettre (a, b, c…) indique la position (rotation) de la forme chargée. Clique sur « C1 » ou « + C2 » pour la charger dans le simulateur.</p>
-            <p class="text-sm text-slate-400 mb-5 max-w-3xl en">Every way of lighting 1 to 12 notes on the clock, <strong>up to transposition</strong>: two scales that overlap when slid around the dial count as a single shape. That is the spirit of Yamaguchi's thesaurus. Each shape carries its Yamaguchi code: <strong>6N(15)</strong> = shape no. 15 among the 6-note shapes; the letter (a, b, c…) is the position (rotation) of the loaded shape. Click "L1" or "+ L2" to load it into the simulator.</p>
+            <p class="text-sm text-slate-400 mb-5 max-w-3xl fr">Toutes les façons d'allumer 1 à 12 notes sur l'horloge, <strong>à transposition près</strong> : deux gammes qui se superposent en les faisant glisser sur le cadran comptent pour une seule forme. C'est l'esprit du thésaurus de Yamaguchi. <span class="yam-only">Chaque forme porte son code de Yamaguchi : <strong>6N(15)</strong> = forme n° 15 parmi les formes à 6 notes ; la lettre (a, b, c…) indique la position (rotation) de la forme chargée.</span><span class="neu-only">Chaque forme porte son motif d'écarts : <strong>[1-3-1-3-1-3]</strong> = les intervalles successifs, en demi-tons ; leur nombre est celui des notes.</span> Clique sur « C1 » ou « + C2 » pour la charger dans le simulateur.</p>
+            <p class="text-sm text-slate-400 mb-5 max-w-3xl en">Every way of lighting 1 to 12 notes on the clock, <strong>up to transposition</strong>: two scales that overlap when slid around the dial count as a single shape. That is the spirit of Yamaguchi's thesaurus. <span class="yam-only">Each shape carries its Yamaguchi code: <strong>6N(15)</strong> = shape no. 15 among the 6-note shapes; the letter (a, b, c…) is the position (rotation) of the loaded shape.</span><span class="neu-only">Each shape carries its step pattern: <strong>[1-3-1-3-1-3]</strong> = the successive intervals in semitones; their number is the number of notes.</span> Click "L1" or "+ L2" to load it into the simulator.</p>
 
             <div class="bg-slate-900 border border-slate-700 rounded-lg p-4 mb-5 space-y-3">
                 <div>
@@ -760,8 +795,8 @@
 
         <main id="content-grids" class="tab-content p-6 md:p-8">
             <h2 class="text-2xl font-bold text-white mb-2"><span class="fr">Grilles d'accords</span><span class="en">Chord charts</span></h2>
-            <p class="text-sm text-slate-400 mb-5 max-w-3xl fr">Compose ta grille (mesure, nombre de mesures, un ou deux accords par mesure), vois pour chaque accord les gammes qui le contiennent, notées par gamme ou selon la méthode de Yamaguchi, puis joue la grille comme accompagnement, avec si tu veux la gamme choisie jouée par-dessus.</p>
-            <p class="text-sm text-slate-400 mb-5 max-w-3xl en">Build your chart (time signature, number of bars, one or two chords per bar), see for each chord the scales that contain it, written as scales or in Yamaguchi's method, then play the chart as a backing track, with the scale you chose played on top if you like.</p>
+            <p class="text-sm text-slate-400 mb-5 max-w-3xl fr">Compose ta grille (mesure, nombre de mesures, un ou deux accords par mesure), vois pour chaque accord les gammes qui le contiennent, notées par gamme ou <span class="yam-only">selon la méthode de Yamaguchi</span><span class="neu-only">par forme (motif d'intervalles)</span>, puis joue la grille comme accompagnement, avec si tu veux la gamme choisie jouée par-dessus.</p>
+            <p class="text-sm text-slate-400 mb-5 max-w-3xl en">Build your chart (time signature, number of bars, one or two chords per bar), see for each chord the scales that contain it, written as scales or <span class="yam-only">in Yamaguchi's method</span><span class="neu-only">as shapes (interval pattern)</span>, then play the chart as a backing track, with the scale you chose played on top if you like.</p>
             <div id="grids-root">
                 <section class="gr-card"><h3 class="sr-only"><span class="fr">Réglages de la grille</span><span class="en">Chart settings</span></h3><div id="gr-head"></div></section>
                 <section class="gr-card"><h3 class="sr-only"><span class="fr">Lecture</span><span class="en">Playback</span></h3><div id="gr-bar"></div></section>
@@ -777,15 +812,15 @@
         <main id="content-faq" class="tab-content p-6 md:p-8">
             <div class="max-w-3xl mx-auto bg-slate-900 p-6 md:p-8 rounded-xl border border-slate-700 shadow-inner">
                 <h2 class="text-2xl font-bold text-blue-400 mb-6 border-b border-slate-700 pb-4">
-                    <span class="fr">Le mystère de la forme 3N(9)b : 1 - b3 - b6</span><span class="en">The mystery of shape 3N(9)b : 1 - b3 - b6</span>
+                    <span class="fr"><span class="yam-only">Le mystère de la forme 3N(9)b : 1 - b3 - b6</span><span class="neu-only">Le mystère de la forme [4-3-5], position 2 : 1 - b3 - b6</span></span><span class="en"><span class="yam-only">The mystery of shape 3N(9)b : 1 - b3 - b6</span><span class="neu-only">The mystery of shape [4-3-5], position 2 : 1 - b3 - b6</span></span>
                 </h2>
                 <div class="prose prose-invert prose-blue max-w-none space-y-4 text-slate-300 fr">
                     <p class="text-lg leading-relaxed">
-                        Dans le simulateur, si tu sélectionnes la <strong>Triade Majeure</strong> (dont le code de base est <strong>3N(9)a</strong> avec les notes <strong>1 - 3 - 5</strong>) et que tu cliques sur le bouton de <strong>Rotation (↺)</strong> en <strong>Mode Relatif</strong>, ton affichage indique la position <strong>3N(9)b</strong>.
+                        Dans le simulateur, si tu sélectionnes la <strong>Triade Majeure</strong> (dont <span class="yam-only">le code de base est <strong><span class="yam-only">3N(9)a</span><span class="neu-only">position 1</span></strong></span><span class="neu-only">la position de base est <strong>[4-3-5], position 1</strong></span> avec les notes <strong>1 - 3 - 5</strong>) et que tu cliques sur le bouton de <strong>Rotation (↺)</strong> en <strong>Mode Relatif</strong>, ton affichage indique la <strong><span class="yam-only">position 3N(9)b</span><span class="neu-only">position 2</span></strong>.
                     </p>
                     <h3 class="text-xl font-bold text-white mt-8 mb-2">1. Dans la réalité absolue (sans bouger le cadran)</h3>
-                    <p>Ta triade de base <strong>3N(9)a</strong> est : <strong><span class="lang-syl">Do - Mi - Sol</span><span class="lang-alpha">C - E - G</span></strong>.</p>
-                    <p>Si tu fais la rotation <strong>3N(9)b</strong> dans ta tête, les notes physiques ne bougent pas. Tu décides juste que le "<span class="lang-syl">Mi</span><span class="lang-alpha">E</span>" devient ton nouveau point de départ (ton "1"). Par rapport à ce <span class="lang-syl">Mi</span><span class="lang-alpha">E</span>, le <span class="lang-syl">Sol</span><span class="lang-alpha">G</span> est b3, et le <span class="lang-syl">Do</span><span class="lang-alpha">C</span> est b6.</p>
+                    <p>Ta triade de base <strong><span class="yam-only">3N(9)a</span><span class="neu-only">position 1</span></strong> est : <strong><span class="lang-syl">Do - Mi - Sol</span><span class="lang-alpha">C - E - G</span></strong>.</p>
+                    <p>Si tu fais la rotation <strong><span class="yam-only">3N(9)b</span><span class="neu-only">position 2</span></strong> dans ta tête, les notes physiques ne bougent pas. Tu décides juste que le "<span class="lang-syl">Mi</span><span class="lang-alpha">E</span>" devient ton nouveau point de départ (ton "1"). Par rapport à ce <span class="lang-syl">Mi</span><span class="lang-alpha">E</span>, le <span class="lang-syl">Sol</span><span class="lang-alpha">G</span> est b3, et le <span class="lang-syl">Do</span><span class="lang-alpha">C</span> est b6.</p>
                     <h3 class="text-xl font-bold text-white mt-8 mb-2">2. Ce que fait le simulateur (Le cadran tourne)</h3>
                     <p>Dans notre tableau interactif, la note <strong><span class="lang-syl">Do</span><span class="lang-alpha">C</span> est fixée (clouée) à midi</strong>. Elle est toujours le "1". Donc, quand tu demandes au simulateur de te montrer la forme géométrique <code>1 - b3 - b6</code>, il est obligé de l'appliquer à partir du <span class="lang-syl">Do</span><span class="lang-alpha">C</span> !</p>
                     <p>Il allume donc : <strong>1</strong> = <span class="lang-syl">Do</span><span class="lang-alpha">C</span>, <strong>b3</strong> = <span class="lang-syl">Mib</span><span class="lang-alpha">Eb</span>, <strong>b6</strong> = <span class="lang-syl">Lab</span><span class="lang-alpha">Ab</span>.</p>
@@ -798,11 +833,11 @@
                 
                 <div class="prose prose-invert prose-blue max-w-none space-y-4 text-slate-300 en">
                     <p class="text-lg leading-relaxed">
-                        In the simulator, if you select the <strong>Major Triad</strong> (base code <strong>3N(9)a</strong> with notes <strong>1 - 3 - 5</strong>) and click the <strong>Rotation (↺)</strong> button in <strong>Relative Mode</strong>, the display shows position <strong>3N(9)b</strong>.
+                        In the simulator, if you select the <strong>Major Triad</strong> (<span class="yam-only">base code <strong><span class="yam-only">3N(9)a</span><span class="neu-only">position 1</span></strong></span><span class="neu-only">base position <strong>[4-3-5], position 1</strong></span> with notes <strong>1 - 3 - 5</strong>) and click the <strong>Rotation (↺)</strong> button in <strong>Relative Mode</strong>, the display shows <strong><span class="yam-only">position 3N(9)b</span><span class="neu-only">position 2</span></strong>.
                     </p>
                     <h3 class="text-xl font-bold text-white mt-8 mb-2">1. In Absolute Reality (without moving the dial)</h3>
-                    <p>Your base triad <strong>3N(9)a</strong> is: <strong><span class="lang-syl">Do - Mi - Sol</span><span class="lang-alpha">C - E - G</span></strong>.</p>
-                    <p>If you perform rotation <strong>3N(9)b</strong> in your head, the physical notes don't move. You just decide that "<span class="lang-syl">Mi</span><span class="lang-alpha">E</span>" becomes your new starting point (your "1"). Relative to this <span class="lang-syl">Mi</span><span class="lang-alpha">E</span>, the <span class="lang-syl">Sol</span><span class="lang-alpha">G</span> is a b3, and the <span class="lang-syl">Do</span><span class="lang-alpha">C</span> is a b6.</p>
+                    <p>Your base triad <strong><span class="yam-only">3N(9)a</span><span class="neu-only">position 1</span></strong> is: <strong><span class="lang-syl">Do - Mi - Sol</span><span class="lang-alpha">C - E - G</span></strong>.</p>
+                    <p>If you perform rotation <strong><span class="yam-only">3N(9)b</span><span class="neu-only">position 2</span></strong> in your head, the physical notes don't move. You just decide that "<span class="lang-syl">Mi</span><span class="lang-alpha">E</span>" becomes your new starting point (your "1"). Relative to this <span class="lang-syl">Mi</span><span class="lang-alpha">E</span>, the <span class="lang-syl">Sol</span><span class="lang-alpha">G</span> is a b3, and the <span class="lang-syl">Do</span><span class="lang-alpha">C</span> is a b6.</p>
                     <h3 class="text-xl font-bold text-white mt-8 mb-2">2. What the simulator does (The dial turns)</h3>
                     <p>In our interactive board, the note <strong><span class="lang-syl">Do</span><span class="lang-alpha">C</span> is fixed at 12 o'clock</strong>. It is always the "1". Therefore, when you ask the simulator to show the geometric shape <code>1 - b3 - b6</code>, it must apply it starting from <span class="lang-syl">Do</span><span class="lang-alpha">C</span>!</p>
                     <p>It highlights: <strong>1</strong> = <span class="lang-syl">Do</span><span class="lang-alpha">C</span>, <strong>b3</strong> = <span class="lang-syl">Mib</span><span class="lang-alpha">Eb</span>, <strong>b6</strong> = <span class="lang-syl">Lab</span><span class="lang-alpha">Ab</span>.</p>
@@ -881,12 +916,12 @@
                         <h3 class="text-xl font-bold text-purple-300 en">3. Modes of Limited Transposition (Olivier Messiaen)</h3>
                         
                         <div class="fr">
-                            <p>Le sommet absolu de cette approche géométrique se trouve dans l'utilisation des structures parfaitement symétriques, que Yamaguchi répertorie sous le sigle S.L.T. et que le compositeur français Olivier Messiaen formalisait sous le nom de <em>Modes à Transposition Limitée</em>.</p>
+                            <p>Le sommet absolu de cette approche géométrique se trouve dans l'utilisation des structures parfaitement symétriques, <span class="yam-only">que Yamaguchi répertorie sous le sigle S.L.T. et </span>que le compositeur français Olivier Messiaen formalisait sous le nom de <em>Modes à Transposition Limitée</em>.</p>
                             <p class="mt-4">Ces formes géométriques possèdent une propriété mathématique divine : si on les fait pivoter de quelques crans sur l'horloge chromatique, elles se superposent exactement sur elles-mêmes. L'accord diminué 7 ou la gamme par tons en sont les parfaits archétypes.</p>
                             <p class="mt-4">Pour un improvisateur, ce sont des <strong>zones d'apesanteur absolue</strong>. Elles n'ont plus de centre de gravité directionnel, permettant de suspendre le temps harmonique en plein milieu d'un solo frénétique, créant une énigme auditive irrésistible pour l'auditeur.</p>
                         </div>
                         <div class="en">
-                            <p>The absolute peak of this geometric approach is found in the use of perfectly symmetrical structures, which Yamaguchi lists under the acronym S.L.T. and which the French composer Olivier Messiaen formalized as <em>Modes of Limited Transposition</em>.</p>
+                            <p>The absolute peak of this geometric approach is found in the use of perfectly symmetrical structures, <span class="yam-only">which Yamaguchi lists under the acronym S.L.T. and </span>which the French composer Olivier Messiaen formalized as <em>Modes of Limited Transposition</em>.</p>
                             <p class="mt-4">These geometric shapes possess a divine mathematical property: if rotated a few notches on the chromatic clock, they superimpose exactly onto themselves. The diminished 7th chord or the whole tone scale are perfect archetypes.</p>
                             <p class="mt-4">For an improviser, these are <strong>zones of absolute weightlessness</strong>. They no longer have a directional center of gravity, allowing you to suspend harmonic time right in the middle of a frantic solo, creating an irresistible auditory enigma for the listener.</p>
                         </div>
@@ -2135,6 +2170,8 @@
             // Les codes du livre existent pour 3 à 10 notes.
             const hasCode = n => n >= 3 && n <= 10;
             const tag = e => hasCode(e.n) ? `${e.n}N(${e.code})` : `${e.n}`;
+            // Motif d'écarts de la forme normale : intervalles successifs en demi-tons (ex. 1-3-1-3-1-3)
+            const neuSteps = nf => nf.map((x, i) => ((nf[(i + 1) % nf.length] - x + 12) % 12) || 12).join('-');
             function describe(pcs) {
                 const s = uniq(pcs);
                 if (!s.length) return null;
@@ -2146,7 +2183,8 @@
                     n: e.n, code: e.code, run: e.run, vec: e.vec, nf: e.nf, hasCode: hasCode(e.n), tag: tag(e),
                     slt: key || 0, mtl: key ? (MTL[key] || 0) : 0,
                     mirror: inv === e ? null : inv, selfMirror: inv === e, mirrorTag: inv === e ? '' : tag(inv),
-                    z, zTags: z.map(tag)
+                    z, zTags: z.map(tag),
+                    neu: neuSteps(e.nf), mirrorNeu: inv === e ? '' : neuSteps(inv.nf), zNeu: z.map(o => neuSteps(o.nf))
                 };
             }
             // Position (a, b, c…) d'une couche : `subset` = notes de la couche, `deriv` = indice de la racine dans `subset`.
@@ -2166,6 +2204,17 @@
             }
             return { normalForm, longestRun, vec, describe, layerPos, table, hasCode, tag, SLT, MTL, LETTERS };
         })();
+
+        // ---- Codes des formes : « Yamaguchi » (nN(x), S.L.T., lettres) ou « Neutre » (motif d'écarts entre crochets) ----
+        let neutralShapes = false;
+        const neuText = s => String(s)
+            .replace(/^\d+N\(\d+\)[a-l]?\s+/, '')
+            .replace(/\s*\/\s*S\.?L\.?T\.?\s?\d+/g, '')
+            .replace(/S\.?L\.?T\.?\s?\d+\s-\s/g, '')
+            .replace(/\s*\(S\.?L\.?T\.?\s?\d+\)/g, '')
+            .replace(/\s*(?:Chez|In) Yamaguchi\s?:\s?\d+N\(\d+\)[a-l],\s(?:de la famille|of the) SLT\. \d+(?: family)?\./, '');
+        const shapeLbl = s => neutralShapes ? neuText(s) : s;
+        const neuBr = x => '[' + x + ']';
 
         // Données de l'annexe du thésaurus : symboles d'accords (3 et 4 notes) et 49 pentatoniques de Slonimsky,
         // indexées par « n:code ». Les lettres sont les positions (a, b, c…) où le livre donne le symbole.
@@ -2196,7 +2245,7 @@
             const dupLabel = '';
             let posName;
             if (d && d.hasCode) {
-                posName = `${d.tag}${letter}${dupLabel}`;
+                posName = neutralShapes ? `${neuBr(d.neu)} ${tr('pos.', 'pos.')}${(pos ? pos.index : L.deriv) + 1}` : `${d.tag}${letter}${dupLabel}`;
             } else {
                 const n = L.subset.length;
                 posName = `${n} ${n > 1 ? 'notes' : 'note'}`;
@@ -2474,7 +2523,7 @@
                         if (el.tagName.toLowerCase() === 'optgroup') {
                             el.label = el.dataset[isEnglish ? 'en' : 'fr'];
                         } else {
-                            el.textContent = el.dataset[isEnglish ? 'en' : 'fr'];
+                            el.textContent = shapeLbl(el.dataset[isEnglish ? 'en' : 'fr']);
                         }
                     });
 
@@ -2899,22 +2948,23 @@
                 let yTag = yd.hasCode ? yd.tag : `${yd.n} ${tr('notes', 'notes')}`;
                 const rootIdx = abs.indexOf(((masterRoot0 % 12) + 12) % 12);
                 const yp = rootIdx >= 0 ? YAM.layerPos(abs, rootIdx) : null;
-                if (yd.hasCode && yp) yTag += yp.letter;
+                if (neutralShapes) { if (yd.hasCode) yTag = neuBr(yd.neu); } else if (yd.hasCode && yp) yTag += yp.letter;
                 const hints = [];
-                if (yd.slt) hints.push(`S.L.T. ${yd.slt}` + (yd.mtl ? ` = M.T.L. ${yd.mtl}` : ''));
+                if (neutralShapes) { if (yd.mtl) hints.push(`M.T.L. ${yd.mtl}`); if (yp && yd.hasCode) hints.push(`${tr('position', 'position')} ${yp.index + 1} / ${yd.n}`); }
+                else if (yd.slt) hints.push(`S.L.T. ${yd.slt}` + (yd.mtl ? ` = M.T.L. ${yd.mtl}` : ''));
                 hints.push(`${tr('suite chromatique max', 'longest chromatic run')} : ${yd.run}`);
                 const bk = YAM_BOOK.lookup(yd);
-                if (bk && bk.chords.length && yp) {
+                if (!neutralShapes && bk && bk.chords.length && yp) {
                     const here = bk.chords.find(x => x[0] === yp.letter);
                     const others = bk.chords.filter(x => x !== here).map(x => x[0] + ' ' + x[1]).join(' · ');
                     hints.push(here ? `${tr('accord', 'chord')} ${here[1]}` : `${tr('accords', 'chords')} ${others}`);
                 }
-                out += card(tr('Code Yamaguchi (C1 ∪ C2)', 'Yamaguchi code (L1 ∪ L2)'), yTag, hints.join(' · '));
+                out += card(neutralShapes ? tr('Forme : motif d\'écarts (C1 ∪ C2)', 'Shape: step pattern (L1 ∪ L2)') : tr('Code Yamaguchi (C1 ∪ C2)', 'Yamaguchi code (L1 ∪ L2)'), yTag, hints.join(' · '));
                 if (yd.hasCode) {
                     out += card(tr('Miroir (inversion)', 'Mirror inversion'),
-                        yd.selfMirror ? tr('Forme auto-miroir', 'Self-mirror shape') : `↔ ${yd.mirrorTag}`,
+                        yd.selfMirror ? tr('Forme auto-miroir', 'Self-mirror shape') : `↔ ${neutralShapes ? neuBr(yd.mirrorNeu) : yd.mirrorTag}`,
                         yd.selfMirror ? tr('L\'inversion redonne la même forme', 'Inversion gives back the same shape') : tr('Même vecteur, lue à l\'envers', 'Same vector, read upside down'));
-                    if (yd.z.length) out += card(tr('Même vecteur (relation Z)', 'Same vector (Z-relation)'), yd.zTags.join(' · '), tr('Formes différentes, même couleur harmonique', 'Different shapes, same harmonic colour'));
+                    if (yd.z.length) out += card(tr('Même vecteur (relation Z)', 'Same vector (Z-relation)'), (neutralShapes ? yd.zNeu.map(neuBr) : yd.zTags).join(' · '), tr('Formes différentes, même couleur harmonique', 'Different shapes, same harmonic colour'));
                 }
             }
             out += card(tr('Transpositions distinctes', 'Distinct transpositions'), `${trans} / 12`, trans < 12 ? tr('Forme symétrique (transposition limitée)', 'Symmetrical shape (limited transposition)') : '');
@@ -3043,6 +3093,7 @@
             p.set('lg', isEnglish ? 'en' : 'fr');
             p.set('n', document.body.classList.contains('notation-alpha') ? 'a' : 's');
             p.set('a', sharpNames ? 's' : 'f');
+            if (neutralShapes) p.set('y', 'n');
             p.set('l2', c2LabelMode === 'master' ? 'm' : 'o');
             p.set('b', bassChoice);
             return p.toString();
@@ -3073,6 +3124,7 @@
             if (p.has('n')) setToggle('notation-toggle', p.get('n') === 'a');
             if (p.has('lg')) setToggle('lang-toggle', p.get('lg') === 'en');
             if (p.has('a')) setToggle('accidental-toggle', p.get('a') === 's');
+            if (p.has('y')) setToggle('shapes-toggle', p.get('y') === 'n');
             if (p.has('l2')) setToggle('c2-label-toggle', p.get('l2') === 'm');
             if (p.has('b')) setBass(p.get('b'));
             syncSelects();
@@ -3100,6 +3152,28 @@
             drawShape();
             if (typeof grOnLang === 'function') grOnLang();
         }
+        const SHAPE_ORIG = new WeakMap();
+        function applyShapeNotation(neu) {
+            neutralShapes = !!neu;
+            document.body.classList.toggle('shapes-neutral', neutralShapes);
+            // noms du dictionnaire (« (SLT. 5) », « Chez Yamaguchi : … ») et libellés des listes de formes
+            [harmonyDict, extraDict].forEach(D => Object.keys(D).forEach(k => {
+                const e = D[k]; if (!e) return;
+                let o = SHAPE_ORIG.get(e);
+                if (!o) { o = { nameFr: e.nameFr, nameEn: e.nameEn, contextFr: e.contextFr, contextEn: e.contextEn }; SHAPE_ORIG.set(e, o); }
+                ['nameFr', 'nameEn', 'contextFr', 'contextEn'].forEach(f => { if (typeof o[f] === 'string') e[f] = neutralShapes ? neuText(o[f]) : o[f]; });
+            }));
+            document.querySelectorAll('option[data-fr]').forEach(el => { el.textContent = shapeLbl(el.dataset[isEnglish ? 'en' : 'fr']); });
+            const si = document.getElementById('cat-search');
+            if (si) si.placeholder = neutralShapes ? 'Rechercher (ex. dorien, 1 b3 5, 2-2-1-2-2-2-1…)' : 'Rechercher (ex. dorien, 1 b3 5, 6N(15), SLT 8…)';
+            if (typeof catFilter !== 'undefined' && catFilter.q) { catFilter.q = ''; if (si) si.value = ''; }
+            if (catalogue) catalogue = buildCatalogue();
+            drawShape();
+            const act = id => { const el = document.getElementById(id); return !!(el && el.classList.contains('active')); };
+            if (act('content-catalogue') && typeof renderCatalogue === 'function') renderCatalogue();
+            if (act('content-training') && typeof renderTraining === 'function') renderTraining();
+            if (typeof grOnLang === 'function') grOnLang();
+        }
         // Lues dès le chargement du script, avant que le premier rendu ne puisse les écraser.
         const STORED_PREFS = (() => { try { return JSON.parse(localStorage.getItem('yc-prefs')); } catch (e) { return null; } })();
         let prefsReady = false;
@@ -3110,6 +3184,7 @@
                     lg: isEnglish ? 'en' : 'fr',
                     n: document.body.classList.contains('notation-alpha') ? 'a' : 's',
                     a: sharpNames ? 's' : 'f',
+                    y: neutralShapes ? 'n' : 'y',
                     l2: c2LabelMode === 'master' ? 'm' : 'o',
                     b: bassChoice
                 }));
@@ -3122,6 +3197,7 @@
                 setToggle('notation-toggle', p.n === 'a');
                 setToggle('lang-toggle', p.lg === 'en');
                 setToggle('accidental-toggle', p.a === 's');
+                setToggle('shapes-toggle', p.y === 'n');
                 setToggle('c2-label-toggle', p.l2 === 'm');
                 if (p.b !== undefined) setBass(p.b);
             } catch (e) { /* préférences illisibles : on ignore */ }
@@ -4545,7 +4621,7 @@
                 }
                 if (q.done) {
                     const info = [q, q.b, q.c].filter(Boolean).map((L, i) => {
-                        const t = L.target, yd = t.c.yd, code = yd.hasCode ? ` · ${yd.tag}${t.f.letter || ''}` : '';
+                        const t = L.target, yd = t.c.yd, code = yd.hasCode ? (neutralShapes ? ` · ${neuBr(yd.neu)}` : ` · ${yd.tag}${t.f.letter || ''}`) : '';
                         const head = q.b ? `${tr('Couche', 'Layer')} ${i + 1} ${q.okLayers[i] ? '✔' : '✘'} : ` : `${tr('C\'était', 'It was')} : `;
                         return `<p class="text-sm ${q.b ? (q.okLayers[i] ? 'text-emerald-300' : 'text-red-300') : 'text-slate-200'}">${head}${nm(t)}</p>
                             <p class="text-xs font-mono text-blue-200">${isBlind ? esc(L.abs.slice().sort((x, y) => x - y).map(x => noteNames[x]).join(' ')) + ' · ' : esc(t.f.rel.map(d => labels[d]).join(' ')) + esc(code) + ' · '}${isBlind ? tr('racine', 'root') : tr('racine jouée', 'root played')} : ${esc(noteNames[L.root])}</p>`;
@@ -5592,7 +5668,7 @@
         function favMsg(fr, en) { const el = document.getElementById('cat-fav-msg'); if (el) el.textContent = tr(fr, en); }
         function exportFavs() {
             if (!catalogue) catalogue = buildCatalogue();
-            const items = catalogue.filter(c => favs.has(c.mask)).map(c => ({ mask: c.mask, code: c.yd.hasCode ? c.yd.tag : null, nom: c.nameFr || (c.bk ? c.bk.nameFr : '') || null }));
+            const items = catalogue.filter(c => favs.has(c.mask)).map(c => ({ mask: c.mask, code: (c.yd.hasCode && !neutralShapes) ? c.yd.tag : null, nom: c.nameFr || (!neutralShapes && c.bk ? c.bk.nameFr : '') || null }));
             if (!items.length) { favMsg('Aucun favori à exporter.', 'No favourites to export.'); return; }
             const payload = { format: 'notebook-yamaguchi-coltrane/favoris', version: 1, exporte: new Date().toISOString(), favoris: items };
             downloadBlob(new Blob([JSON.stringify(payload, null, 1)], { type: 'application/json' }), 'cadran-favoris.json');
@@ -5630,7 +5706,7 @@
                 seen.add(sig);
                 const letter = YAM.LETTERS[i], e = harmonyDict[sig] || extraDict[sig], bm = bookModes.find(m => m[0] === letter);
                 const fr = e ? e.nameFr : (bm ? bm[1] : ''), en = e ? e.nameEn : (bm ? bm[1] : '');
-                if (fr || en) out.push({ letter, fr, en });
+                if (fr || en) out.push({ letter, fr, en, book: !e });
             }
             return out;
         }
@@ -5657,6 +5733,7 @@
                     mask: rep, pcs, loadPcs, n: pcs.length, vec: intervalVector(pcs), trans,
                     yd, bk: YAM_BOOK.lookup(yd), modeMap: modeMapOf(yd), code: yd.code, tag: yd.tag, letter: lp ? lp.letter : 'a', dupLetter: lp && lp.dup >= 0 ? lp.dupLetter : '',
                     search: `${yd.n}n(${yd.code}) ${yd.n}n${yd.code}` + (yd.slt ? ` slt ${yd.slt} s.l.t. ${yd.slt} slt.${yd.slt}` : '') + (yd.mtl ? ` mtl ${yd.mtl} m.t.l. ${yd.mtl}` : '') + (() => { const b = YAM_BOOK.lookup(yd); return b ? ` ${b.nameFr} ${b.nameEn}` + (b.slon.length ? ` slonimsky ${b.slon.join(' ')} ${b.slon.map(i => (YAM_BOOK.slonNames[i] || '') + ' ' + (YAM_BOOK.slonNamesEn[i] || '')).join(' ')}` : '') : ''; })(),
+                    searchNeu: `[${yd.neu}] ${yd.neu}` + (yd.mtl ? ` mtl ${yd.mtl} m.t.l. ${yd.mtl}` : ''),
                     formula: loadPcs.map(p => labels[p]).join(' '),
                     nameFr: hit ? hit.entry.nameFr : '', nameEn: hit ? hit.entry.nameEn : '',
                     modesFr: hit ? hit.all.map(a => a.nameFr) : [], modesEn: hit ? hit.all.map(a => a.nameEn) : []
@@ -5700,11 +5777,11 @@
             const q = catFilter.q.trim().toLowerCase();
             const rows = catalogue.filter(c =>
                 (!catFilter.n || c.n === catFilter.n) &&
-                (!catFilter.named || c.nameFr || c.bk) &&
+                (!catFilter.named || c.nameFr || (!neutralShapes && c.bk)) &&
                 (!catFilter.sym || c.trans < 12) &&
                 (!catFilter.fav || favs.has(c.mask)) &&
                 (!catFilter.run || (catFilter.run >= 5 ? c.yd.run >= 5 : c.yd.run === catFilter.run)) &&
-                (!q || (c.modesFr.join(' ') + ' ' + c.modesEn.join(' ') + ' ' + c.formula + ' ' + c.search).toLowerCase().includes(q)));
+                (!q || (c.modesFr.join(' ') + ' ' + c.modesEn.join(' ') + ' ' + c.formula + ' ' + (neutralShapes ? c.searchNeu : c.search)).toLowerCase().includes(q)));
 
             const fc = document.getElementById('cat-fav-count');
             if (fc) fc.textContent = String(favs.size);
@@ -5719,25 +5796,25 @@
                 b.className = 'px-2.5 py-1 rounded text-xs font-bold transition-colors ' + (on ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600');
             });
             grid.innerHTML = rows.map(c => {
-                const name = (isEnglish ? c.nameEn : c.nameFr) || (c.bk ? (isEnglish ? c.bk.nameEn : c.bk.nameFr) : '');
+                const name = (isEnglish ? c.nameEn : c.nameFr) || (!neutralShapes && c.bk ? (isEnglish ? c.bk.nameEn : c.bk.nameFr) : '');
                 const title = name ? esc(name) : `<span class="text-slate-400">${tr('Forme sans nom', 'Unnamed shape')}</span>`;
                 const modes = (isEnglish ? c.modesEn : c.modesFr).slice(1);
-                const mm = c.modeMap.filter(m => isEnglish ? m.en : m.fr);
-                const modesHtml = mm.length > 1 ? `<p class="text-[0.65rem] text-slate-400 leading-snug"><span class="font-bold text-slate-300">${tr('Modes :', 'Modes:')}</span> ${esc(mm.map(m => m.letter + ' ' + (isEnglish ? m.en : m.fr)).join(' · '))}</p>` : modes.length ? `<p class="text-[0.65rem] text-slate-400 leading-snug"><span class="font-bold text-slate-300">${tr('Aussi :', 'Also:')}</span> ${esc(modes.join(' · '))}</p>` : '';
+                const mm = c.modeMap.filter(m => (isEnglish ? m.en : m.fr) && !(neutralShapes && m.book));
+                const modesHtml = mm.length > 1 ? `<p class="text-[0.65rem] text-slate-400 leading-snug"><span class="font-bold text-slate-300">${tr('Modes :', 'Modes:')}</span> ${esc(mm.map(m => (neutralShapes ? '' : m.letter + ' ') + (isEnglish ? m.en : m.fr)).join(' · '))}</p>` : modes.length ? `<p class="text-[0.65rem] text-slate-400 leading-snug"><span class="font-bold text-slate-300">${tr('Aussi :', 'Also:')}</span> ${esc(modes.join(' · '))}</p>` : '';
                 const sym = c.trans < 12 ? `<span class="text-red-300 font-bold">${c.trans} ${tr('transp.', 'transp.')}</span>` : `<span class="text-slate-500">12 ${tr('transp.', 'transp.')}</span>`;
                 const yd = c.yd;
-                const idTxt = yd.hasCode ? `${yd.tag}${c.letter}` : '';
+                const idTxt = yd.hasCode ? (neutralShapes ? neuBr(yd.neu) : `${yd.tag}${c.letter}`) : '';
                 const badges = [];
-                if (yd.slt) badges.push(`<span class="text-red-300 font-bold">S.L.T. ${yd.slt}</span>`);
+                if (yd.slt && !neutralShapes) badges.push(`<span class="text-red-300 font-bold">S.L.T. ${yd.slt}</span>`);
                 if (yd.mtl) badges.push(`<span class="text-red-300 font-bold">M.T.L. ${yd.mtl}</span>`);
                 const rel = [];
                 const go = t => `<button type="button" data-goto="${esc(t)}" class="underline decoration-dotted underline-offset-2 hover:text-white" title="${tr('Voir cette forme', 'Show this shape')}">${esc(t)}</button>`;
-                if (yd.hasCode) rel.push(yd.selfMirror ? tr('auto-miroir', 'self-mirror') : `↔ ${go(yd.mirrorTag)}`);
-                if (yd.hasCode && yd.z.length) rel.push(`Z ${yd.zTags.map(go).join(' ')}`);
+                if (yd.hasCode) rel.push(yd.selfMirror ? tr('auto-miroir', 'self-mirror') : `↔ ${go(neutralShapes ? neuBr(yd.mirrorNeu) : yd.mirrorTag)}`);
+                if (yd.hasCode && yd.z.length) rel.push(`Z ${(neutralShapes ? yd.zNeu.map(neuBr) : yd.zTags).map(go).join(' ')}`);
                 const idLine = idTxt ? `<p class="text-[0.7rem] font-mono text-emerald-300 font-bold">${esc(idTxt)}${badges.length ? ' · ' + badges.join(' · ') : ''}</p>` : '';
                 const bkLines = [];
-                if (c.bk && c.bk.chords.length) bkLines.push(`<p class="text-[0.65rem] text-slate-400 leading-snug"><span class="font-bold text-slate-300">${tr('Accords :', 'Chords:')}</span> ${esc(c.bk.chords.map(x => x[0] + ' ' + x[1]).join(' · '))}</p>`);
-                if (c.bk && c.bk.slon.length) {
+                if (!neutralShapes && c.bk && c.bk.chords.length) bkLines.push(`<p class="text-[0.65rem] text-slate-400 leading-snug"><span class="font-bold text-slate-300">${tr('Accords :', 'Chords:')}</span> ${esc(c.bk.chords.map(x => x[0] + ' ' + x[1]).join(' · '))}</p>`);
+                if (!neutralShapes && c.bk && c.bk.slon.length) {
                     const nm = c.bk.slon.map(i => (isEnglish ? YAM_BOOK.slonNamesEn : YAM_BOOK.slonNames)[i]).filter(Boolean);
                     bkLines.push(`<p class="text-[0.65rem] text-slate-400 leading-snug"><span class="font-bold text-slate-300">Slonimsky :</span> n° ${c.bk.slon.join(' · ')}${nm.length ? ' (' + esc(nm.join(', ')) + ')' : ''}</p>`);
                 }
@@ -5868,6 +5945,8 @@
             }
             on('bass-select', 'change', e => { setBass(e.target.value); updateURL(); savePrefs(); });
             on('accidental-toggle', 'change', e => applyAccidentals(e.target.checked));
+            on('shapes-toggle', 'change', e => { applyShapeNotation(e.target.checked); try { updateURL(); } catch (er) { /* sans objet */ } savePrefs(); });
+            document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#piano, .node, svg, canvas')) e.preventDefault(); });
             on('c2-label-toggle', 'change', e => { c2LabelMode = e.target.checked ? 'master' : 'own'; drawShape(); });
             window.addEventListener('resize', fitClock);
             document.addEventListener('keydown', e => {
@@ -6032,6 +6111,7 @@ const grQName = q => tr(GR_QBY[q].fr, GR_QBY[q].en);
 function grYam(pcs) {
     const yd = YAM.describe(pcs);
     if (!yd) return '';
+    if (neutralShapes) return yd.hasCode ? `[${yd.neu}]` : `${yd.n} ${tr('notes', 'notes')}`;
     const lp = yd.hasCode ? YAM.layerPos(pcs, 0) : null;
     return yd.hasCode ? yd.tag + (lp ? lp.letter : '') : `${yd.n} ${tr('notes', 'notes')}`;
 }
@@ -6526,7 +6606,7 @@ function grRenderCompat() {
         <h3 class="gr-h3">${tr('Gammes compatibles avec', 'Scales compatible with')} ${esc(grChordName(s.r, s.q))}</h3>
         <p class="gr-line">${GR.set.mode === 'yam' ? `<span class="gr-tag">${esc(grYam(cpcs))}</span> <span class="gr-formula">${esc(grFormula(cpcs))}</span>` : `<span class="gr-formula">${esc(cnames)}</span>`}</p>
         <div class="gr-row">
-            <div class="gr-f"><span id="gr-mode-l">${tr('Affichage', 'Display')}</span><div class="gr-chips" role="group" aria-labelledby="gr-mode-l">${chip('mode', 'notes', tr('Par gamme (notes)', 'By scale (notes)'), GR.set.mode === 'notes')}${chip('mode', 'yam', tr('Méthode Yamaguchi', 'Yamaguchi method'), GR.set.mode === 'yam')}</div></div>
+            <div class="gr-f"><span id="gr-mode-l">${tr('Affichage', 'Display')}</span><div class="gr-chips" role="group" aria-labelledby="gr-mode-l">${chip('mode', 'notes', tr('Par gamme (notes)', 'By scale (notes)'), GR.set.mode === 'notes')}${chip('mode', 'yam', (neutralShapes ? tr('Par forme (écarts)', 'By shape (steps)') : tr('Méthode Yamaguchi', 'Yamaguchi method')), GR.set.mode === 'yam')}</div></div>
         </div>
         <div class="gr-row">
             <div class="gr-f"><span id="gr-fn-l">${tr('Nombre de notes', 'Number of notes')}</span><div class="gr-chips" role="group" aria-labelledby="gr-fn-l">${[0, 5, 6, 7, 8].map(n => chip('fn', n, n ? String(n) : tr('Toutes', 'All'), GR.set.fn === n)).join('')}</div></div>
