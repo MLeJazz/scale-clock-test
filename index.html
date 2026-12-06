@@ -3572,6 +3572,7 @@
                 if ([3, 6, 12].includes(p.curve)) TRN.curve = p.curve;
                 if (typeof p.a4 === 'number' && validA4(p.a4)) refA4 = p.a4;
                 if (typeof p.inst === 'string' && INSTS.some(i => i.id === p.inst)) refInst = p.inst;
+                if (p.sens === 'norm' || p.sens === 'high') refSens = p.sens;
                 if (p.gt && typeof p.gt === 'object') {
                     if (typeof p.gt.f === 'string') GT.f = p.gt.f.slice(0, 120);
                     if (Number.isInteger(p.gt.r) && p.gt.r >= 0 && p.gt.r <= 11) GT.r = p.gt.r;
@@ -3586,7 +3587,7 @@
             } catch (e) { /* réglages illisibles : valeurs par défaut */ }
         }
         function saveTrainingPrefs() {
-            try { const S = TRN.daily ? TRN.daily.prev : TRN; localStorage.setItem(TRN_PREF_KEY, JSON.stringify({ mode: S.mode, pool: S.pool, review: S.review, fm: TRN.fm, fp: TRN.fp, seriesN: S.seriesN, imode: TRN.imode, root: TRN.rootSel, root2: TRN.rootSel2, root3: TRN.rootSel3, period: TRN.period, limit: S.limit, curve: TRN.curve, a4: refA4, inst: refInst, gt: GT })); } catch (e) { /* stockage indisponible */ }
+            try { const S = TRN.daily ? TRN.daily.prev : TRN; localStorage.setItem(TRN_PREF_KEY, JSON.stringify({ mode: S.mode, pool: S.pool, review: S.review, fm: TRN.fm, fp: TRN.fp, seriesN: S.seriesN, imode: TRN.imode, root: TRN.rootSel, root2: TRN.rootSel2, root3: TRN.rootSel3, period: TRN.period, limit: S.limit, curve: TRN.curve, a4: refA4, inst: refInst, sens: refSens, gt: GT })); } catch (e) { /* stockage indisponible */ }
         }
         // Records de séries : un meilleur résultat (réussites, puis temps) par exercice, matériel et longueur.
         const TRN_REC_KEY = 'yc-train-records';
@@ -4758,6 +4759,10 @@
             { id: 'F', off: 7, fr: 'Fa — cor d\'harmonie', en: 'F — French horn' }
         ];
         let refInst = 'C';
+        let refSens = 'norm';   // sensibilité du micro : 'norm' (seuils d'origine) ou 'high' (seuils ÷ 6 : guitare acoustique, électrique non branchée…)
+        const SENS_HIGH = 1 / 6;
+        const sensMul = () => (refSens === 'high' ? SENS_HIGH : 1);
+        function setSens(v) { if (v !== 'norm' && v !== 'high') return false; refSens = v; saveTrainingPrefs(); return true; }
         const GT_BPMS = [0, 50, 60, 80, 100];
         const GT = { f: '', r: 0, tol: 10, d: 'up', m: 'scale', bpm: 0, click: false };   // accordeur de gamme : forme, racine, exigence (± centièmes)
         const instOff = () => (INSTS.find(i => i.id === refInst) || INSTS[0]).off;
@@ -4828,7 +4833,7 @@
         const bufRms = buf => { let e = 0; for (let i = 0; i < buf.length; i++) e += buf[i] * buf[i]; return Math.sqrt(e / buf.length); };
         // Note jouée : { pc: 0–11 et midi (fractionnaire) en notes ÉCRITES de l'instrument, cm: hauteur réelle (concert), f: Hz } ou null (silence, bruit, note indécise). tol : écart maximal à la note (en demi-tons).
         function duoPitch(buf, fs, tol, rmsMin) {
-            if (bufRms(buf) < (rmsMin || DUO_RMS)) return null;
+            if (bufRms(buf) < (rmsMin || DUO_RMS) * sensMul()) return null;
             const f = yinPitch(buf, fs);
             if (!(f > 0)) return null;
             const midi = 69 + 12 * Math.log2(f / refA4), r = Math.round(midi);
@@ -4999,7 +5004,7 @@
             if (midi === null) {
                 if (note) note.textContent = '—'; if (oct) oct.textContent = ''; if (hz) hz.textContent = '—'; if (cents) cents.textContent = '—'; if (real) real.textContent = '';
                 if (nd) nd.style.visibility = 'hidden';
-                if (st) { st.textContent = mode === 'ref' ? '♪ ' + tr('Note de référence en cours…', 'Reference note playing…') : tr('Joue une note à ton instrument…', 'Play a note on your instrument…'); st.style.color = '#cbd5e1'; }
+                if (st) { st.textContent = mode === 'ref' ? '♪ ' + tr('Note de référence en cours…', 'Reference note playing…') : mode === 'weak' ? tr('Son très faible : essaie la sensibilité « Haute » dans les réglages du micro.', 'Very faint sound: try “High” sensitivity in the microphone settings.') : tr('Joue une note à ton instrument…', 'Play a note on your instrument…'); st.style.color = mode === 'weak' ? '#fcd34d' : '#cbd5e1'; }
                 return;
             }
             const off = instOff(), n = Math.round(midi), c = (midi - n) * 100, wn = n + off, pc = ((wn % 12) + 12) % 12;
@@ -5014,11 +5019,16 @@
         }
         function tunerHear(R) {
             const T = TRN.tuner, now = Date.now(), lvl = document.getElementById('trn-tun-level');
-            if (lvl) lvl.style.width = Math.min(100, Math.round(bufRms(R.buf) * 500)) + '%';
+            if (lvl) lvl.style.width = Math.min(100, Math.round(bufRms(R.buf) * 500 / sensMul())) + '%';
             if (now < T.mute) { tunerShow(null, 'ref'); return; }
             const pitch = duoPitch(R.buf, R.an.context.sampleRate, 0.5, TUNER_RMS);
-            if (!pitch) { if (now - T.last > 700) { T.hist = []; tunerShow(null, 'silence'); } return; }
-            T.last = now;
+            if (!pitch) {
+                const lv = bufRms(R.buf);   // son faible mais présent en sensibilité normale : on suggère « Haute » (pincée de guitare acoustique, par exemple)
+                R.weak = refSens === 'norm' && lv >= 0.002 && lv < TUNER_RMS ? (R.weak || 0) + 1 : Math.max(0, (R.weak || 0) - 1);
+                if (now - T.last > 700) { T.hist = []; tunerShow(null, R.weak >= 8 ? 'weak' : 'silence'); }
+                return;
+            }
+            R.weak = 0; T.last = now;
             if (T.hist.length && Math.abs(pitch.cm - T.hist[T.hist.length - 1]) > 0.8) T.hist = [];   // autre note : on repart de zéro
             T.hist.push(pitch.cm); if (T.hist.length > 5) T.hist.shift();
             tunerShow(T.hist.slice().sort((a, b) => a - b)[T.hist.length >> 1]);   // médiane : l'aiguille ne tremble pas
@@ -5297,6 +5307,11 @@
                 <label class="text-xs text-slate-300 flex flex-col gap-1">${tr('Mon instrument', 'My instrument')}
                     <select id="trn-inst" class="bg-slate-800 border border-slate-600 text-white text-xs rounded p-2" style="max-width:100%">${INSTS.map(i => `<option value="${i.id}"${i.id === refInst ? ' selected' : ''}>${esc(tr(i.fr, i.en))}</option>`).join('')}</select></label>
                 ${off ? `<p class="text-xs text-slate-400">${tr('Tu lis et joues les notes affichées (notes écrites) : le micro convertit le son réel. Exemple : un ' + noteNames[0] + ' écrit sonne ' + noteNames[(12 - off) % 12] + ', et il est compté comme ' + noteNames[0] + '.', 'You read and play the displayed notes (written pitch): the microphone converts the sounding pitch. Example: a written ' + noteNames[0] + ' sounds ' + noteNames[(12 - off) % 12] + ' and is counted as ' + noteNames[0] + '.')}</p>` : ''}
+                <div class="flex flex-wrap items-center gap-2" role="group" aria-labelledby="trn-sens-label">
+                    <span id="trn-sens-label" class="text-xs text-slate-300">${tr('Sensibilité du micro :', 'Microphone sensitivity:')}</span>
+                    ${[['norm', 'Normale', 'Normal'], ['high', 'Haute', 'High']].map(o => `<button type="button" id="trn-sens-${o[0]}" data-sens="${o[0]}" aria-pressed="${o[0] === refSens}" class="px-3 py-1.5 rounded ${o[0] === refSens ? 'bg-blue-700' : 'bg-slate-700 hover:bg-slate-600'} text-xs font-bold text-white">${tr(o[1], o[2])}</button>`).join('')}
+                </div>
+                <p class="text-xs text-slate-400">${tr('Normale : saxophone, trompette, piano, voix, ampli, pièce animée. Haute : guitare acoustique, archtop ou électrique non branchée, en pièce calme ; pose le téléphone à 20–30 cm des cordes. Avec le clic audible de l\'accordeur de gamme, mets un casque.', 'Normal: sax, trumpet, piano, voice, amp, lively room. High: acoustic, archtop or unplugged electric guitar in a quiet room; put the phone 20–30 cm from the strings. With the scale tuner\'s audible click, wear headphones.')}</p>
                 <div class="flex flex-wrap items-center gap-2" role="group" aria-labelledby="trn-a4-label">
                     <span id="trn-a4-label" class="text-xs text-slate-300">${tr('Diapason La4 (Hz) :', 'Reference pitch A4 (Hz):')}</span>
                     <span style="display:inline-flex;align-items:center;gap:.5rem"><button type="button" id="trn-a4-dec" aria-label="${tr('Diapason moins 1 Hz', 'Reference pitch minus 1 Hz')}" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm font-bold text-white">−</button>
@@ -5601,7 +5616,7 @@
                 if (TRN.daily && ['trn-reset', 'trn-remind', 'trn-goto'].includes(b.id)) leaveDaily();
                 const listening = MIC_KINDS.filter(k => micS(k) && micS(k).state === 'listening');
                 // le micro se coupe dès qu'on fait autre chose (pas de larsen) ; le diapason se règle sans interrompre l'accordeur
-                if (listening.length && !/^trn-a4/.test(b.id) && !/^trn-(duo|play|trans|tuner|gt)-stop$/.test(b.id) && !/^trn-gt-(skip|ref)$/.test(b.id) && !(b.id === 'trn-ref-tone' && listening.every(k => k === 'tuner'))) { duoStop('stopped'); renderTraining(); }   // le micro se coupe dès qu'on fait autre chose (pas de larsen)
+                if (listening.length && !/^trn-(a4|sens)/.test(b.id) && !/^trn-(duo|play|trans|tuner|gt)-stop$/.test(b.id) && !/^trn-gt-(skip|ref)$/.test(b.id) && !(b.id === 'trn-ref-tone' && listening.every(k => k === 'tuner'))) { duoStop('stopped'); renderTraining(); }   // le micro se coupe dès qu'on fait autre chose (pas de larsen)
                 if (b.id === 'trn-daily-start') startDaily('day');
                 else if (b.id === 'trn-wchal-start') startDaily('week');
                 else if (b.dataset.pf !== undefined) { startDaily('pair', [b.dataset.pf, b.dataset.pc]); if (TRN.daily && TRN.daily.kind === 'pair') { TRN.sub = 'ex'; renderTraining(); scrollToExercises(); } }
@@ -5624,6 +5639,7 @@
                 else if (b.id === 'trn-play-guide' && TRN.play) { const m = playResult(TRN.play).exact[0]; if (m) playModel(m.f.rel.slice().sort((x, y) => x - y).map(x => (x + m.root) % 12), m.root); }
                 else if (b.id === 'trn-a4-dec' || b.id === 'trn-a4-inc') { setA4(Math.min(A4_MAX, Math.max(A4_MIN, Math.round(refA4) + (b.id === 'trn-a4-inc' ? 1 : -1)))); renderTraining(); }
                 else if (b.dataset.a4 !== undefined) { setA4(Number(b.dataset.a4)); renderTraining(); }
+                else if (b.dataset.sens !== undefined) { setSens(b.dataset.sens); renderTraining(); }
                 else if (b.id === 'trn-ref-tone') {
                     const c = ensureAudio();
                     if (c) { stopAudio(); tone(69, c.currentTime + 0.05, 4, 0.25, true); if (TRN.tuner && TRN.tuner.state === 'listening') TRN.tuner.mute = Date.now() + 4300; }
@@ -6136,6 +6152,10 @@ const SND = (() => {
         // Égaliseur fixe par instrument (calé sur les enregistrements de référence)
         const eq = P.eq || (vd ? vd.eq : EQ[patch]);
         if (eq) eq.forEach(([f, g, q]) => { if (Math.abs(g) < 0.2) return; const b = add(ctx.createBiquadFilter()); b.type = 'peaking'; b.frequency.value = f; b.gain.value = g; b.Q.value = q; });
+        if (patch === 'rhodes') {   // compression douce : resserre l'attaque (« bark ») pour que le son tenu soit plus présent à volume égal
+            const cm = add(ctx.createDynamicsCompressor()); cm.threshold.value = -30.0; cm.knee.value = 10; cm.ratio.value = 4.0; cm.attack.value = 0.004; cm.release.value = 0.2;
+            fx.comp = cm; fx.makeup = add(ctx.createGain()); fx.makeup.gain.value = 2.2;
+        }
         if (patch === 'guitar' || patch === 'rhodes' || patch === 'moog') {
             const sum = ctx.createGain(), dry = ctx.createGain(); fx.cwet = [];
             tail.connect(dry); dry.connect(sum);
@@ -6895,11 +6915,11 @@ function grRenderLive() {
     const P = GR.play;
     let slot = null, count = false;
     if (P && GR.set.live) {
-        if (P.countCur > 0 && !P.cur) { slot = P.flat[0]; count = true; }
+        if (P.countCur > 0 && !P.cur) { slot = P.flat[P.slotOf[P.lo]] || P.flat.find(x => x.b >= P.rg.a) || P.flat[0]; count = true; }
         else if (P.cur) slot = P.flat[P.slotOf[P.cur.pos]] || null;
     }
     if (!slot) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } GR.liveKey = null; return; }
-    const c = grLiveCell(P, slot), idx = P.flat.indexOf(slot), nx = P.flat[(idx + 1) % P.flat.length], cn = nx && grLiveCell(P, nx);
+    const c = grLiveCell(P, slot), idx = P.flat.indexOf(slot), nx = grNextSlot(P, slot), cn = nx && grLiveCell(P, nx);
     const key = JSON.stringify([idx, count, c, cn, GR.set.over, GR.set.perm, GR.set.order, GR.set.mode, GR.set.written, GR.set.loop, isEnglish, GR.g.key, noteNames === noteNamesAlp, sharpNames]);
     if (key === GR.liveKey && !el.hidden) return;
     GR.liveKey = key;
@@ -7340,7 +7360,7 @@ function initGrids() {
 window.addEventListener('DOMContentLoaded', initGrids);
 
 // ===== v4.19 : réglages généraux (timbre d'écoute, piano allégé), sauvegarde, nouveautés, visite guidée =====
-const APP_KEY = 'yc-app', APP_VER = '4.20.0';
+const APP_KEY = 'yc-app', APP_VER = '4.21.0';
 const APP_TIMBRES = [['piano', 'Piano acoustique', 'Acoustic piano'], ['rhodes', 'Fender Rhodes', 'Fender Rhodes'], ['moog', 'Moog', 'Moog'], ['guitar', 'Guitare jazz', 'Jazz guitar'], ['harp', 'Harpe', 'Harp'], ['simple', 'Simple (léger)', 'Simple (light)']];
 const APP = { timbre: 'piano', lite: false, liteAuto: false, seen: '', tour: false, fresh: false };
 (function appLoad() {
@@ -7443,18 +7463,13 @@ function appRenderTools() {
 }
 
 // ---------- Nouveautés et visite guidée ----------
+const APP_NEWS21 = [
+    ['Sensibilité du micro', 'Microphone sensitivity', 'Dans les réglages du micro, « Haute » repère les sons très faibles : guitare acoustique, archtop ou électrique non branchée, posée près du téléphone. « Normale » reste idéale pour saxophone, trompette, piano ou une pièce animée.', 'In the microphone settings, “High” picks up very quiet sounds: acoustic, archtop or unplugged electric guitar close to the phone. “Normal” stays best for sax, trumpet, piano or a lively room.']
+];
 const APP_NEWS20 = [
     ['Paires de triades dans les Grilles', 'Triad pairs in the charts', 'Pour chaque accord, l\'app calcule les paires de deux triades sans note commune qui tiennent dans sa gamme (par exemple Sol + La sur un Do♯ altéré). Écoute-les en arpèges sur l\'accord ou ouvre-les dans le simulateur.', 'For each chord, the app finds the pairs of two triads with no common note that fit its scale (for example G + A over C♯ altered). Hear them as arpeggios over the chord or open them in the simulator.'],
     ['Simulateur : arpèges C1 ↔ C2', 'Simulator: L1 ↔ L2 arpeggios', 'Le bouton « ♫ Arpèges C1 ↔ C2 » alterne les deux couches en croches, avec un bourdon sur la note la plus grave choisie.', 'The “♫ Arpeggios L1 ↔ L2” button alternates the two layers in eighth notes, with a drone on the chosen lowest note.'],
     ['Cerveau analytique : même paire, autres accords', 'Analytical brain: same pair, other chords', 'Quand C1 et C2 sont deux triades sans note commune, l\'analyse liste les accords sur lesquels cette même paire fonctionne, avec le rôle de chaque note.', 'When L1 and L2 are two triads with no common note, the analysis lists the chords this same pair works over, with the role of each note.']
-];
-const APP_NEWS19 = [
-    ['Timbre d\'écoute', 'Listening sound', 'Le réglage « Timbre », en haut de page, donne le piano, le Rhodes, le Moog, la guitare ou la harpe à l\'écoute des gammes, des intervalles, à l\'entraînement et à la dictée.', 'The “Sound” setting at the top gives piano, Rhodes, Moog, guitar or harp to scale and interval listening, training and dictation.'],
-    ['Grilles : mixage', 'Charts: mixer', 'Des curseurs règlent le volume des accords, de la basse, de la gamme jouée par-dessus et du métronome, et la gamme peut être jouée au Moog, à la guitare, etc.', 'Sliders set the level of chords, bass, the scale on top and the metronome, and the scale can be played with Moog, guitar, etc.'],
-    ['Tempo progressif', 'Tempo trainer', 'La boucle accélère toute seule de quelques battements par minute tous les 2 ou 4 tours, jusqu\'au tempo visé.', 'The loop speeds up by a few beats per minute every 2 or 4 laps, up to the target tempo.'],
-    ['Boucler des mesures', 'Loop bars', 'Choisis une plage de mesures (par exemple 5 à 8) et travaille-la en boucle.', 'Pick a range of bars (for example 5 to 8) and practise it in a loop.'],
-    ['Sauvegarde', 'Backup', 'En bas de page, un seul fichier sauvegarde toutes tes données et les restaure sur un autre appareil.', 'At the bottom of the page, a single file backs up all your data and restores it on another device.'],
-    ['Piano allégé', 'Light piano', 'Sur un téléphone lent, le piano passe tout seul en version plus légère pour ne pas hacher le son.', 'On a slow phone, the piano switches by itself to a lighter version so the sound does not stutter.']
 ];
 const APP_TOUR = [
     [null, 'Bienvenue', 'Welcome', 'Cadran Chromatique réunit la théorie, un simulateur, l\'entraînement de l\'oreille et des grilles d\'accords. Voici les 7 onglets en quelques secondes.', 'Chromatic Dial brings together theory, a simulator, ear training and chord charts. Here are the 7 tabs in a few seconds.'],
@@ -7477,7 +7492,7 @@ function appCloseModal(done) {
 function appShowNews() {
     appCloseModal(false); appModal.kind = 'news'; appModal.back = document.activeElement;
     const m = document.createElement('div'); m.id = 'app-modal'; m.className = 'app-center'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'app-mt');
-    m.innerHTML = `<div class="app-card"><h2 id="app-mt">${tr('Nouveautés de la version', 'What\'s new in version')} 4.20</h2><ul>${APP_NEWS20.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.19</h3><ul>${APP_NEWS19.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><div class="app-nav"><button type="button" class="app-btn" data-app="tour">${tr('Voir la visite guidée', 'Take the guided tour')}</button><button type="button" class="app-btn app-pri" data-app="close" id="app-mfirst">${tr('Compris', 'Got it')}</button></div></div>`;
+    m.innerHTML = `<div class="app-card"><h2 id="app-mt">${tr('Nouveautés de la version', 'What\'s new in version')} 4.21</h2><ul>${APP_NEWS21.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.20</h3><ul>${APP_NEWS20.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><div class="app-nav"><button type="button" class="app-btn" data-app="tour">${tr('Voir la visite guidée', 'Take the guided tour')}</button><button type="button" class="app-btn app-pri" data-app="close" id="app-mfirst">${tr('Compris', 'Got it')}</button></div></div>`;
     document.body.appendChild(m); const f = document.getElementById('app-mfirst'); if (f) f.focus();
 }
 function appShowTour(step) {
@@ -7577,6 +7592,9 @@ function tpArp(cells, lo) {
     return out;
 }
 const tpName = (pc, t) => grNote(pc) + (t === 'min' ? ' ' + tr('min', 'min') : ' ' + tr('maj', 'maj'));
+// Noms en son réel (sans la transposition « pour mon instrument » de l'onglet Grilles) : le Simulateur affiche toujours le son réel
+const tpRawName = (pc, t) => noteNames[mod12(pc)] + ' ' + (t === 'min' ? tr('min', 'min') : tr('maj', 'maj'));
+function tpRawChord(r, q) { const sym = GR_QBY[q].sym, n = noteNames[mod12(r)]; return noteNames === noteNamesAlp ? n + sym : (sym ? n + ' ' + sym : n); }
 const tpKey = (r, q) => r + ':' + q;
 // ---- Onglet Grilles ----
 function grTpList(s) {
@@ -7650,12 +7668,12 @@ function tpBrainHTML() {
     res.sort((x, y) => (pa.includes(y.r) || pb.includes(y.r) ? 1 : 0) - (pa.includes(x.r) || pb.includes(x.r) ? 1 : 0) || x.r - y.r);
     const role = (pcs, r, q) => pcs.map(p => tpRole(mod12(p - r), q)).join(' · ');
     const items = res.slice(0, 6);
-    const nm = (T, pcs) => tpName(T.r, T.t);
+    const nm = T => tpRawName(T.r, T.t);
     return `<div class="mb-4 bg-slate-800/60 p-3 border border-emerald-500/40 rounded-lg" id="tp-brain">
         <p class="text-emerald-300 font-bold mb-1 uppercase tracking-wider text-xs">${tr('Paire de triades détectée', 'Triad pair detected')}</p>
         <p class="text-slate-300 text-sm mb-2"><strong>${esc(nm(A))}</strong> + <strong>${esc(nm(B))}</strong> : ${tr('six notes différentes, aucune note commune.', 'six different notes, none in common.')}</p>
         ${items.length ? `<p class="text-slate-300 text-sm mb-1">${tr('La même paire fonctionne sur :', 'The same pair works over:')}</p>
-        <ul class="text-slate-300 text-sm list-disc ml-5">${items.map(x => `<li><strong>${esc(grChordName(x.r, x.q))}</strong> : ${esc(nm(A))} (${esc(role(pa, x.r, x.q))}) + ${esc(nm(B))} (${esc(role(pb, x.r, x.q))})</li>`).join('')}</ul>` : ''}
+        <ul class="text-slate-300 text-sm list-disc ml-5">${items.map(x => `<li><strong>${esc(tpRawChord(x.r, x.q))}</strong> : ${esc(nm(A))} (${esc(role(pa, x.r, x.q))}) + ${esc(nm(B))} (${esc(role(pb, x.r, x.q))})</li>`).join('')}</ul>` : ''}
         <p class="text-slate-400 text-xs mt-2">${tr('Change la « Note la plus grave » et lance « ♫ Arpèges C1 ↔ C2 » : le bourdon change la couleur de la même géométrie.', 'Change the “Lowest note” and press “♫ Arpeggios L1 ↔ L2”: the drone changes the colour of the same geometry.')}</p>
     </div>`;
 }
