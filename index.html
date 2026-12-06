@@ -5443,7 +5443,7 @@
                 : st === 'timeout' ? tr('Temps écoulé : ' + got + ' / ' + n + ' notes reconnues.', 'Time\'s up: ' + got + ' / ' + n + ' notes recognised.')
                 : st === 'stopped' ? tr('Écoute arrêtée : ' + got + ' / ' + n + ' notes reconnues.', 'Listening stopped: ' + got + ' / ' + n + ' notes recognised.')
                 : st === 'error' ? esc(S.err) : idleMsg;
-            const remind = [instOff() ? instShort() : '', refA4 !== 440 ? tr('La', 'A') + ' = ' + a4Txt() + ' Hz' : ''].filter(Boolean).join(' · ');
+            const remind = [instOff() ? instShort() : '', refA4 !== 440 ? tr('La', 'A') + ' = ' + a4Txt() + ' Hz' : '', refSens === 'high' ? tr('Sensibilité haute', 'High sensitivity') : ''].filter(Boolean).join(' · ');
             return `<div class="border-t border-slate-700 pt-3 space-y-2" role="group" aria-labelledby="trn-${k}-title">
                 <p id="trn-${k}-title" class="text-sm font-bold text-slate-200">🎤 ${title}</p>
                 ${remind ? `<p class="text-xs text-slate-400">${tr('Réglages actifs', 'Active settings')} : <strong class="text-slate-200">${esc(remind)}</strong> · <button type="button" data-mset="1" class="underline decoration-dotted underline-offset-2 hover:text-white">${tr('Réglages du micro', 'Microphone settings')}</button></p>` : ''}
@@ -6650,7 +6650,7 @@ function grClick(t, accent) {
     const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
     osc.type = 'square'; osc.frequency.value = accent ? 1568 : 1175;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (accent ? 0.07 : 0.045) * grMixLv('k')), t + 0.003);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (accent ? 0.3 : 0.2) * grMixLv('k')), t + 0.003);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
     osc.connect(g); g.connect(masterGain);
     osc.start(t); osc.stop(t + 0.07);
@@ -7360,7 +7360,7 @@ function initGrids() {
 window.addEventListener('DOMContentLoaded', initGrids);
 
 // ===== v4.19 : réglages généraux (timbre d'écoute, piano allégé), sauvegarde, nouveautés, visite guidée =====
-const APP_KEY = 'yc-app', APP_VER = '4.21.0';
+const APP_KEY = 'yc-app', APP_VER = '4.21.1';
 const APP_TIMBRES = [['piano', 'Piano acoustique', 'Acoustic piano'], ['rhodes', 'Fender Rhodes', 'Fender Rhodes'], ['moog', 'Moog', 'Moog'], ['guitar', 'Guitare jazz', 'Jazz guitar'], ['harp', 'Harpe', 'Harp'], ['simple', 'Simple (léger)', 'Simple (light)']];
 const APP = { timbre: 'piano', lite: false, liteAuto: false, seen: '', tour: false, fresh: false };
 (function appLoad() {
