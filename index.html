@@ -339,6 +339,41 @@
         }
         input, textarea { -webkit-user-select: text; user-select: text; }
     </style>
+    <style id="v419">
+        /* ===== v4.19 : mixage, plage de mesures, réglages généraux, sauvegarde, nouveautés, visite ===== */
+        #grids-root .gr-bar.gr-dim { border-style: dashed; border-color: #334155; background: #0b1220; }
+        #grids-root .gr-go:hover:not(:disabled) { background: #065f46; }
+        #grids-root .gr-wide { flex: 1 1 15rem; }
+        #grids-root .gr-mix { border: 1px solid #334155; border-radius: .5rem; padding: .35rem .6rem; margin: 0 0 .6rem; background: #0f172a; }
+        #grids-root .gr-mix > summary { cursor: pointer; font-size: .85rem; font-weight: 700; color: #cbd5e1; min-height: 2.2rem; display: flex; align-items: center; }
+        #grids-root .gr-mixgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .5rem .9rem; margin: .4rem 0 .7rem; }
+        #grids-root .gr-mx { display: flex; flex-direction: column; gap: .15rem; font-size: .75rem; color: #cbd5e1; font-weight: 700; }
+        #grids-root .gr-mx input[type=range] { width: 100%; min-height: 1.6rem; accent-color: #38bdf8; }
+        #grids-root .gr-mx output { font-weight: 500; color: #94a3b8; }
+        #app-tools .app-row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 .8rem; }
+        #app-tools .app-btn, #app-modal .app-btn { background: #334155; color: #f1f5f9; border: 1px solid #64748b; border-radius: .375rem; padding: .5rem .8rem; font-size: .8rem; font-weight: 700; min-height: 2.5rem; cursor: pointer; }
+        #app-tools .app-btn:hover, #app-modal .app-btn:hover { background: #475569; }
+        #app-modal .app-pri { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+        #app-modal .app-pri:hover { background: #2563eb; }
+        #app-tools .app-msg { color: #6ee7b7; font-weight: 700; min-height: 1.2rem; }
+        #app-tools label.app-chk { display: inline-flex; align-items: center; gap: .5rem; color: #e2e8f0; min-height: 2.4rem; }
+        #app-modal { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: center; padding: .6rem; pointer-events: none; }
+        #app-modal .app-card { pointer-events: auto; width: 100%; max-width: 38rem; background: #0f172a; border: 1px solid #60a5fa; border-radius: .75rem; padding: 1rem; box-shadow: 0 10px 40px rgba(0,0,0,.6); max-height: 70vh; overflow: auto; color: #e2e8f0; }
+        #app-modal.app-center { top: 0; align-items: center; background: rgba(2,6,23,.7); pointer-events: auto; }
+        #app-modal h2 { font-size: 1.05rem; font-weight: 700; color: #93c5fd; margin: 0 0 .4rem; }
+        #app-modal p, #app-modal li { font-size: .85rem; line-height: 1.45; color: #e2e8f0; }
+        #app-modal ul { margin: .3rem 0 .6rem 1.1rem; list-style: disc; }
+        #app-modal .app-nav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; align-items: center; margin-top: .6rem; }
+        #app-modal .app-step { font-size: .75rem; color: #94a3b8; }
+        #app-modal .app-h3 { font-size: .9rem; font-weight: 700; color: #93c5fd; margin: .6rem 0 .1rem; }
+        #grids-root .gr-tpl { list-style: none; padding: 0; margin: .4rem 0 .6rem; display: grid; gap: .5rem; grid-template-columns: minmax(0, 1fr); }
+        @media (min-width: 760px) { #grids-root .gr-tpl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        #grids-root .gr-tpi { background: #1e293b; border: 1px solid #334155; border-radius: .5rem; padding: .55rem .65rem; min-width: 0; }
+        #grids-root .gr-tpi-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .5rem; color: #f8fafc; font-size: .9rem; }
+        #grids-root .gr-tpi .gr-acts { margin: 0; }
+        #grids-root .gr-tpd { font-size: .7rem; color: #cbd5e1; margin: 0 .15rem; }
+        .text-vol-root.text-\[\#ff5555\] { color: #ff9090; }
+    </style>
 </head>
 <body class="p-4 md:p-8">
 
@@ -399,6 +434,12 @@
                             <div class="w-9 h-5 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
                         </label>
                         <span class="text-xs font-bold transition-colors shp-neu-label"><span class="fr">Neutre</span><span class="en">Neutral</span></span>
+                    </div>
+
+                    <!-- Réglage 5 : timbre d'écoute -->
+                    <div class="flex items-center gap-2 bg-slate-800 p-2 rounded-lg border border-slate-600 shadow-inner">
+                        <label for="app-timbre" class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest mr-1"><span class="fr">Timbre:</span><span class="en">Sound:</span></label>
+                        <select id="app-timbre" title="Timbre des sons d'écoute (gammes, intervalles, entraînement) / Listening sound" class="bg-slate-900 border border-slate-600 text-white text-xs rounded p-1 max-w-[9.5rem]"></select>
                     </div>
                 </div>
                 
@@ -707,6 +748,9 @@
                             </button>
                             <button id="play-chords" type="button" class="px-3 py-1.5 rounded bg-indigo-700 hover:bg-indigo-600 text-xs font-bold text-white transition-colors">
                                 <span class="fr">♫ C1 → C2 → C1+C2</span><span class="en">♫ L1 → L2 → L1+L2</span>
+                            </button>
+                            <button id="play-arp" type="button" class="px-3 py-1.5 rounded bg-indigo-700 hover:bg-indigo-600 text-xs font-bold text-white transition-colors">
+                                <span class="fr">♫ Arpèges C1 ↔ C2</span><span class="en">♫ Arpeggios L1 ↔ L2</span>
                             </button>
                             <button id="play-stop" type="button" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white transition-colors">■ Stop</button>
                             <label class="flex flex-col items-start gap-1 w-full sm:w-auto sm:flex-row sm:items-center sm:gap-2 text-xs text-slate-300 sm:ml-auto">
@@ -1634,6 +1678,10 @@
     </div>
 
     <footer id="app-privacy" class="max-w-4xl mx-auto px-4 pb-8 text-xs text-slate-400">
+        <details id="app-tools-d">
+            <summary class="py-2 text-slate-300 font-bold"><span class="fr">Sauvegarde et aide</span><span class="en">Backup and help</span></summary>
+            <div id="app-tools" class="leading-relaxed"></div>
+        </details>
         <details>
             <summary class="py-2 text-slate-300 font-bold"><span class="fr">Confidentialité et données</span><span class="en">Privacy and data</span></summary>
             <div class="space-y-2 leading-relaxed">
@@ -2504,6 +2552,7 @@
                 <p class="text-indigo-200 text-sm italic leading-relaxed">${contextText}</p>${altsHtml}
             </div>`;
 
+            try { if (typeof tpBrainHTML === 'function') html += tpBrainHTML(); } catch (e) { /* module absent */ }
             if (textEl) textEl.innerHTML = html;
         }
 
@@ -2808,7 +2857,8 @@
         }
         function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
         function rootMidi(pc) { return 54 + ((pc + 6) % 12); } // Fa#3 … Fa4 : registre confortable
-        function tone(midi, t0, dur, vol) {
+        function tone(midi, t0, dur, vol, raw) {
+            if (!raw && typeof appTimbreTone === 'function' && appTimbreTone(midi, t0, dur, vol)) return;
             const osc = audioCtx.createOscillator();
             const g = audioCtx.createGain();
             osc.type = 'triangle';
@@ -2827,6 +2877,7 @@
         function stopAudio() {
             activeOsc.forEach(o => { try { o.stop(); } catch (e) { /* déjà arrêté */ } });
             activeOsc = [];
+            try { if (typeof grSndStop === 'function') grSndStop(); } catch (e) { /* sons d'accompagnement absents */ }
             clearGsTimers();
             gtHearReset();
             try { if (typeof gridHalt === 'function') gridHalt(); } catch (e) { /* grille absente */ }
@@ -5054,7 +5105,7 @@
             const c = ensureAudio(); if (!c) return;
             stopAudio();
             const t0 = c.currentTime + 0.7, B = G.B / 1000, total = GT_COUNT + G.notes.length;
-            for (let k = 0; k < total; k++) tone(k % 4 === 0 ? 96 : 91, t0 + k * B, 0.06, 0.18);
+            for (let k = 0; k < total; k++) tone(k % 4 === 0 ? 96 : 91, t0 + k * B, 0.06, 0.18, true);
         }
         function gtHearTempo(R, now) {
             const G = TRN.gt, N = G.notes.length;
@@ -5089,7 +5140,7 @@
         function gtRef() {
             const G = TRN.gt; if (!G || G.state !== 'listening' || G.bpm) return;
             const c = ensureAudio(); if (!c) return;
-            stopAudio(); tone(60 + G.notes[G.idx].pc - instOff(), c.currentTime + 0.05, 2, 0.25);   // hauteur réelle que l'instrument doit produire
+            stopAudio(); tone(60 + G.notes[G.idx].pc - instOff(), c.currentTime + 0.05, 2, 0.25, true);   // hauteur réelle que l'instrument doit produire
             G.mute = Date.now() + 2400;
         }
         // Écoute de la suite exacte à jouer (gamme ou arpège, sens et tempo choisis), à la hauteur réelle pour un instrument transpositeur.
@@ -5575,7 +5626,7 @@
                 else if (b.dataset.a4 !== undefined) { setA4(Number(b.dataset.a4)); renderTraining(); }
                 else if (b.id === 'trn-ref-tone') {
                     const c = ensureAudio();
-                    if (c) { stopAudio(); tone(69, c.currentTime + 0.05, 4, 0.25); if (TRN.tuner && TRN.tuner.state === 'listening') TRN.tuner.mute = Date.now() + 4300; }
+                    if (c) { stopAudio(); tone(69, c.currentTime + 0.05, 4, 0.25, true); if (TRN.tuner && TRN.tuner.state === 'listening') TRN.tuner.mute = Date.now() + 4300; }
                 }
                 else if (b.id === 'trn-play-start') playStart();
                 else if (b.id === 'trn-play-load' && TRN.play) {
@@ -5920,6 +5971,7 @@
             on('draw-toggle', 'click', toggleDrawMode);
             on('play-scale', 'click', playScale);
             on('play-chords', 'click', playChords);
+            on('play-arp', 'click', playArp);
             on('play-stop', 'click', stopAudio);
             on('copy-link', 'click', copyLink);
             on('export-svg', 'click', exportSVG);
@@ -5969,6 +6021,331 @@
         }
     </script>
     <script>
+// ===== Moteur de sons d'accompagnement (Web Audio, sans échantillon, 100 % hors ligne) : piano, Rhodes, Moog, guitare, harpe, basse =====
+const SND = (() => {
+    'use strict';
+    let A4 = 440, LITE = false;                       // diapason (La4) et mode léger (téléphones lents)
+    const mf = m => A4 * Math.pow(2, (m - 69) / 12);
+    const setA4 = v => { if (v > 380 && v < 500) A4 = v; };
+    const setLite = b => { LITE = !!b; };
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    // Bruit reproductible (même rendu à chaque fois)
+    const NOISE = new WeakMap();
+    function noiseBuf(ctx) {
+        let b = NOISE.get(ctx);
+        if (!b) {
+            const n = ctx.sampleRate; b = ctx.createBuffer(1, n, ctx.sampleRate);
+            const d = b.getChannelData(0); let s = 12345;
+            for (let i = 0; i < n; i++) { s = (s * 1664525 + 1013904223) >>> 0; d[i] = s / 2147483648 - 1; }
+            NOISE.set(ctx, b);
+        }
+        return b;
+    }
+
+    const DEFAULTS = {
+        piano:  { bright: 0.5, hammer: 0.45, decay: 0.5, width: 0.7, reverb: 0.12 },
+        rhodes: { bark: 0.5, tine: 0.4, sustain: 0.5, warm: 0.5, trem: 0.2, rate: 0.5, chorus: 0.15, reverb: 0.1 },
+        moog:   { cutoff: 0.5, reso: 0.35, env: 0.6, detune: 0.3, sub: 0.5, release: 0.3, chorus: 0.2, reverb: 0.06 },
+        guitar: { tone: 0.45, sustain: 0.5, grain: 0.12, chorus: 0.05, pick: 0.35, reverb: 0.1, body: 0, click: 0 },
+        harp:   { tone: 0.6, sustain: 0.55, pick: 0.2, width: 0.6, reverb: 0.2 },
+        bass:   { tone: 0.5, sustain: 0.5, punch: 0.5, sub: 0.5, reverb: 0.02 }
+    };
+    // Niveaux équilibrés pour un même toucher (mesure : RMS d'un accord de 4 notes ≈ −17 dBFS)
+    const PATCH_GAIN = {piano: 5.643};
+
+    const EQ = {"piano":[[250,-12.0,2.0],[350,-4.5,2.0],[500,0.5,2.0],[700,1.3,2.0],[1400,-1.3,2.0],[2000,-2.8,2.0],[2800,-4.8,2.0],[4000,-6.0,2.0],[5600,-4.6,2.0],[8000,-2.2,2.0]]};
+    // Deux versions (A/B) par instrument, chacune calée sur l'un de tes deux enregistrements de référence
+    const VARIANTS = {"rhodes":{"A":{"label":"Rhode","gain":0.563,"params":{"trem":0.2,"chorus":0.15,"bark":0.43,"tine":0.48,"reverb":0.11},"eq":[[250,-12.0,2.0],[350,-9.7,2.0],[500,-6.6,2.0],[700,-4.3,2.0],[1000,-2.4,2.0],[1400,-0.8,2.0],[2000,-2.8,2.0],[2800,-9.9,2.0],[4000,-17.9,2.0],[5600,-21.7,2.0],[8000,-20.5,2.0]]},"B":{"label":"Rhode_2","gain":0.477,"params":{"trem":0.3,"chorus":0.35},"eq":[[250,-12.0,2.0],[350,-11.4,2.0],[500,-9.8,2.0],[700,-7.5,2.0],[1000,-4.2,2.0],[1400,-1.1,2.0],[2000,-1.5,2.0],[2800,-7.9,2.0],[4000,-17.0,2.0],[5600,-21.8,2.0],[8000,-20.6,2.0]]}},"moog":{"A":{"label":"Moog Subsequent 37","gain":0.353,"params":{"chorus":0.2,"reso":0.32,"env":0.5,"detune":0.2,"sub":0.25,"reverb":0.18},"eq":[[250,6.7,2.0],[350,4.5,2.0],[500,4.1,2.0],[700,4.1,2.0],[1000,3.1,2.0],[1400,1.4,2.0],[2800,-1.3,2.0],[4000,-2.9,2.0],[5600,-5.2,2.0],[8000,-8.6,2.0]]},"B":{"label":"moog_3 (avec fond sonore)","gain":0.563,"params":{"chorus":0.35},"eq":[[250,-3.7,2.0],[350,1.1,2.0],[500,2.9,2.0],[700,2.9,2.0],[1000,3.3,2.0],[1400,3.7,2.0],[2000,1.6,2.0],[2800,-3.0,2.0],[4000,-5.3,2.0],[5600,-5.6,2.0],[8000,-8.6,2.0]]}},"guitar":{"A":{"label":"Guitare_1","gain":0.116,"params":{"chorus":0.02,"pick":0.18,"reverb":0.18},"eq":[[250,12.0,2.0],[350,12.0,2.0],[500,11.2,2.0],[700,8.8,2.0],[1000,4.9,2.0],[1400,0.5,2.0],[2000,-2.5,2.0],[2800,-5.4,2.0],[4000,-9.9,2.0],[5600,-15.8,2.0],[8000,-24.0,2.0]]},"B":{"label":"Guitare_2","gain":0.126,"params":{"chorus":0.25},"eq":[[250,12.0,2.0],[350,12.0,2.0],[500,10.7,2.0],[700,7.3,2.0],[1000,3.6,2.0],[1400,0.3,2.0],[2000,-2.4,2.0],[2800,-6.2,2.0],[4000,-14.0,2.0],[5600,-21.5,2.0],[8000,-24.0,2.0]]},"C":{"label":"Guitare_1 + corps et clic (essai)","gain":0.125,"params":{"chorus":0.02,"pick":0.18,"reverb":0.18,"body":0.6,"click":0.4},"eq":[[250,12.0,2.0],[350,12.0,2.0],[500,11.4,2.0],[700,9.6,2.0],[1000,5.7,2.0],[1400,1.0,2.0],[2000,-2.2,2.0],[2800,-5.2,2.0],[4000,-9.5,2.0],[5600,-15.3,2.0],[8000,-24.0,2.0]]}},"harp":{"A":{"label":"Harpe","gain":0.651,"params":{"width":0.8},"eq":[[250,12.0,2.0],[350,10.1,2.0],[500,6.6,2.0],[700,5.8,2.0],[1000,4.5,2.0],[2000,-3.3,2.0],[2800,-4.7,2.0],[4000,-7.2,2.0],[5600,-11.8,2.0],[8000,-18.3,2.0]]},"B":{"label":"Harpe_1","gain":0.792,"params":{"width":0.6,"pick":0.25},"eq":[[250,12.0,2.0],[350,8.4,2.0],[500,5.5,2.0],[700,3.8,2.0],[1000,2.6,2.0],[1400,-1.0,2.0],[2000,-5.5,2.0],[2800,-7.9,2.0],[4000,-10.0,2.0],[5600,-13.4,2.0],[8000,-18.0,2.0]]}},"bass":{"A":{"label":"Bass1","gain":1.599,"params":{},"eq":[[63,-12.0,2.0],[89,-9.1,2.0],[126,-4.6,2.0],[177,0.4,2.0],[250,0.8,2.0],[350,-2.5,2.0],[500,-4.6,2.0],[700,-4.8,2.0],[1000,-4.2,2.0],[1400,-3.7,2.0],[2000,-4.1,2.0],[2800,-6.7,2.0],[4000,-11.4,2.0]]},"B":{"label":"Bass2","gain":1.174,"params":{"tone":0.63},"eq":[[63,-12.0,2.0],[89,-6.2,2.0],[126,-0.6,2.0],[177,3.8,2.0],[250,2.9,2.0],[350,-1.9,2.0],[500,-4.8,2.0],[700,-4.9,2.0],[1000,-4.5,2.0],[1400,-4.8,2.0],[2000,-5.9,2.0],[2800,-8.4,2.0],[4000,-13.0,2.0]]}}};
+    // (courbes calées sur des enregistrements de référence : spectre moyen au 1/3 d'octave)
+
+    // ---- Bus général : compresseur doux + réverbération (réponse impulsionnelle synthétique) ----
+    const IRC = new WeakMap();
+    function makeIR(ctx, T) {
+        let c = IRC.get(ctx); if (!c) { c = new Map(); IRC.set(ctx, c); }
+        if (c.has(T)) return c.get(T);
+        const r = makeIR0(ctx, T); c.set(T, r); return r;
+    }
+    function makeIR0(ctx, T) {
+        const sr = ctx.sampleRate, len = Math.floor(sr * T), pre = Math.floor(sr * 0.012);
+        const b = ctx.createBuffer(2, len, sr);
+        for (let ch = 0; ch < 2; ch++) {
+            const d = b.getChannelData(ch); let s = 777 + ch * 9973, lp = 0;
+            for (let i = pre; i < len; i++) {
+                s = (s * 1664525 + 1013904223) >>> 0;
+                const n = s / 2147483648 - 1, t = (i - pre) / (len - pre);
+                lp += (n - lp) * (1 - 0.86 * Math.min(1, t * 1.3));      // de plus en plus sombre
+                d[i] = lp * Math.exp(-6.2 * t) * Math.min(1, (i - pre) / (sr * 0.004));
+            }
+        }
+        return b;
+    }
+    function makeMaster(ctx, o) {
+        o = o || {};
+        const input = ctx.createGain();
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.006; comp.release.value = 0.25;
+        // limiteur de sécurité (pas de saturation numérique, même avec 7 notes fortes) puis écrêtage doux
+        const lim = ctx.createDynamicsCompressor();
+        lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;
+        const sat = ctx.createWaveShaper(), cv = new Float32Array(2049);
+        for (let i = 0; i < cv.length; i++) { const x = (i / (cv.length - 1)) * 2 - 1, ax = Math.abs(x); cv[i] = Math.sign(x) * (ax <= 0.8 ? ax : 0.8 + 0.19 * Math.tanh((ax - 0.8) / 0.19)); }
+        sat.curve = cv;
+        const out = ctx.createGain(); out.gain.value = o.volume != null ? o.volume : 0.9;
+        input.connect(comp); comp.connect(lim); lim.connect(sat); sat.connect(out); out.connect(o.destination || ctx.destination);
+        const ir = makeIR(ctx, o.reverbTime || 1.7), vol = out.gain.value;
+        let conv = ctx.createConvolver(); conv.buffer = ir;
+        const revIn = ctx.createGain(); revIn.connect(conv); conv.connect(input);
+        // Coupe net : fondu très bref, puis la réverbération est remplacée par une neuve (plus de queue qui traîne)
+        function flush() {
+            const now = ctx.currentTime;
+            out.gain.cancelScheduledValues(now); out.gain.setTargetAtTime(0, now, 0.008);
+            setTimeout(() => {
+                try { revIn.disconnect(); conv.disconnect(); } catch (e) { /* déjà déconnecté */ }
+                conv = ctx.createConvolver(); conv.buffer = ir; revIn.connect(conv); conv.connect(input);
+                const t = ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(vol, t + 0.02, 0.01);
+            }, 70);
+        }
+        return { input, revIn, out, comp, flush };
+    }
+
+    // ---- Rack d'effets propre à chaque instrument ----
+    function makeRig(ctx, master, patch, params) {
+        const P = Object.assign({}, DEFAULTS[patch], params || {});
+        const VV = VARIANTS[patch], vd = VV ? (VV[P.version] || VV.A) : null;
+        const input = ctx.createGain(); input.gain.value = P.gain != null ? P.gain : (vd ? vd.gain : PATCH_GAIN[patch]);
+        let tail = input; const fx = { lfos: [] };
+        const add = n => { tail.connect(n); tail = n; return n; };
+
+        if (patch === 'guitar') {
+            const hp = add(ctx.createBiquadFilter()); hp.type = 'highpass'; hp.frequency.value = 75; hp.Q.value = 0.5;
+            fx.tone = add(ctx.createBiquadFilter()); fx.tone.type = 'lowpass'; fx.tone.Q.value = 0.6;
+            // Caisse d'une guitare à caisse creuse : deux résonances (air ≈ 110 Hz, table ≈ 230 Hz) réglables
+            fx.body = [[110, 4], [230, 3]].map(([f, q]) => { const b = add(ctx.createBiquadFilter()); b.type = 'peaking'; b.frequency.value = f; b.Q.value = q; b.gain.value = 0; return b; });
+        }
+        if (patch === 'guitar' || patch === 'rhodes') {
+            fx.pre = add(ctx.createGain()); fx.shaper = add(ctx.createWaveShaper()); fx.shaper.oversample = '2x'; fx.post = add(ctx.createGain());
+        }
+        if (patch === 'rhodes') {
+            fx.trem = add(ctx.createGain());
+            const lfo = ctx.createOscillator(); lfo.type = 'sine'; fx.tremLfoG = ctx.createGain();
+            lfo.connect(fx.tremLfoG); fx.tremLfoG.connect(fx.trem.gain); lfo.start(); fx.lfos.push(lfo); fx.tremLfo = lfo;
+            if (ctx.createStereoPanner) { fx.pan = add(ctx.createStereoPanner()); fx.panG = ctx.createGain(); lfo.connect(fx.panG); fx.panG.connect(fx.pan.pan); }
+        }
+        // Égaliseur fixe par instrument (calé sur les enregistrements de référence)
+        const eq = P.eq || (vd ? vd.eq : EQ[patch]);
+        if (eq) eq.forEach(([f, g, q]) => { if (Math.abs(g) < 0.2) return; const b = add(ctx.createBiquadFilter()); b.type = 'peaking'; b.frequency.value = f; b.gain.value = g; b.Q.value = q; });
+        if (patch === 'guitar' || patch === 'rhodes' || patch === 'moog') {
+            const sum = ctx.createGain(), dry = ctx.createGain(); fx.cwet = [];
+            tail.connect(dry); dry.connect(sum);
+            fx.cdepth = [];
+            [[0.017, 0.8, -0.8], [0.023, 0.63, 0.8]].forEach(([base, rate, pan]) => {
+                const dl = ctx.createDelay(0.1); dl.delayTime.value = base;
+                const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = rate;
+                const dg = ctx.createGain(); lfo.connect(dg); dg.connect(dl.delayTime); lfo.start(); fx.lfos.push(lfo); fx.cdepth.push(dg);
+                const w = ctx.createGain(); tail.connect(dl);
+                if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = pan; dl.connect(pn); pn.connect(w); } else dl.connect(w);
+                w.connect(sum); fx.cwet.push(w);
+            });
+            tail = sum;
+        }
+        const out = ctx.createGain(); tail.connect(out); out.connect(master.input);
+        const send = ctx.createGain(); tail.connect(send); send.connect(master.revIn);
+
+        const rig = { ctx, patch, P, input, out, fx };
+        rig.set = (k, v) => {
+            P[k] = v;
+            if (k === 'reverb') send.gain.value = v * 0.9;
+            if (k === 'chorus' && fx.cwet) { fx.cwet.forEach(w => { w.gain.value = v * 0.75; }); fx.cdepth.forEach(g => { g.gain.value = 0.0015 + 0.0025 * v; }); }
+            if ((k === 'trem' || k === 'rate') && fx.trem) { fx.trem.gain.value = 1 - P.trem * 0.4; fx.tremLfoG.gain.value = P.trem * 0.4; fx.tremLfo.frequency.value = lerp(2.5, 7, P.rate); if (fx.panG) fx.panG.gain.value = Math.min(1, P.trem * 2.2); }
+            if (k === 'grain' && patch === 'guitar') setDrive(P.grain);
+            if (k === 'tone' && fx.tone) fx.tone.frequency.value = 1300 + P.tone * 4800;
+            if (k === 'body' && fx.body) { fx.body[0].gain.value = P.body * 7; fx.body[1].gain.value = P.body * 6; }
+        };
+        function setDrive(a) {
+            const k = 1 + a * 9, n = 1025, c = new Float32Array(n);
+            for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); }
+            fx.shaper.curve = c; fx.pre.gain.value = 1 + a * 2.5; fx.post.gain.value = 1 / (1 + a * 1.2);
+        }
+        if (patch === 'rhodes') setDrive(0.08);
+        if (patch === 'guitar') setDrive(P.grain);
+        if (fx.cwet) rig.set('chorus', P.chorus || 0);
+        ['reverb', 'trem', 'tone', 'body'].forEach(k => { if (P[k] !== undefined) rig.set(k, P[k]); });
+        rig.dispose = () => { fx.lfos.forEach(l => { try { l.stop(); } catch (e) { /* déjà arrêté */ } }); try { out.disconnect(); send.disconnect(); } catch (e) { /* déjà déconnecté */ } };
+        return rig;
+    }
+
+    // ---- Étouffoir / relâchement commun ----
+    function damper(ctx, t0, dur, tc) {
+        const g = ctx.createGain(); g.gain.setValueAtTime(1, t0); g.gain.setValueAtTime(1, t0 + dur); g.gain.setTargetAtTime(0, t0 + dur, tc);
+        return g;
+    }
+
+    // Position stéréo selon la hauteur (graves à gauche, aigus à droite, comme un piano vu du clavier)
+    function toRig(rig, node, midi, width) {
+        const ctx = rig.ctx; if (!ctx.createStereoPanner || !width) { node.connect(rig.input); return; }
+        const pn = ctx.createStereoPanner(); pn.pan.value = clamp((midi - 63) / 14, -1, 1) * width; node.connect(pn); pn.connect(rig.input);
+    }
+
+    // ---- Piano : partiels inharmoniques, cordes doubles, marteau, décroissance selon le registre ----
+    function piano(rig, midi, t0, dur, vel) {
+        const ctx = rig.ctx, P = rig.P, f = mf(midi);
+        const vg = damper(ctx, t0, dur, 0.07 + 0.05 * (1 - vel)); toRig(rig, vg, midi, P.width);
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4; lp.connect(vg);
+        lp.frequency.value = clamp(1600 + 9000 * Math.pow(vel, 1.2) * (0.3 + P.bright * 1.2), 1500, 16000);
+        const B = clamp(0.0002 * Math.pow(2, (midi - 48) / 9), 0.00005, 0.004);
+        const tilt = lerp(1.9, 0.75, clamp(vel * 0.6 + P.bright * 0.5, 0, 1));
+        const tau0 = (0.8 + 5.5 * P.decay) * Math.pow(2, -(midi - 48) / 22);
+        const fmax = Math.min(10000, ctx.sampleRate / 2 - 500);
+        const parts = []; let sum = 0;
+        for (let k = 1; k <= (LITE ? 8 : 16); k++) {
+            const fk = f * k * Math.sqrt(1 + B * k * k); if (fk > fmax) break;
+            let a = Math.pow(k, -tilt); if (k === 1 && midi < 50) a *= 0.6;
+            parts.push({ k, fk, a }); sum += a;
+        }
+        const base = 0.42 * (0.2 + 0.8 * vel);
+        const stopT = t0 + dur + 0.7;
+        parts.forEach(({ k, fk, a }) => {
+            const amp = base * a / sum, tau = tau0 / (1 + 0.55 * (k - 1));
+            const dets = k <= 4 && !LITE ? [-0.0007, 0.0007] : [0];
+            dets.forEach(dt => {
+                const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = fk * (1 + dt);
+                const g = ctx.createGain(); const aa = amp / dets.length;
+                g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(aa, t0 + 0.003); g.gain.setTargetAtTime(0, t0 + 0.003, tau);
+                o.connect(g); g.connect(lp); o.start(t0); o.stop(Math.min(stopT, t0 + 0.003 + tau * 9));
+            });
+        });
+        // marteau : petit bruit filtré à l'attaque
+        const ns = ctx.createBufferSource(); ns.buffer = noiseBuf(ctx);
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = Math.min(5000, f * 4); bp.Q.value = 1.1;
+        const hg = ctx.createGain(); hg.gain.setValueAtTime(0, t0); hg.gain.linearRampToValueAtTime(P.hammer * vel * 0.16, t0 + 0.0012); hg.gain.setTargetAtTime(0, t0 + 0.0012, 0.011);
+        ns.connect(bp); bp.connect(hg); hg.connect(lp); ns.start(t0, (midi * 0.0137) % 0.8); ns.stop(t0 + 0.09);
+    }
+
+    // ---- Fender Rhodes : FM 1:1 (« bark » à l'attaque) + diapason (tine, rapport 14) + trémolo/chorus du rack ----
+    function rhodes(rig, midi, t0, dur, vel) {
+        const ctx = rig.ctx, P = rig.P, f = mf(midi);
+        const vg = damper(ctx, t0, dur, 0.12); vg.connect(rig.input);
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4; lp.connect(vg);
+        lp.frequency.value = clamp(1500 + 5500 * (0.25 + 0.75 * vel) * (0.4 + P.warm * 1.2), 1200, 12000);
+        const tau = (1.0 + 4 * P.sustain) * Math.pow(2, -(midi - 48) / 26);
+        const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = f;
+        const ag = ctx.createGain(); ag.gain.setValueAtTime(0, t0); ag.gain.linearRampToValueAtTime(0.36 * (0.25 + 0.75 * vel), t0 + 0.003); ag.gain.setTargetAtTime(0, t0 + 0.003, tau);
+        car.connect(ag); ag.connect(lp);
+        const m1 = ctx.createOscillator(); m1.type = 'sine'; m1.frequency.value = f; const m1g = ctx.createGain();
+        const idx0 = (0.5 + 2.8 * P.bark) * (0.3 + 0.7 * vel), idxEnd = 0.12 + 0.5 * P.bark * vel;
+        m1g.gain.setValueAtTime(idx0 * f, t0); m1g.gain.setTargetAtTime(idxEnd * f, t0, 0.22);
+        m1.connect(m1g); m1g.connect(car.frequency);
+        const stopT = t0 + dur + 0.8, endT = Math.min(stopT, t0 + 0.003 + tau * 9);
+        car.start(t0); car.stop(endT); m1.start(t0); m1.stop(endT);
+        const ok = clamp((12000 - f * 14) / 6000, 0, 1);
+        if (ok > 0 && P.tine > 0) {
+            const m2 = ctx.createOscillator(); m2.type = 'sine'; m2.frequency.value = f * 14; const m2g = ctx.createGain();
+            m2g.gain.setValueAtTime(f * 14 * 0.32 * P.tine * vel * ok, t0); m2g.gain.setTargetAtTime(0, t0, 0.03);
+            m2.connect(m2g); m2g.connect(car.frequency); m2.start(t0); m2.stop(t0 + 0.4);
+        }
+    }
+
+    // ---- Moog : 2 dents de scie désaccordées + sous-octave carrée + filtre passe-bas résonant à enveloppe ----
+    function moog(rig, midi, t0, dur, vel) {
+        const ctx = rig.ctx, P = rig.P, f = mf(midi);
+        const rel = 0.03 + P.release * 0.4;
+        const vg = ctx.createGain(); vg.connect(rig.input);
+        const pk = 0.3 * (0.4 + 0.6 * vel), sus = pk * 0.72;
+        vg.gain.setValueAtTime(0, t0); vg.gain.linearRampToValueAtTime(pk, t0 + 0.008); vg.gain.setTargetAtTime(sus, t0 + 0.008, 0.25);
+        vg.gain.setValueAtTime(sus + (pk - sus) * Math.exp(-(Math.max(0, dur - 0.008)) / 0.25), t0 + dur);
+        vg.gain.setTargetAtTime(0, t0 + dur, rel / 3);
+        const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = P.reso * 16; flt.connect(vg);
+        const base = 160 * Math.pow(2, P.cutoff * 5.2) * Math.pow(f / 261.6, 0.4);
+        const peak = Math.min(14000, base * Math.pow(2, 1 + P.env * 4.5 * (0.5 + 0.5 * vel)));
+        flt.frequency.setValueAtTime(peak, t0); flt.frequency.setTargetAtTime(base, t0, 0.16);
+        const cents = 2 + P.detune * 14, ratio = Math.pow(2, cents / 1200);
+        const mk = (type, fr, lv) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = fr; const g = ctx.createGain(); g.gain.value = lv; o.connect(g); g.connect(flt); o.start(t0); o.stop(t0 + dur + rel * 1.2 + 0.2); };
+        mk('sawtooth', f * ratio, 0.5); mk('sawtooth', f / ratio, 0.5); if (P.sub > 0) mk('square', f / 2, P.sub * 0.55);
+    }
+
+    // ---- Guitare jazz : corde pincée Karplus-Strong (calculée une fois par note, mise en cache) ----
+    const KS = new WeakMap();
+    function ksBuffer(ctx, midi, vel, P) {
+        let cache = KS.get(ctx); if (!cache) { cache = new Map(); KS.set(ctx, cache); }
+        const key = [A4, midi, Math.round(vel * 3), Math.round(P.tone * 10), Math.round(P.sustain * 10), Math.round(P.pick * 10)].join('|');
+        if (cache.has(key)) return cache.get(key);
+        const sr = ctx.sampleRate, f = mf(midi);
+        const tau = (0.55 + 2.6 * P.sustain) * Math.pow(2, -(midi - 48) / 30);
+        const len = Math.floor(sr * clamp(tau * 5, 1.2, 5.5));
+        const s = lerp(0.5, 0.3, clamp(P.tone * 0.6 + vel * 0.4, 0, 1));          // amortissement : plus brillant si fort
+        const Dl = sr / f - s; let N = Math.floor(Dl), fr = Dl - N; if (fr < 0.1) { N -= 1; fr += 1; }
+        const c = (1 - fr) / (1 + fr), rho = Math.min(0.99995, Math.exp(-1 / (f * tau)));
+        // excitation : bruit adouci, peigne de position du médiator
+        const ex = new Float32Array(N); let seed = 4242 + midi * 31, lpv = 0;
+        const a = clamp(0.16 + 0.7 * vel * (0.35 + P.tone), 0.12, 0.95);
+        for (let i = 0; i < N; i++) { seed = (seed * 1664525 + 1013904223) >>> 0; lpv += ((seed / 2147483648 - 1) - lpv) * a; ex[i] = lpv; }
+        const pp = Math.max(1, Math.round(N * lerp(0.3, 0.1, P.pick))), ex2 = new Float32Array(N);
+        for (let i = 0; i < N; i++) ex2[i] = ex[i] - ex[(i - pp + N) % N];
+        let mean = 0; for (let i = 0; i < N; i++) mean += ex2[i]; mean /= N; for (let i = 0; i < N; i++) ex2[i] -= mean;
+        const d = ex2, out = new Float32Array(len); let idx = 0, xp = 0, apx = 0, apy = 0, pkv = 1e-9;
+        for (let n = 0; n < len; n++) {
+            const x = d[idx]; out[n] = x;
+            const l = (1 - s) * x + s * xp; xp = x;
+            const y = c * l + apx - c * apy; apx = l; apy = y;
+            d[idx] = rho * y; idx = idx + 1 === N ? 0 : idx + 1;
+            const ax = Math.abs(x); if (ax > pkv) pkv = ax;
+        }
+        const k = 1 / pkv, fade = Math.floor(sr * 0.05);
+        for (let n = 0; n < len; n++) out[n] *= k * (n > len - fade ? (len - n) / fade : 1);
+        const buf = ctx.createBuffer(1, len, sr); buf.getChannelData(0).set(out);
+        cache.set(key, buf); return buf;
+    }
+    function guitar(rig, midi, t0, dur, vel) {
+        const ctx = rig.ctx, P = rig.P;
+        const src = ctx.createBufferSource(); src.buffer = ksBuffer(ctx, midi, vel, P);
+        const vg = damper(ctx, t0, dur, 0.06); vg.connect(rig.input);
+        const g = ctx.createGain(); g.gain.value = 0.5 * (0.35 + 0.65 * vel);
+        src.connect(g); g.connect(vg); src.start(t0); src.stop(Math.min(t0 + src.buffer.duration, t0 + dur + 0.5));
+        if (P.click > 0) {   // petit « clic » du médiator à l'attaque
+            const ns = ctx.createBufferSource(); ns.buffer = noiseBuf(ctx);
+            const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = clamp(mf(midi) * 5, 900, 2600); bp.Q.value = 1.2;
+            const cg = ctx.createGain(); cg.gain.setValueAtTime(0, t0); cg.gain.linearRampToValueAtTime(P.click * 0.2 * vel, t0 + 0.0008); cg.gain.setTargetAtTime(0, t0 + 0.0008, 0.007);
+            ns.connect(bp); bp.connect(cg); cg.connect(vg); ns.start(t0, (midi * 0.0173) % 0.8); ns.stop(t0 + 0.06);
+        }
+    }
+
+    // ---- Harpe : corde pincée au doigt (Karplus-Strong doux), répartie dans le champ stéréo selon la hauteur ----
+    function harp(rig, midi, t0, dur, vel) {
+        const ctx = rig.ctx, P = rig.P;
+        const src = ctx.createBufferSource(); src.buffer = ksBuffer(ctx, midi, vel, { tone: P.tone, sustain: P.sustain, pick: P.pick });
+        const vg = damper(ctx, t0, Math.max(dur, 1.2), 0.25); toRig(rig, vg, midi, P.width);
+        const g = ctx.createGain(); g.gain.value = 0.5 * (0.35 + 0.65 * vel);
+        src.connect(g); g.connect(vg); src.start(t0); src.stop(Math.min(t0 + src.buffer.duration, t0 + Math.max(dur, 1.2) + 1.5));
+    }
+
+    // ---- Basse : triangle + sinus + sous-octave, passe-bas à enveloppe (note pincée, ronde et sombre) ----
+    function bass(rig, midi, t0, dur, vel) {
+        const ctx = rig.ctx, P = rig.P, f = mf(midi);
+        const tau = (0.35 + 1.4 * P.sustain) * Math.pow(2, -(midi - 40) / 40);
+        const vg = ctx.createGain(); vg.connect(rig.input);
+        const pk = 0.5 * (0.4 + 0.6 * vel), rel = 0.07;
+        vg.gain.setValueAtTime(0, t0); vg.gain.linearRampToValueAtTime(pk, t0 + 0.006); vg.gain.setTargetAtTime(pk * 0.35, t0 + 0.006, tau);
+        vg.gain.setValueAtTime(pk * (0.35 + 0.65 * Math.exp(-Math.max(0, dur - 0.006) / tau)), t0 + dur); vg.gain.setTargetAtTime(0, t0 + dur, rel);
+        const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 0.8; flt.connect(vg);
+        const base = 180 + P.tone * 500, top = base * (1.8 + 3 * P.punch * vel);
+        flt.frequency.setValueAtTime(top, t0); flt.frequency.setTargetAtTime(base, t0, 0.12);
+        const mk = (type, fr, lv) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = fr; const g = ctx.createGain(); g.gain.value = lv; o.connect(g); g.connect(flt); o.start(t0); o.stop(t0 + dur + 0.6); };
+        mk('triangle', f, 0.7); mk('sawtooth', f, 0.25); mk('sine', f / 2, P.sub * 0.5);
+    }
+
+    const VOICES = { piano, rhodes, moog, guitar, harp, bass };
+    function note(rig, midi, t0, dur, vel) { VOICES[rig.patch](rig, midi, t0, dur, vel == null ? 0.7 : vel); }
+    // Accord joué avec un léger « strum » (en secondes entre chaque note) et un peu de variation de toucher
+    function variantDefaults(patch, ver) { const vd = VARIANTS[patch]; return vd ? Object.assign({}, DEFAULTS[patch], vd[ver].params, { version: ver }) : Object.assign({}, DEFAULTS[patch]); }
+    function chord(rig, midis, t0, dur, vel, strum, seed) {
+        let s = (seed || 1) * 2654435761 >>> 0; const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        midis.forEach((m, i) => note(rig, m, Math.max(0, t0 + i * (strum || 0) + (rnd() - 0.5) * 0.004), dur, clamp((vel == null ? 0.7 : vel) * (0.94 + rnd() * 0.12), 0.05, 1)));
+    }
+    return { mf, setA4, setLite, isLite: () => LITE, DEFAULTS, VARIANTS, variantDefaults, makeMaster, makeRig, note, chord, PATCH_GAIN, VOICES };
+})();
+
 
 // ===================== GRILLES D'ACCORDS (v4.15) =====================
 // Une grille = une indication de mesure, N mesures, 1 ou 2 accords par mesure. Chaque accord = racine + type (liste ci-dessous).
@@ -6032,7 +6409,7 @@ const GR_PERMS = (() => {
     [1, 2, 3, 5].forEach((st, gi) => perm([1, 2, 3, 5].filter(x => x !== st)).forEach(r => { const d = [st, ...r]; out.push({ id: d.join(''), d, g: gi + 1 }); }));
     return out;
 })();
-const GR = { g: null, sel: { b: 0, i: 0 }, set: { bpm: 80, loop: true, count: true, click: true, style: 'padbass', over: 'off', mode: 'notes', written: false, fn: 0, named: true, no5: true, comp: '24', clickOn: 'all', live: true, perm: '1235', order: 'fixed', rate: 'e', shown: 24 }, play: null, saved: [], msg: '', tplId: 'ii-v-i', tplRoot: 0 };
+const GR = { g: null, sel: { b: 0, i: 0 }, set: { bpm: 80, loop: true, count: true, click: true, style: 'padbass', sound: 'piano', osound: 'sine', mix: { c: 100, b: 100, o: 100, k: 100 }, ramp: 'off', rampTo: 120, ra: 0, rb: null, over: 'off', mode: 'notes', written: false, fn: 0, named: true, no5: true, comp: '24', clickOn: 'all', live: true, perm: '1235', order: 'fixed', rate: 'e', shown: 24 }, play: null, saved: [], msg: '', tplId: 'ii-v-i', tplRoot: 0 };
 
 // ---------- Modèle ----------
 const grMeter = g => GR_METERS.find(m => m.k === g.meter) || GR_METERS[2];
@@ -6169,12 +6546,79 @@ function grAutoScale(q) {
 const grScaleName = sig => { const e = harmonyDict[sig] || extraDict[sig]; return e && !GR_NOTSCALE.test(e.nameFr) ? tr(e.nameFr, e.nameEn) : tr('Forme sans nom', 'Unnamed shape'); };
 
 // ---------- Sons ----------
+// Son d'accompagnement : piano, Rhodes, Moog, guitare, harpe (moteur SND, calé sur des enregistrements de référence) ou « simple » (anciens timbres, très léger)
+const GR_SOUNDS = [['piano', 'Piano acoustique', 'Acoustic piano'], ['rhodes', 'Fender Rhodes', 'Fender Rhodes'], ['moog', 'Moog', 'Moog'], ['guitar', 'Guitare jazz', 'Jazz guitar'], ['harp', 'Harpe', 'Harp'], ['simple', 'Simple (léger)', 'Simple (light)']];
+const GR_SNDV = { rhodes: 'A', moog: 'A', guitar: 'C', harp: 'B', bass: 'B' };      // versions retenues de chaque instrument
+const GR_STRUM = { piano: 0.008, rhodes: 0.008, moog: 0, guitar: 0.016, harp: 0.045 };
+const grSnd = { ctx: null, master: null, rigs: {}, n: 0 };
+const GR_MIX = [['c', 'Accords', 'Chords'], ['b', 'Basse', 'Bass'], ['o', 'Gamme jouée', 'Scale on top'], ['k', 'Métronome', 'Metronome']];
+const GR_OSOUNDS = [['sine', 'Sinus (discret)', 'Sine (discreet)'], ['moog', 'Moog (soliste)', 'Moog (lead)'], ['guitar', 'Guitare jazz', 'Jazz guitar'], ['rhodes', 'Fender Rhodes', 'Fender Rhodes'], ['piano', 'Piano acoustique', 'Acoustic piano'], ['harp', 'Harpe', 'Harp']];
+const grMixLv = k => { const v = GR.set.mix && GR.set.mix[k]; return Number.isFinite(v) ? Math.max(0, Math.min(150, v)) / 100 : 1; };
+// rôle : 'c' accords, 'b' basse, 'o' gamme jouée par-dessus, 'a' timbre d'écoute général (hors onglet Grilles)
+const GR_ALV = { piano: 0.6, rhodes: 1, moog: 0.7, guitar: 0.6, harp: 0.8 };   // niveau du timbre d'écoute général : les 5 sons à peu près égaux
+const grRigLevel = (role, patch) => role === 'a' ? (GR_ALV[patch] || 1) : role === 'o' ? 1.3 * grMixLv('o') : grMixLv(role);
+function grSndRig(patch, role) {
+    if (typeof SND === 'undefined' || !audioCtx || !masterGain) return null;
+    role = role || 'c';
+    try {
+        SND.setA4(refA4);
+        if (grSnd.ctx !== audioCtx) { grSnd.ctx = audioCtx; grSnd.master = null; grSnd.rigs = {}; }
+        if (!grSnd.master) { grSnd.master = SND.makeMaster(audioCtx, { destination: masterGain, volume: 0.5 }); grSnd.rigs = {}; }
+        const key = patch + ':' + role;
+        if (!grSnd.rigs[key]) {
+            const r = SND.makeRig(audioCtx, grSnd.master, patch, SND.variantDefaults(patch, GR_SNDV[patch] || 'A'));
+            r.role = role; r.g0 = r.input.gain.value; r.input.gain.value = r.g0 * grRigLevel(role, patch);
+            grSnd.rigs[key] = r;
+        }
+        return grSnd.rigs[key];
+    } catch (e) { return null; }
+}
+// Curseurs du mixeur : appliqués en direct aux sons déjà en cours
+function grApplyMix() {
+    const s = grSnd; if (!s.ctx) return;
+    const now = s.ctx.currentTime;
+    Object.values(s.rigs).forEach(r => { try { if (r.role !== 'a') r.input.gain.setTargetAtTime(r.g0 * grRigLevel(r.role), now, 0.03); } catch (e) { /* rig libéré */ } });
+}
+// Coupe net : les notes en cours sont étouffées, la réverbération et les rigs sont jetés (un nouveau bus est créé à la prochaine lecture)
+function grSndStop() {
+    const s = grSnd; if (!s.master || !s.ctx) return;
+    const m = s.master, rigs = Object.values(s.rigs), now = s.ctx.currentTime;
+    s.master = null; s.rigs = {};
+    try {
+        rigs.forEach(r => [r.input, r.out].forEach(g => { g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, 0.01); }));
+        m.out.gain.cancelScheduledValues(now); m.out.gain.setTargetAtTime(0, now, 0.01);
+    } catch (e) { /* contexte fermé */ }
+    setTimeout(() => { rigs.forEach(r => { try { r.dispose(); } catch (e) { /* déjà libéré */ } }); try { m.out.disconnect(); m.revIn.disconnect(); } catch (e) { /* déjà déconnecté */ } }, 600);
+}
+// Mode léger automatique : si la construction du piano est lente (vieux téléphone), on passe à un piano allégé (moins de partiels)
+const grLite = { n: 0, slow: 0 };
+function grLiteWatch(patch, ms, notes) {
+    if (patch !== 'piano' || typeof SND === 'undefined' || SND.isLite()) return;
+    if (++grLite.n < 3) return;                         // les tout premiers appels chauffent le moteur JS
+    grLite.slow = ms / Math.max(1, notes) > 3 ? grLite.slow + 1 : Math.max(0, grLite.slow - 1);
+    if (grLite.slow >= 4) { SND.setLite(true); try { if (typeof appSetLite === 'function') appSetLite(true, true); } catch (e) { /* réglages absents */ } }
+}
+// kind : 'chord' (accord, plusieurs notes) ou 'bass' ; vol/vel : ancien volume (« simple ») et toucher (nouveaux sons)
+function grAcc(kind, midis, t, dur, vol, vel, seed) {
+    const snd = GR.set.sound, role = kind === 'bass' ? 'b' : 'c', patch = kind === 'bass' ? 'bass' : snd, rig = snd !== 'simple' ? grSndRig(patch, role) : null;
+    if (!rig) { const v = Math.max(0.0002, vol * grMixLv(role)); midis.forEach(m => grTone(m, t, dur, v, 'triangle')); return; }
+    const t0 = performance.now();
+    if (kind === 'bass') midis.forEach(m => SND.note(rig, m, t, dur, vel));
+    else SND.chord(rig, midis, t, dur, vel, GR_STRUM[snd] || 0, seed || (++grSnd.n));
+    grLiteWatch(patch, performance.now() - t0, midis.length);
+}
+// Gamme jouée par-dessus : sinus discret (ancien timbre) ou timbre soliste du moteur sonore
+const grOverVol = v => (GR.set.sound === 'simple' ? v : v * 1.6) * grMixLv('o');
+function grOverNote(m, t, dur, vol) {
+    const p = GR.set.osound, rig = p && p !== 'sine' ? grSndRig(p, 'o') : null;
+    if (rig) SND.note(rig, m, t, dur, 0.72); else grTone(m, t, dur, Math.max(0.0002, grOverVol(vol)), 'sine');
+}
 function grTone(midi, t0, dur, vol, type) {
     const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
     osc.type = type || 'triangle';
     osc.frequency.value = midiFreq(midi);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.025);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.025);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.6), t0 + Math.max(0.05, dur * 0.8));
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g); g.connect(masterGain);
@@ -6186,7 +6630,7 @@ function grClick(t, accent) {
     const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
     osc.type = 'square'; osc.frequency.value = accent ? 1568 : 1175;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(accent ? 0.07 : 0.045, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (accent ? 0.07 : 0.045) * grMixLv('k')), t + 0.003);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
     osc.connect(g); g.connect(masterGain);
     osc.start(t); osc.stop(t + 0.07);
@@ -6291,10 +6735,17 @@ function grWalk(r, q, n, nextR) {
     }
     return out;
 }
+// Créneau suivant dans la lecture (tient compte de la plage de mesures bouclée), ou null en fin de lecture
+function grNextSlot(P, slot) {
+    const k = P.flat.indexOf(slot); if (k < 0) return null;
+    const rg = P.rg || { a: 0, b: GR.g.bars - 1 }, nx = P.flat[k + 1];
+    if (nx && nx.b <= rg.b) return nx;
+    if (!GR.set.loop) return null;
+    return P.flat.find(x => x.b >= rg.a) || null;
+}
 function grNextRoot(P, slot) {
-    const k = P.flat.indexOf(slot);
-    if (k < 0 || (!GR.set.loop && k + 1 >= P.flat.length)) return null;
-    const nx = P.flat[(k + 1) % P.flat.length], c = GR.g.cells[nx.b] && GR.g.cells[nx.b][nx.i];
+    const nx = grNextSlot(P, slot); if (!nx) return null;
+    const c = GR.g.cells[nx.b] && GR.g.cells[nx.b][nx.i];
     return c && c.r !== null ? c.r : null;
 }
 function grSchedSlot(P, slot, t, spb) {
@@ -6303,24 +6754,24 @@ function grSchedSlot(P, slot, t, spb) {
     const q = GR_QBY[s.q], vp = q.vp || q.pcs, dur = slot.beats * spb, st = GR.set.style;
     if (st === 'swing') {
         const v = grVoice(P, s.r, vp), start = slot.start % P.pul, vol = Math.min(0.085, 0.3 / vp.length) * 1.1;
-        for (let j = 0; j < slot.beats; j++) if (grMarked(start + j, GR.set.comp)) v.forEach(m => grTone(m, t + j * spb, spb * 0.55, vol, 'triangle'));
-        grWalk(s.r, s.q, slot.beats, grNextRoot(P, slot)).forEach((m, j) => grTone(m, t + j * spb, spb * 0.92, 0.26, 'triangle'));
-    } else if (st !== 'bass') grVoice(P, s.r, vp).forEach(m => grTone(m, t, dur * 0.97, Math.min(0.085, 0.3 / vp.length), 'triangle'));
-    if (st === 'padbass') grTone(grBassMidi(s.r), t, Math.min(dur, spb * 2) * 0.95, 0.26, 'triangle');
+        for (let j = 0; j < slot.beats; j++) if (grMarked(start + j, GR.set.comp)) grAcc('chord', v, t + j * spb, spb * 0.55, vol, 0.7, slot.b * 11 + slot.i * 5 + j);
+        grWalk(s.r, s.q, slot.beats, grNextRoot(P, slot)).forEach((m, j) => grAcc('bass', [m], t + j * spb, spb * 0.92, 0.26, 0.74));
+    } else if (st !== 'bass') grAcc('chord', grVoice(P, s.r, vp), t, dur * 0.97, Math.min(0.085, 0.3 / vp.length), 0.62, slot.b * 11 + slot.i * 5);
+    if (st === 'padbass') grAcc('bass', [grBassMidi(s.r)], t, Math.min(dur, spb * 2) * 0.95, 0.26, 0.78);
     if (st === 'bass') {
         const fifth = q.pcs.includes(7) ? 7 : (q.pcs.includes(6) ? 6 : 8);
-        for (let j = 0; j < slot.beats; j++) grTone(grBassMidi(mod12(s.r + (j % 2 ? fifth : 0))), t + j * spb, spb * 0.9, 0.26, 'triangle');
+        for (let j = 0; j < slot.beats; j++) grAcc('bass', [grBassMidi(mod12(s.r + (j % 2 ? fifth : 0)))], t + j * spb, spb * 0.9, 0.26, j === 0 ? 0.8 : 0.68);
     }
     if (GR.set.over !== 'off') {
         const sig = s.s || grAutoScale(s.q);
         if (sig) {
             if (GR.set.over === 'cell') {
                 const cell = grCellPlan(P, P.flat.indexOf(slot)), sub = grSub(GR.g) * (GR.set.rate === 's' ? 2 : 1), n = slot.beats * sub;
-                if (cell) for (let j = 0; j < n; j++) grTone(cell.notes[j % 4], t + j * spb / sub, spb / sub * 0.9, 0.11, 'sine');
+                if (cell) for (let j = 0; j < n; j++) grOverNote(cell.notes[j % 4], t + j * spb / sub, spb / sub * 0.9, 0.11);
                 return;
             }
             const ud = GR.set.over === 'updown', seq = grScaleSeq(s.r, sig, ud ? 'up' : GR.set.over), sub = grSub(GR.g), n = slot.beats * sub;
-            for (let j = 0; j < n; j++) grTone(seq[ud ? grPend(j, n, seq.length) : j % seq.length], t + j * spb / sub, spb / sub * 0.9, 0.11, 'sine');
+            for (let j = 0; j < n; j++) grOverNote(seq[ud ? grPend(j, n, seq.length) : j % seq.length], t + j * spb / sub, spb / sub * 0.9, 0.11);
         }
     }
 }
@@ -6343,11 +6794,20 @@ function grFlat(g) {
     });
     return out;
 }
+// Plage de mesures à boucler (a..b, 0 = première mesure) ; null = toute la grille
+function grRange(g) {
+    g = g || GR.g; const S = GR.set;
+    const a = Math.max(0, Math.min(Number.isInteger(S.ra) ? S.ra : 0, g.bars - 1));
+    const b = Number.isInteger(S.rb) ? Math.max(a, Math.min(S.rb, g.bars - 1)) : g.bars - 1;
+    return { a, b, full: a === 0 && b === g.bars - 1 };
+}
+const GR_RAMPS = { off: null, '2-2': [2, 2], '4-2': [4, 2], '4-4': [4, 4], '8-4': [8, 4] };
 function grPlan(g) {
     const pul = grPulses(g), total = g.bars * pul, flat = grFlat(g);
     const slotAt = new Array(total).fill(null), slotOf = new Array(total).fill(0);
     flat.forEach((s, k) => { slotAt[s.start] = s; for (let j = 0; j < s.beats; j++) slotOf[s.start + j] = k; });
-    return { flat, pul, total, slotAt, slotOf };
+    const rg = grRange(g), lo = rg.a * pul, span = (rg.b - rg.a + 1) * pul;
+    return { flat, pul, total, slotAt, slotOf, lo, span, rg };
 }
 // Nombre de mesures ou de découpages modifié pendant la lecture : le plan est recalculé, la lecture continue sans coupure
 function grReplan() { const P = GR.play; if (P) Object.assign(P, grPlan(GR.g)); }
@@ -6356,7 +6816,7 @@ function gridPlay() {
     if (!ctx) return;
     stopAudio();
     const g = GR.g, plan = grPlan(g);
-    GR.play = Object.assign({ ctx, cursor: 0, next: ctx.currentTime + 0.15, count: GR.set.count ? plan.pul : 0, ev: [], center: null, timer: null, endAt: null, cur: null, countCur: -1 }, plan);
+    GR.play = Object.assign({ ctx, base: GR.set.bpm, lap: 0, cursor: 0, next: ctx.currentTime + 0.15, count: GR.set.count ? plan.pul : 0, ev: [], center: null, timer: null, endAt: null, cur: null, countCur: -1 }, plan);
     GR.play.timer = setInterval(grTick, 40);
     grWake(true);
     grTick();
@@ -6366,14 +6826,25 @@ function grTick() {
     const P = GR.play;
     if (!P) return;
     try {
-        const ctx = P.ctx, spb = 60 / GR.set.bpm;
+        const ctx = P.ctx; let spb = 60 / GR.set.bpm;
         while (P.next < ctx.currentTime + 0.4) {
             const c = P.cursor;
             if (c < P.count) { grClick(P.next, c === 0); P.ev.push({ t: P.next, cnt: c + 1 }); P.cursor++; P.next += spb; continue; }
             const k = c - P.count;
-            if (!GR.set.loop && k >= P.total) { if (P.endAt === null) P.endAt = P.next; break; }
-            const pos = k % P.total, slot = P.slotAt[pos];
-            P.ev.push({ t: P.next, pos });
+            if (!GR.set.loop && k >= P.span) { if (P.endAt === null) P.endAt = P.next; break; }
+            // Tempo progressif : à chaque début de tour, le tempo monte jusqu'à la cible
+            const lap = Math.floor(k / P.span);
+            if (lap > P.lap) {
+                P.lap = lap;
+                const rp = GR_RAMPS[GR.set.ramp];
+                if (rp && lap % rp[1] === 0 && GR.set.bpm < GR.set.rampTo) {
+                    GR.set.bpm = Math.min(GR.set.rampTo, GR.set.bpm + rp[0]);
+                    const inp = grById('gr-bpm'); if (inp) inp.value = GR.set.bpm;
+                    spb = 60 / GR.set.bpm;
+                }
+            }
+            const pos = P.lo + (k % P.span), slot = P.slotAt[pos];
+            P.ev.push({ t: P.next, pos, lap });
             if (GR.set.click) { const bb = pos % P.pul, ck = GR.set.clickOn; if (ck === 'all') grClick(P.next, bb === 0); else if (grMarked(bb, ck)) grClick(P.next, false); }
             if (slot) grSchedSlot(P, slot, P.next, spb);
             P.cursor++; P.next += spb;
@@ -6389,6 +6860,7 @@ function gridHalt() {
     if (!P) return;
     clearInterval(P.timer);
     GR.play = null;
+    if (GR.set.bpm !== P.base) { GR.set.bpm = P.base; const inp = grById('gr-bpm'); if (inp) inp.value = P.base; grSave(); }   // fin du tempo progressif : retour au tempo de départ
     grWake(false);
     try { grPaint(); grRenderBar(); } catch (e) { /* onglet absent */ }
 }
@@ -6396,7 +6868,7 @@ function gridHalt() {
 function grLiveCell(P, slot) { const bar = GR.g.cells[slot.b]; return bar ? bar[slot.i] || null : null; }
 function grLiveHTML(P, slot, count) {
     const c = grLiveCell(P, slot), g = GR.g, idx = P.flat.indexOf(slot);
-    const nxSlot = P.flat[(idx + 1) % P.flat.length], hasNext = (GR.set.loop || idx + 1 < P.flat.length) && nxSlot !== slot;
+    const nxSlot = grNextSlot(P, slot), hasNext = !!nxSlot && nxSlot !== slot;
     const one = (cc, big) => {
         if (!cc || cc.r === null) return `<span class="gr-live-chord">${tr('Silence', 'Rest')}</span>`;
         const sig = cc.s || grAutoScale(cc.q), rm = grRoman(cc.r, cc.q, g.key);
@@ -6449,7 +6921,7 @@ function grPaint() {
     if (el) el.classList.add('gr-now');
     const bar = root.querySelector(`.gr-bar[data-bar="${slot.b}"]`);
     if (bar) bar.classList.add('gr-now');
-    if (st) st.textContent = tr('Mesure', 'Bar') + ' ' + (slot.b + 1) + ' · ' + tr('temps', 'beat') + ' ' + (P.cur.pos % P.pul + 1);
+    if (st) st.textContent = tr('Mesure', 'Bar') + ' ' + (slot.b + 1) + ' · ' + tr('temps', 'beat') + ' ' + (P.cur.pos % P.pul + 1) + (GR_RAMPS[GR.set.ramp] ? ' · ' + GR.set.bpm + ' bpm' : '');
 }
 function grHear(r, q, sig) {
     const ctx = ensureAudio();
@@ -6458,9 +6930,9 @@ function grHear(r, q, sig) {
     // Écoute d'une gamme : même tempo que la grille (2 notes par temps, 3 en mesure ternaire), métronome si coché ; la basse tient toute la gamme
     const qq = GR_QBY[q], cp = qq.vp || qq.pcs, t = ctx.currentTime + 0.05, spb = 60 / GR.set.bpm, step = spb / grSub(GR.g);
     const seq = sig ? grScaleSeq(r, sig, 'up') : [], dur = sig ? seq.length * step + spb * 0.5 : 2.4;
-    grVoice(null, r, cp).forEach(m => grTone(m, t, dur, Math.min(0.085, 0.3 / cp.length), 'triangle'));
-    grTone(grBassMidi(r), t, dur, 0.26, 'triangle');
-    seq.forEach((m, j) => grTone(m, t + j * step, step * 0.9, 0.13, 'sine'));
+    grAcc('chord', grVoice(null, r, cp), t, dur, Math.min(0.085, 0.3 / cp.length), 0.62, 7);
+    grAcc('bass', [grBassMidi(r)], t, dur, 0.26, 0.78);
+    seq.forEach((m, j) => grOverNote(m, t + j * step, step * 0.9, 0.13));
     if (sig && GR.set.click) { const pul = grPulses(GR.g); for (let j = 0; j * spb < dur; j++) grClick(t + j * spb, j % pul === 0); }
 }
 
@@ -6474,9 +6946,13 @@ function grCleanSet(s) {
         bpm, loop: typeof o.loop === 'boolean' ? o.loop : d.loop, count: typeof o.count === 'boolean' ? o.count : d.count,
         click: typeof o.click === 'boolean' ? o.click : d.click, written: typeof o.written === 'boolean' ? o.written : d.written,
         named: typeof o.named === 'boolean' ? o.named : d.named, no5: typeof o.no5 === 'boolean' ? o.no5 : d.no5,
-        style: ['pad', 'padbass', 'bass', 'swing'].includes(o.style) ? o.style : d.style, comp: ['24', '13', 'all'].includes(o.comp) ? o.comp : d.comp, clickOn: ['all', '24', '13'].includes(o.clickOn) ? o.clickOn : d.clickOn, live: typeof o.live === 'boolean' ? o.live : d.live, over: ['off', 'up', 'down', 'updown', 'cell'].includes(o.over) ? o.over : d.over,
+        style: ['pad', 'padbass', 'bass', 'swing'].includes(o.style) ? o.style : d.style, sound: GR_SOUNDS.some(x => x[0] === o.sound) ? o.sound : d.sound, comp: ['24', '13', 'all'].includes(o.comp) ? o.comp : d.comp, clickOn: ['all', '24', '13'].includes(o.clickOn) ? o.clickOn : d.clickOn, live: typeof o.live === 'boolean' ? o.live : d.live, over: ['off', 'up', 'down', 'updown', 'cell'].includes(o.over) ? o.over : d.over,
         perm: GR_PERMS.some(p => p.id === o.perm) ? o.perm : d.perm, order: ['fixed', 'rotate', 'smooth'].includes(o.order) ? o.order : d.order, rate: o.rate === 's' ? 's' : 'e',
-        mode: o.mode === 'yam' ? 'yam' : 'notes', fn: [0, 5, 6, 7, 8].includes(o.fn) ? o.fn : 0, shown: 24
+        mode: o.mode === 'yam' ? 'yam' : 'notes', fn: [0, 5, 6, 7, 8].includes(o.fn) ? o.fn : 0, shown: 24,
+        osound: GR_OSOUNDS.some(x => x[0] === o.osound) ? o.osound : d.osound,
+        mix: ['c', 'b', 'o', 'k'].reduce((m, k) => { const v = o.mix && Number.isFinite(o.mix[k]) ? Math.round(o.mix[k]) : 100; m[k] = Math.max(0, Math.min(150, v)); return m; }, {}),
+        ramp: Object.prototype.hasOwnProperty.call(GR_RAMPS, o.ramp) ? o.ramp : 'off', rampTo: Number.isFinite(o.rampTo) ? Math.max(40, Math.min(240, Math.round(o.rampTo))) : d.rampTo,
+        ra: Number.isInteger(o.ra) && o.ra >= 0 && o.ra < 64 ? o.ra : 0, rb: Number.isInteger(o.rb) && o.rb >= 0 && o.rb < 64 ? o.rb : null
     };
 }
 function grLoad() {
@@ -6524,6 +7000,15 @@ function grRenderHead() {
             ${inst ? grChk('gr-written', tr(`Noms de notes pour mon instrument (${instShort()})`, `Note names for my instrument (${instShort()})`), GR.set.written) : ''}
         </div>`;
 }
+const grRampOpts = () => { const l = []; for (let v = 60; v <= 240; v += 10) l.push([v, v + ' bpm']); if (!l.some(x => x[0] === GR.set.rampTo)) { l.push([GR.set.rampTo, GR.set.rampTo + ' bpm']); l.sort((x, y) => x[0] - y[0]); } return l; };
+const grBarOpts = () => Array.from({ length: GR.g.bars }, (_, i) => [i, String(i + 1)]);
+function grMixHTML() {
+    const S = GR.set;
+    return `<details class="gr-mix"${GR.mixOpen ? ' open' : ''}><summary>${tr('Mixage et timbre de la gamme', 'Mixer and scale sound')}</summary>
+        <div class="gr-mixgrid">${GR_MIX.map(([k, fr, en]) => `<label class="gr-mx"><span>${tr(fr, en)}</span><input type="range" id="gr-mx-${k}" min="0" max="150" step="5" value="${S.mix[k]}"><output id="gr-mxv-${k}" for="gr-mx-${k}">${S.mix[k]} %</output></label>`).join('')}</div>
+        <div class="gr-row">${grSelHTML('gr-osound', tr('Timbre de la gamme jouée par-dessus', 'Sound of the scale played on top'), GR_OSOUNDS.map(x => [x[0], tr(x[1], x[2])]), S.osound)}<button type="button" class="gr-btn" data-act="mixreset">${tr('Remettre à 100 %', 'Reset to 100%')}</button></div>
+    </details>`;
+}
 function grRenderBar() {
     const el = grById('gr-bar'); if (!el) return;
     const on = !!GR.play, S = GR.set;
@@ -6535,6 +7020,7 @@ function grRenderBar() {
         </div>
         <div class="gr-row">
             ${grSelHTML('gr-style', tr('Accompagnement', 'Backing'), [['pad', tr('Accords', 'Chords')], ['padbass', tr('Accords + basse', 'Chords + bass')], ['bass', tr('Basse seule', 'Bass only')], ['swing', tr('Jazz (walking bass + accords)', 'Jazz (walking bass + chords)')]], S.style)}
+            ${grSelHTML('gr-sound', tr('Son d\'accompagnement', 'Backing sound'), GR_SOUNDS.map(x => [x[0], tr(x[1], x[2])]), S.sound)}
             ${grSelHTML('gr-over', tr('Gamme jouée par-dessus', 'Scale played on top'), [['off', tr('Non', 'No')], ['up', tr('Montante', 'Ascending')], ['down', tr('Descendante', 'Descending')], ['updown', tr('Aller-retour', 'Up and down')], ['cell', tr('Cellule 1-2-3-5 (permutations)', 'Cell 1-2-3-5 (permutations)')]], S.over)}
         </div>
         ${S.over === 'cell' ? `<div class="gr-row">
@@ -6547,16 +7033,23 @@ function grRenderBar() {
             ${S.style === 'swing' ? grSelHTML('gr-comp', tr('Accords marqués sur', 'Chords played on'), [['24', tr('Temps 2 et 4 (jazz)', 'Beats 2 and 4 (jazz)')], ['13', tr('Temps 1 et 3', 'Beats 1 and 3')], ['all', tr('Tous les temps', 'Every beat')]], S.comp) : ''}
             ${S.click ? grSelHTML('gr-clickon', tr('Métronome sur', 'Metronome on'), [['all', tr('Tous les temps', 'Every beat')], ['24', tr('Temps 2 et 4 (jazz)', 'Beats 2 and 4 (jazz)')], ['13', tr('Temps 1 et 3', 'Beats 1 and 3')]], S.clickOn) : ''}
         </div>
+        <div class="gr-row">
+            ${grSelHTML('gr-ramp', tr('Tempo progressif', 'Tempo trainer'), [['off', tr('Non', 'No')], ['2-2', tr('+2 bpm tous les 2 tours', '+2 bpm every 2 laps')], ['4-2', tr('+4 bpm tous les 2 tours', '+4 bpm every 2 laps')], ['4-4', tr('+4 bpm tous les 4 tours', '+4 bpm every 4 laps')], ['8-4', tr('+8 bpm tous les 4 tours', '+8 bpm every 4 laps')]], S.ramp, 'gr-wide')}
+            ${S.ramp !== 'off' ? grSelHTML('gr-rampto', tr('Jusqu\'à', 'Up to'), grRampOpts(), S.rampTo) : ''}
+            ${GR.g.bars > 1 ? grSelHTML('gr-ra', tr('Boucler de la mesure', 'Loop from bar'), grBarOpts(), grRange().a) + grSelHTML('gr-rb', tr('à la mesure', 'to bar'), grBarOpts(), grRange().b) : ''}
+        </div>
+        ${S.ramp !== 'off' && !S.loop ? `<p class="gr-hint">${tr('Le tempo progressif agit en boucle : coche « En boucle ».', 'The tempo trainer works in loop mode: tick “Loop”.')}</p>` : ''}
         <div class="gr-row gr-checks">
             ${grChk('gr-loop', tr('En boucle', 'Loop'), S.loop)}${grChk('gr-count', tr('Décompte d\'une mesure', 'One-bar count-in'), S.count)}${grChk('gr-click', tr('Métronome', 'Metronome'), S.click)}${grChk('gr-live-c', tr('Suivi en direct', 'Live follow'), S.live)}
         </div>
+        ${grMixHTML()}
         ${S.style === 'swing' ? `<p class="gr-hint">${tr('Walking bass (fondamentale, notes de l\'accord, approche chromatique vers l\'accord suivant) sur chaque temps ; accords courts sur les temps choisis. Le temps marqué du jazz est le 2 et le 4.', 'Walking bass (root, chord tones, chromatic approach to the next chord) on every beat; short chords on the beats you choose. Jazz accents fall on beats 2 and 4.')}</p>` : ''}
         ${S.over !== 'off' ? `<p class="gr-hint">${tr('La gamme jouée est celle que tu as choisie pour chaque accord ; sans choix, l\'app prend la première gamme compatible de la liste.', 'The scale played is the one you chose for each chord; without a choice, the app uses the first compatible scale in the list.')}${S.over === 'updown' ? ' ' + tr('Aller-retour : la gamme monte puis redescend dans chaque accord, au rythme de la mesure ; plus l\'accord dure, plus elle monte haut.', 'Up and down: the scale rises then comes back down within each chord, in time with the bar; the longer the chord, the higher it climbs.') : ''}</p>` : ''}`;
 }
 function grRenderCells() {
     const g = GR.g, key = g.key, sel = GR.sel;
     grById('gr-grid').innerHTML = `<div class="gr-bars">${g.cells.map((bar, bi) => `
-        <div class="gr-bar" data-bar="${bi}"><span class="gr-bn" aria-hidden="true">${bi + 1}</span><div class="gr-slots">${bar.map((s, i) => {
+        <div class="gr-bar${grRange(g).full || (bi >= grRange(g).a && bi <= grRange(g).b) ? '' : ' gr-dim'}" data-bar="${bi}"><span class="gr-bn" aria-hidden="true">${bi + 1}</span><div class="gr-slots">${bar.map((s, i) => {
             const on = sel.b === bi && sel.i === i, nm = grChordName(s.r, s.q), rm = grRoman(s.r, s.q, key);
             const sc = s.s ? grScaleName(s.s) : '';
             const lab = `${tr('Mesure', 'Bar')} ${bi + 1}${bar.length > 1 ? ', ' + tr('accord', 'chord') + ' ' + (i + 1) : ''} : ${s.r === null ? tr('silence', 'rest') : nm}${sc ? ', ' + tr('gamme', 'scale') + ' ' + sc : ''}`;
@@ -6605,6 +7098,7 @@ function grRenderCompat() {
     el.innerHTML = `
         <h3 class="gr-h3">${tr('Gammes compatibles avec', 'Scales compatible with')} ${esc(grChordName(s.r, s.q))}</h3>
         <p class="gr-line">${GR.set.mode === 'yam' ? `<span class="gr-tag">${esc(grYam(cpcs))}</span> <span class="gr-formula">${esc(grFormula(cpcs))}</span>` : `<span class="gr-formula">${esc(cnames)}</span>`}</p>
+        ${typeof grTpHTML === 'function' ? grTpHTML(s) : ''}
         <div class="gr-row">
             <div class="gr-f"><span id="gr-mode-l">${tr('Affichage', 'Display')}</span><div class="gr-chips" role="group" aria-labelledby="gr-mode-l">${chip('mode', 'notes', tr('Par gamme (notes)', 'By scale (notes)'), GR.set.mode === 'notes')}${chip('mode', 'yam', (neutralShapes ? tr('Par forme (écarts)', 'By shape (steps)') : tr('Méthode Yamaguchi', 'Yamaguchi method')), GR.set.mode === 'yam')}</div></div>
         </div>
@@ -6667,7 +7161,7 @@ function grRefresh(parts, focusSel) {
 }
 
 // ---------- Actions ----------
-function grSelectSlot(b, i) { GR.sel = { b, i }; GR.set.shown = 24; }
+function grSelectSlot(b, i) { GR.sel = { b, i }; GR.set.shown = 24; GR.tpAll = false; }
 function grApplyChord(r, q) {
     const s = grSlot(); if (!s) return;
     if (r !== undefined) s.r = r;
@@ -6726,8 +7220,9 @@ function grOnClick(e) {
     if (act === 'slot') { grSelectSlot(Number(b.dataset.b), Number(b.dataset.i)); parts = ['cells', 'edit', 'compat']; focus = `.gr-slot[data-b="${b.dataset.b}"][data-i="${b.dataset.i}"]`; }
     else if (act === 'play') { gridPlay(); return; }
     else if (act === 'stop') { stopAudio(); const f = grById('gr-bar'); if (f) { const pb = f.querySelector('[data-act="play"]'); if (pb) pb.focus(); } return; }
-    else if (act === 'bpm-' || act === 'bpm+') { S.bpm = Math.max(30, Math.min(240, S.bpm + (act === 'bpm+' ? 1 : -1) * (e.shiftKey ? 10 : 1))); const i = grById('gr-bpm'); if (i) i.value = S.bpm; grSave(); return; }
-    else if (act === 'bars-' || act === 'bars+') { grSetBars(g.bars + (act === 'bars+' ? 1 : -1)); const o = grById('gr-bars-n'); if (o) o.textContent = g.bars; parts = ['cells', 'edit', 'compat']; focus = `[data-act="${act}"]`; }
+    else if (act === 'bpm-' || act === 'bpm+') { S.bpm = Math.max(30, Math.min(240, S.bpm + (act === 'bpm+' ? 1 : -1) * (e.shiftKey ? 10 : 1))); if (GR.play) GR.play.base = S.bpm; const i = grById('gr-bpm'); if (i) i.value = S.bpm; grSave(); return; }
+    else if (act === 'mixreset') { S.mix = { c: 100, b: 100, o: 100, k: 100 }; grApplyMix(); parts = ['bar']; focus = '.gr-mix summary'; }
+    else if (act === 'bars-' || act === 'bars+') { grSetBars(g.bars + (act === 'bars+' ? 1 : -1)); const o = grById('gr-bars-n'); if (o) o.textContent = g.bars; parts = ['cells', 'edit', 'compat', 'bar']; focus = `[data-act="${act}"]`; }
     else if (act === 'tr-' || act === 'tr+') { grTranspose(act === 'tr+' ? 1 : -1); parts = ['head', 'cells', 'edit', 'compat']; }
     else if (act === 'root') { grApplyChord(Number(b.dataset.pc), undefined); parts = ['cells', 'edit', 'compat']; focus = `[data-act="root"][data-pc="${b.dataset.pc}"]`; }
     else if (act === 'dia') { grApplyChord(Number(b.dataset.pc), b.dataset.q); parts = ['cells', 'edit', 'compat']; focus = `[data-act="dia"][data-pc="${b.dataset.pc}"]`; }
@@ -6743,6 +7238,9 @@ function grOnClick(e) {
     else if (act === 'mode') { S.mode = b.dataset.v === 'yam' ? 'yam' : 'notes'; parts = ['compat']; focus = `[data-act="mode"][data-v="${S.mode}"]`; }
     else if (act === 'fn') { S.fn = Number(b.dataset.v); S.shown = 24; parts = ['compat']; focus = `[data-act="fn"][data-v="${S.fn}"]`; }
     else if (act === 'more') { S.shown += 24; parts = ['compat']; focus = null; }
+    else if (act === 'tp-hear') { const s = grSlot(); if (s) grTpHear(s, grTpList(s)[Number(b.dataset.i)]); return; }
+    else if (act === 'tp-sim') { const s = grSlot(); if (s) grTpSim(s, grTpList(s)[Number(b.dataset.i)]); return; }
+    else if (act === 'tp-more') { GR.tpAll = true; parts = ['compat']; focus = '.gr-tp summary'; }
     else if (act === 'sc-hear') { const s = grSlot(); if (s) grHear(s.r, s.q, b.dataset.sig); return; }
     else if (act === 'sc-pick') { const s = grSlot(); if (s) { s.s = s.s === b.dataset.sig ? null : b.dataset.sig; } parts = ['cells', 'compat']; focus = `[data-act="sc-pick"][data-sig="${b.dataset.sig}"]`; }
     else if (act === 'sc-sim') {
@@ -6792,19 +7290,25 @@ function grOnChange(e) {
     else if (id === 'gr-written') { S.written = t.checked; GR.liveKey = null; parts = ['cells', 'edit', 'compat', 'head', 'saved']; }
     else if (id === 'gr-q') { grApplyChord(undefined, GR_QBY[t.value] ? t.value : 'maj7'); parts = ['cells', 'edit', 'compat']; }
     else if (id === 'gr-style') { S.style = ['pad', 'padbass', 'bass', 'swing'].includes(t.value) ? t.value : 'padbass'; parts = ['bar']; }
+    else if (id === 'gr-sound') { S.sound = GR_SOUNDS.some(x => x[0] === t.value) ? t.value : 'piano'; parts = []; }
     else if (id === 'gr-comp') { S.comp = ['24', '13', 'all'].includes(t.value) ? t.value : '24'; parts = []; }
     else if (id === 'gr-clickon') { S.clickOn = ['all', '24', '13'].includes(t.value) ? t.value : 'all'; parts = []; }
     else if (id === 'gr-live-c') { S.live = t.checked; GR.liveKey = null; parts = []; }
     else if (id === 'gr-over') { S.over = ['off', 'up', 'down', 'updown', 'cell'].includes(t.value) ? t.value : 'off'; GR.liveKey = null; parts = ['bar', 'compat']; }
     else if (id === 'gr-perm') { S.perm = GR_PERMS.some(p => p.id === t.value) ? t.value : '1235'; GR.liveKey = null; parts = []; }
     else if (id === 'gr-order') { S.order = ['fixed', 'rotate', 'smooth'].includes(t.value) ? t.value : 'fixed'; GR.liveKey = null; parts = []; }
+    else if (id === 'gr-osound') { S.osound = GR_OSOUNDS.some(x => x[0] === t.value) ? t.value : 'sine'; parts = []; }
+    else if (id === 'gr-ramp') { S.ramp = Object.prototype.hasOwnProperty.call(GR_RAMPS, t.value) ? t.value : 'off'; parts = ['bar']; }
+    else if (id === 'gr-rampto') { S.rampTo = Math.max(40, Math.min(240, Math.round(Number(t.value)) || 120)); parts = []; }
+    else if (id === 'gr-ra') { S.ra = Math.max(0, Math.round(Number(t.value)) || 0); const rg = grRange(); if (Number.isInteger(S.rb) && S.rb < S.ra) S.rb = S.ra; parts = ['bar', 'cells']; }
+    else if (id === 'gr-rb') { const v = Math.round(Number(t.value)); S.rb = v >= GR.g.bars - 1 ? null : Math.max(0, v); if (S.rb !== null && S.rb < S.ra) S.ra = S.rb; parts = ['bar', 'cells']; }
     else if (id === 'gr-rate') { S.rate = t.value === 's' ? 's' : 'e'; parts = []; }
     else if (id === 'gr-loop') { S.loop = t.checked; parts = []; }
     else if (id === 'gr-count') { S.count = t.checked; parts = []; }
     else if (id === 'gr-click') { S.click = t.checked; parts = ['bar']; }
     else if (id === 'gr-no5') { S.no5 = t.checked; S.shown = 24; parts = ['compat']; }
     else if (id === 'gr-named') { S.named = t.checked; S.shown = 24; parts = ['compat']; }
-    else if (id === 'gr-bpm') { const v = Math.round(Number(t.value)); S.bpm = Number.isFinite(v) ? Math.max(30, Math.min(240, v)) : S.bpm; t.value = S.bpm; grSave(); return; }
+    else if (id === 'gr-bpm') { const v = Math.round(Number(t.value)); S.bpm = Number.isFinite(v) ? Math.max(30, Math.min(240, v)) : S.bpm; t.value = S.bpm; if (GR.play) GR.play.base = S.bpm; grSave(); return; }
     else if (id === 'gr-tpl') { if (GR_TPL.some(x => x.id === t.value)) { GR.tplId = t.value; const tp = GR_TPL.find(x => x.id === t.value); if (tp.root !== undefined) GR.tplRoot = tp.root; } parts = ['saved']; }
     else if (id === 'gr-tplroot') { GR.tplRoot = mod12(Number(t.value) || 0); grSave(); return; }
     else if (id === 'gr-file') {
@@ -6823,12 +7327,338 @@ function initGrids() {
     grLoad();
     root.addEventListener('click', grOnClick);
     root.addEventListener('change', grOnChange);
-    root.addEventListener('input', e => { if (e.target && e.target.id === 'gr-name') { GR.g.name = e.target.value.slice(0, 60); grSave(); } });
+    root.addEventListener('input', e => {
+        const t = e.target; if (!t) return;
+        if (t.id === 'gr-name') { GR.g.name = t.value.slice(0, 60); grSave(); }
+        else if (/^gr-mx-[cbok]$/.test(t.id)) { const k = t.id.slice(-1), v = Math.max(0, Math.min(150, Math.round(Number(t.value)) || 0)); GR.set.mix[k] = v; const o = grById('gr-mxv-' + k); if (o) o.textContent = v + ' %'; grApplyMix(); grSave(); }
+    });
+    root.addEventListener('toggle', e => { const c = e.target && e.target.classList; if (c && c.contains('gr-tp')) GR.tpOpen = e.target.open; else if (c && c.contains('gr-mix')) GR.mixOpen = e.target.open; }, true);
     root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'gr-name') e.target.blur(); });
     window.addEventListener('pagehide', () => { try { stopAudio(); } catch (err) { /* rien */ } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && GR.play) grWake(true); });
 }
 window.addEventListener('DOMContentLoaded', initGrids);
+
+// ===== v4.19 : réglages généraux (timbre d'écoute, piano allégé), sauvegarde, nouveautés, visite guidée =====
+const APP_KEY = 'yc-app', APP_VER = '4.20.0';
+const APP_TIMBRES = [['piano', 'Piano acoustique', 'Acoustic piano'], ['rhodes', 'Fender Rhodes', 'Fender Rhodes'], ['moog', 'Moog', 'Moog'], ['guitar', 'Guitare jazz', 'Jazz guitar'], ['harp', 'Harpe', 'Harp'], ['simple', 'Simple (léger)', 'Simple (light)']];
+const APP = { timbre: 'piano', lite: false, liteAuto: false, seen: '', tour: false, fresh: false };
+(function appLoad() {
+    try {
+        let n = 0; for (let i = 0; i < localStorage.length; i++) if (/^yc-/.test(localStorage.key(i))) n++;
+        const raw = JSON.parse(localStorage.getItem(APP_KEY) || 'null');
+        APP.fresh = !raw && n === 0;                                   // première ouverture de l'application
+        if (raw && typeof raw === 'object') {
+            if (APP_TIMBRES.some(x => x[0] === raw.timbre)) APP.timbre = raw.timbre;
+            APP.lite = raw.lite === true; APP.liteAuto = raw.liteAuto === true;
+            APP.seen = typeof raw.seen === 'string' ? raw.seen.slice(0, 12) : ''; APP.tour = raw.tour === true;
+        }
+    } catch (e) { /* stockage indisponible */ }
+    try { if (typeof SND !== 'undefined') SND.setLite(APP.lite); } catch (e) { /* moteur absent */ }
+})();
+function appSave() { try { localStorage.setItem(APP_KEY, JSON.stringify({ timbre: APP.timbre, lite: APP.lite, liteAuto: APP.liteAuto, seen: APP.seen, tour: APP.tour })); } catch (e) { /* stockage indisponible */ } }
+function appSetLite(on, auto) {
+    APP.lite = !!on; APP.liteAuto = !!on && !!auto;
+    try { if (typeof SND !== 'undefined') SND.setLite(APP.lite); } catch (e) { /* moteur absent */ }
+    appSave();
+    const c = document.getElementById('app-lite'); if (c) c.checked = APP.lite;
+    if (auto && on) { const m = document.getElementById('app-msg'); if (m) m.textContent = tr('Piano allégé activé automatiquement (téléphone lent).', 'Light piano turned on automatically (slow phone).'); }
+}
+// Timbre d'écoute : toutes les notes de l'application passent par tone() ; le métronome et les notes de référence de l'accordeur gardent leur son d'origine
+function appTimbreTone(midi, t0, dur, vol) {
+    const p = APP.timbre;
+    if (p === 'simple' || typeof SND === 'undefined' || typeof grSndRig !== 'function') return false;
+    try {
+        const rig = grSndRig(p, 'a'); if (!rig) return false;
+        const vel = Math.max(0.3, Math.min(0.95, vol / 0.25 * 0.7));
+        const w = performance.now();
+        SND.note(rig, midi, t0, dur, vel);
+        grLiteWatch(p, performance.now() - w, 1);
+        return true;
+    } catch (e) { return false; }
+}
+function appRenderHeader() {
+    const sel = document.getElementById('app-timbre'); if (!sel) return;
+    sel.innerHTML = APP_TIMBRES.map(([v, fr, en]) => `<option value="${v}"${v === APP.timbre ? ' selected' : ''}>${esc(tr(fr, en))}</option>`).join('');
+}
+
+// ---------- Sauvegarde complète ----------
+const APP_BACKUP_FORMAT = 'yc-backup-1';
+function appBackupData() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^yc-[a-z0-9-]+$/.test(k)) data[k] = localStorage.getItem(k); }
+    return data;
+}
+function appExport() {
+    const data = appBackupData(), n = Object.keys(data).length;
+    const d = new Date(), pad = x => String(x).padStart(2, '0'), day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    downloadBlob(new Blob([JSON.stringify({ app: 'cadran-chromatique', format: APP_BACKUP_FORMAT, version: APP_VER, date: day, data }, null, 1)], { type: 'application/json' }), `cadran-sauvegarde-${day}.json`);
+    appMsg(n ? tr('Sauvegarde créée : ' + n + ' réglages et données.', 'Backup created: ' + n + ' settings and data sets.') : tr('Rien à sauvegarder pour le moment.', 'Nothing to back up yet.'));
+}
+// Vérifie un fichier de sauvegarde ; renvoie { data } ou { err }
+function appCheckBackup(text) {
+    let o; try { o = JSON.parse(text); } catch (e) { return { err: tr('Fichier illisible.', 'Unreadable file.') }; }
+    if (!o || o.format !== APP_BACKUP_FORMAT || !o.data || typeof o.data !== 'object') return { err: tr('Ce fichier n\'est pas une sauvegarde du Cadran Chromatique.', 'This file is not a Chromatic Dial backup.') };
+    const keys = Object.keys(o.data); let size = 0;
+    if (!keys.length || keys.length > 40) return { err: tr('Sauvegarde vide ou invalide.', 'Empty or invalid backup.') };
+    const data = {};
+    for (const k of keys) {
+        const v = o.data[k];
+        if (!/^yc-[a-z0-9-]+$/.test(k) || typeof v !== 'string') return { err: tr('Sauvegarde invalide.', 'Invalid backup.') };
+        size += v.length; if (size > 3000000) return { err: tr('Sauvegarde trop volumineuse.', 'Backup too large.') };
+        try { JSON.parse(v); } catch (e) { return { err: tr('Sauvegarde endommagée.', 'Damaged backup.') }; }
+        data[k] = v;
+    }
+    return { data };
+}
+function appImportText(text) {
+    const r = appCheckBackup(text); if (r.err) { appMsg(r.err); return false; }
+    if (!window.confirm(tr('Remplacer toutes les données de cet appareil (favoris, records, grilles, réglages) par celles de la sauvegarde ?', 'Replace all data on this device (favourites, records, charts, settings) with the backup?'))) return false;
+    try {
+        try { stopAudio(); } catch (e) { /* rien à arrêter */ }
+        const old = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^yc-/.test(k)) old.push(k); }
+        old.forEach(k => localStorage.removeItem(k));
+        Object.keys(r.data).forEach(k => localStorage.setItem(k, r.data[k]));
+    } catch (e) { appMsg(tr('Impossible d\'écrire les données sur cet appareil.', 'Could not write the data on this device.')); return false; }
+    appMsg(tr('Sauvegarde restaurée, rechargement…', 'Backup restored, reloading…'));
+    setTimeout(() => { try { location.reload(); } catch (e) { /* rien */ } }, 700);
+    return true;
+}
+function appMsg(t) { const m = document.getElementById('app-msg'); if (m) m.textContent = t; }
+function appRenderTools() {
+    const el = document.getElementById('app-tools'); if (!el) return;
+    el.innerHTML = `
+        <div class="app-row">
+            <button type="button" class="app-btn" data-app="export">${tr('Sauvegarder toutes mes données', 'Back up all my data')}</button>
+            <button type="button" class="app-btn" data-app="import">${tr('Restaurer une sauvegarde', 'Restore a backup')}</button>
+            <input type="file" id="app-file" accept="application/json,.json" class="sr-only" tabindex="-1" aria-label="${tr('Fichier de sauvegarde', 'Backup file')}">
+        </div>
+        <p id="app-msg" class="app-msg" role="status" aria-live="polite"></p>
+        <p class="leading-relaxed">${tr('Un seul fichier regroupe tes favoris, records, historique, grilles et réglages : pratique pour changer de téléphone. Il reste sur ton appareil, rien n\'est envoyé sur Internet.', 'One file holds your favourites, records, history, charts and settings: handy when you change phone. It stays on your device, nothing is sent over the Internet.')}</p>
+        <div class="app-row">
+            <button type="button" class="app-btn" data-app="news">${tr('Voir les nouveautés', 'See what\'s new')}</button>
+            <button type="button" class="app-btn" data-app="tour">${tr('Revoir la visite guidée', 'Replay the guided tour')}</button>
+        </div>
+        <label class="app-chk"><input type="checkbox" id="app-lite" ${APP.lite ? 'checked' : ''}><span>${tr('Piano allégé (pour un téléphone lent ; s\'active seul si besoin)', 'Light piano (for a slow phone; turns on by itself if needed)')}</span></label>`;
+}
+
+// ---------- Nouveautés et visite guidée ----------
+const APP_NEWS20 = [
+    ['Paires de triades dans les Grilles', 'Triad pairs in the charts', 'Pour chaque accord, l\'app calcule les paires de deux triades sans note commune qui tiennent dans sa gamme (par exemple Sol + La sur un Do♯ altéré). Écoute-les en arpèges sur l\'accord ou ouvre-les dans le simulateur.', 'For each chord, the app finds the pairs of two triads with no common note that fit its scale (for example G + A over C♯ altered). Hear them as arpeggios over the chord or open them in the simulator.'],
+    ['Simulateur : arpèges C1 ↔ C2', 'Simulator: L1 ↔ L2 arpeggios', 'Le bouton « ♫ Arpèges C1 ↔ C2 » alterne les deux couches en croches, avec un bourdon sur la note la plus grave choisie.', 'The “♫ Arpeggios L1 ↔ L2” button alternates the two layers in eighth notes, with a drone on the chosen lowest note.'],
+    ['Cerveau analytique : même paire, autres accords', 'Analytical brain: same pair, other chords', 'Quand C1 et C2 sont deux triades sans note commune, l\'analyse liste les accords sur lesquels cette même paire fonctionne, avec le rôle de chaque note.', 'When L1 and L2 are two triads with no common note, the analysis lists the chords this same pair works over, with the role of each note.']
+];
+const APP_NEWS19 = [
+    ['Timbre d\'écoute', 'Listening sound', 'Le réglage « Timbre », en haut de page, donne le piano, le Rhodes, le Moog, la guitare ou la harpe à l\'écoute des gammes, des intervalles, à l\'entraînement et à la dictée.', 'The “Sound” setting at the top gives piano, Rhodes, Moog, guitar or harp to scale and interval listening, training and dictation.'],
+    ['Grilles : mixage', 'Charts: mixer', 'Des curseurs règlent le volume des accords, de la basse, de la gamme jouée par-dessus et du métronome, et la gamme peut être jouée au Moog, à la guitare, etc.', 'Sliders set the level of chords, bass, the scale on top and the metronome, and the scale can be played with Moog, guitar, etc.'],
+    ['Tempo progressif', 'Tempo trainer', 'La boucle accélère toute seule de quelques battements par minute tous les 2 ou 4 tours, jusqu\'au tempo visé.', 'The loop speeds up by a few beats per minute every 2 or 4 laps, up to the target tempo.'],
+    ['Boucler des mesures', 'Loop bars', 'Choisis une plage de mesures (par exemple 5 à 8) et travaille-la en boucle.', 'Pick a range of bars (for example 5 to 8) and practise it in a loop.'],
+    ['Sauvegarde', 'Backup', 'En bas de page, un seul fichier sauvegarde toutes tes données et les restaure sur un autre appareil.', 'At the bottom of the page, a single file backs up all your data and restores it on another device.'],
+    ['Piano allégé', 'Light piano', 'Sur un téléphone lent, le piano passe tout seul en version plus légère pour ne pas hacher le son.', 'On a slow phone, the piano switches by itself to a lighter version so the sound does not stutter.']
+];
+const APP_TOUR = [
+    [null, 'Bienvenue', 'Welcome', 'Cadran Chromatique réunit la théorie, un simulateur, l\'entraînement de l\'oreille et des grilles d\'accords. Voici les 7 onglets en quelques secondes.', 'Chromatic Dial brings together theory, a simulator, ear training and chord charts. Here are the 7 tabs in a few seconds.'],
+    ['concept', '1. Intro et théorie', '1. Intro & theory', 'Les bases : le cadran des 12 notes, les formes et l\'idée de Yamaguchi.', 'The basics: the 12-note dial, shapes and Yamaguchi\'s idea.'],
+    ['interactive', '2. Simulateur', '2. Simulator', 'Allume des notes sur le cadran, fais glisser une forme, écoute-la, compare deux couches et entends-les en arpèges.', 'Light up notes on the dial, slide a shape, listen to it, compare two layers and hear them as arpeggios.'],
+    ['faq', '3. L\'énigme des rotations', '3. The rotation enigma', 'Ce qui change et ce qui ne change pas quand on tourne le cadran.', 'What changes and what stays the same when you turn the dial.'],
+    ['masterclass', '4. Modules de cours', '4. Course modules', 'Onze chapitres, de la révolution de Yamaguchi à Giant Steps.', 'Eleven chapters, from Yamaguchi\'s revolution to Giant Steps.'],
+    ['catalogue', '5. Catalogue', '5. Catalogue', 'Toutes les formes de 1 à 12 notes, avec leur code de Yamaguchi.', 'Every shape from 1 to 12 notes, with its Yamaguchi code.'],
+    ['training', '6. Entraînement', '6. Ear training', 'Reconnais les formes et les intervalles à l\'oreille, fais des dictées, accorde-toi. Le réglage « Timbre » en haut de page change le son d\'écoute.', 'Recognise shapes and intervals by ear, do dictations, tune up. The “Sound” setting at the top changes the listening sound.'],
+    ['grids', '7. Grilles d\'accords', '7. Chord charts', 'Compose une grille, vois les gammes de chaque accord et joue-la en accompagnement, avec mixage, tempo progressif, boucle de mesures et paires de triades à jouer par-dessus.', 'Build a chart, see the scales of each chord and play it as backing, with mixer, tempo trainer, bar loop and triad pairs to play over it.']
+];
+const appModal = { kind: null, step: 0, back: null };
+function appCloseModal(done) {
+    const m = document.getElementById('app-modal'); if (m) m.remove();
+    if (done && appModal.kind === 'tour') { APP.tour = true; appSave(); try { switchTab('concept'); } catch (e) { /* onglet absent */ } }
+    if (done && appModal.kind === 'news') { APP.seen = APP_VER; appSave(); }
+    const b = appModal.back; appModal.kind = null;
+    if (b && b.focus && document.contains(b)) { try { b.focus({ preventScroll: true }); } catch (e) { /* rien */ } }
+}
+function appShowNews() {
+    appCloseModal(false); appModal.kind = 'news'; appModal.back = document.activeElement;
+    const m = document.createElement('div'); m.id = 'app-modal'; m.className = 'app-center'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'app-mt');
+    m.innerHTML = `<div class="app-card"><h2 id="app-mt">${tr('Nouveautés de la version', 'What\'s new in version')} 4.20</h2><ul>${APP_NEWS20.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.19</h3><ul>${APP_NEWS19.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><div class="app-nav"><button type="button" class="app-btn" data-app="tour">${tr('Voir la visite guidée', 'Take the guided tour')}</button><button type="button" class="app-btn app-pri" data-app="close" id="app-mfirst">${tr('Compris', 'Got it')}</button></div></div>`;
+    document.body.appendChild(m); const f = document.getElementById('app-mfirst'); if (f) f.focus();
+}
+function appShowTour(step) {
+    const first = appModal.kind !== 'tour'; if (first) { appCloseModal(false); appModal.back = document.activeElement; }
+    appModal.kind = 'tour'; appModal.step = Math.max(0, Math.min(APP_TOUR.length - 1, step || 0));
+    const t = APP_TOUR[appModal.step], last = appModal.step === APP_TOUR.length - 1;
+    if (t[0]) { try { switchTab(t[0]); } catch (e) { /* onglet absent */ } }
+    let m = document.getElementById('app-modal'); if (!m) { m = document.createElement('div'); m.id = 'app-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'false'); m.setAttribute('aria-labelledby', 'app-mt'); document.body.appendChild(m); }
+    m.className = '';
+    m.innerHTML = `<div class="app-card"><h2 id="app-mt">${esc(tr(t[1], t[2]))}</h2><p>${esc(tr(t[3], t[4]))}</p><div class="app-nav"><span class="app-step">${appModal.step + 1} / ${APP_TOUR.length}</span><span style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="app-btn" data-app="skip">${tr('Passer', 'Skip')}</button>${appModal.step > 0 ? `<button type="button" class="app-btn" data-app="prev">${tr('Précédent', 'Back')}</button>` : ''}<button type="button" class="app-btn app-pri" data-app="${last ? 'close' : 'next'}" id="app-mfirst">${last ? tr('Terminer', 'Finish') : tr('Suivant', 'Next')}</button></span></div></div>`;
+    const f = document.getElementById('app-mfirst'); if (f) f.focus({ preventScroll: true });
+}
+function appOnClick(e) {
+    const b = e.target.closest && e.target.closest('[data-app]'); if (!b) return;
+    const a = b.dataset.app;
+    if (a === 'export') appExport();
+    else if (a === 'import') { const f = document.getElementById('app-file'); if (f) f.click(); }
+    else if (a === 'news') appShowNews();
+    else if (a === 'tour') appShowTour(0);
+    else if (a === 'next') appShowTour(appModal.step + 1);
+    else if (a === 'prev') appShowTour(appModal.step - 1);
+    else if (a === 'skip' || a === 'close') appCloseModal(true);
+}
+function appInit() {
+    appRenderHeader(); appRenderTools();
+    const sel = document.getElementById('app-timbre');
+    if (sel) sel.addEventListener('change', () => { APP.timbre = APP_TIMBRES.some(x => x[0] === sel.value) ? sel.value : 'piano'; appSave(); try { stopAudio(); } catch (e) { /* rien */ } });
+    document.addEventListener('click', appOnClick);
+    document.addEventListener('change', e => {
+        const t = e.target; if (!t) return;
+        if (t.id === 'app-lite') appSetLite(t.checked, false);
+        else if (t.id === 'app-file') { const f = t.files && t.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => appImportText(String(rd.result)); rd.onerror = () => appMsg(tr('Fichier illisible.', 'Unreadable file.')); rd.readAsText(f); t.value = ''; }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && appModal.kind) appCloseModal(true); });
+    const lg = document.getElementById('lang-toggle');
+    if (lg) lg.addEventListener('change', () => { appRenderHeader(); appRenderTools(); if (appModal.kind === 'news') appShowNews(); else if (appModal.kind === 'tour') appShowTour(appModal.step); });
+    // Ouverture automatique : visite à la toute première ouverture, nouveautés une fois par version pour les anciens utilisateurs.
+    // Jamais pendant les tests automatiques ; ?tour ou ?news (dans l'adresse) forcent l'affichage.
+    const h = location.search, auto = !navigator.webdriver;
+    if (/[?&]tour(&|$)/.test(h)) appShowTour(0);
+    else if (/[?&]news(&|$)/.test(h)) appShowNews();
+    else if (auto && APP.fresh && !APP.tour) { APP.seen = APP_VER; appSave(); setTimeout(() => appShowTour(0), 600); }
+    else if (auto && !APP.fresh && APP.seen !== APP_VER) { setTimeout(appShowNews, 600); }
+    else if (APP.seen !== APP_VER) { APP.seen = APP_VER; appSave(); }
+}
+window.addEventListener('DOMContentLoaded', appInit);
+
+// ===== v4.20 : paires de triades (deux triades sans note commune qui tiennent dans une même gamme) =====
+// Calcul pur, partagé par l'onglet Grilles (paires proposées pour chaque accord), le Simulateur (arpèges C1 ↔ C2) et le Cerveau Analytique (autres accords où la même paire fonctionne).
+const TP_KINDS = [['maj', [0, 4, 7]], ['min', [0, 3, 7]]];
+// Rôle d'une note (intervalle p au-dessus de la racine de l'accord q) : note de l'accord ou tension
+function tpRole(p, q) {
+    const qq = GR_QBY[q], cp = new Set(qq ? qq.pcs : []), alt = q === '7alt', sev = cp.has(10) || cp.has(11) || alt;
+    switch (p) {
+        case 0: return '1';
+        case 1: return 'b9';
+        case 2: return '9';
+        case 3: return cp.has(3) ? 'b3' : '#9';
+        case 4: return '3';
+        case 5: return '11';
+        case 6: return alt || (cp.has(6) && !cp.has(7)) || (cp.has(3) && !cp.has(7)) ? 'b5' : '#11';
+        case 7: return '5';
+        case 8: return cp.has(8) ? '#5' : 'b13';
+        case 9: return cp.has(9) && !sev ? '6' : '13';
+        case 10: return 'b7';
+        default: return '7';
+    }
+}
+// Toutes les paires de triades (majeures ou mineures) disjointes contenues dans une gamme (pcs relatifs à la racine de l'accord), classées :
+// majeure + majeure d'abord, puis celles qui contiennent la racine, puis celles qui laissent le moins de notes de la gamme de côté
+function tpPairs(pcs) {
+    const set = new Set(pcs), T = [];
+    for (let r = 0; r < 12; r++) for (const [t, iv] of TP_KINDS) { const p = iv.map(i => (r + i) % 12); if (p.every(x => set.has(x))) T.push({ r, t, p }); }
+    const out = [], kr = x => x.a.t === 'maj' && x.b.t === 'maj' ? 0 : (x.a.t === 'min' && x.b.t === 'min' ? 2 : 1);
+    for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
+        const A = T[i], B = T[j]; if (A.p.some(x => B.p.includes(x))) continue;
+        const u = A.p.concat(B.p); out.push({ a: A, b: B, u, miss: pcs.filter(x => !u.includes(x)) });
+    }
+    out.forEach(x => { x.k = kr(x); x.root = x.u.includes(0) ? 0 : 1; });
+    out.sort((x, y) => (x.k - y.k) || (x.root - y.root) || (x.miss.length - y.miss.length) || (x.a.r + x.b.r - y.a.r - y.b.r) || (x.a.r - y.a.r));
+    return out;
+}
+// Arpège alterné : chaque « cellule » (liste de classes de hauteur absolues) est jouée vers le haut, renversement 0, 1 puis 2, A puis B ; finit sur la note la plus grave une octave plus haut
+function tpArp(cells, lo) {
+    lo = lo == null ? 60 : lo; const out = [], md = x => ((x % 12) + 12) % 12;
+    let prev = lo - 1;
+    for (let inv = 0; inv < 3; inv++) cells.forEach(c => {
+        if (!c.length) return;
+        const k = inv % c.length, rot = c.slice(k).concat(c.slice(0, k)), tg = prev + 2;
+        let m = tg + md(rot[0] - tg + 6) - 6;                     // la note de départ la plus proche juste au-dessus de la dernière jouée
+        while (m > lo + 16) m -= 12; while (m < lo) m += 12;
+        out.push(m);
+        for (let i = 1; i < rot.length; i++) { m = m + (md(rot[i] - m) || 12); out.push(m); }
+        prev = m;
+    });
+    if (cells[0] && cells[0].length) out.push(lo + 12 + md(cells[0][0] - lo));
+    return out;
+}
+const tpName = (pc, t) => grNote(pc) + (t === 'min' ? ' ' + tr('min', 'min') : ' ' + tr('maj', 'maj'));
+const tpKey = (r, q) => r + ':' + q;
+// ---- Onglet Grilles ----
+function grTpList(s) {
+    const sig = s && s.r !== null ? (s.s || grAutoScale(s.q)) : null; if (!sig) return [];
+    return tpPairs(sig.split(',').map(Number));
+}
+function grTpHTML(s) {
+    const all = grTpList(s), n = GR.tpAll ? all.length : Math.min(3, all.length), q = s.q;
+    const head = `<summary>${tr('Paires de triades', 'Triad pairs')} (${all.length})</summary>`;
+    if (!all.length) return `<details class="gr-mix gr-tp"${GR.tpOpen ? ' open' : ''}>${head}<p class="gr-hint">${tr('Aucune paire de triades disjointes dans la gamme de cet accord.', 'No pair of disjoint triads fits the scale of this chord.')}</p></details>`;
+    const side = (T) => `<div class="gr-line"><b>${esc(tpName(mod12(s.r + T.r), T.t))}</b> <small class="gr-tpd">${esc(labels[T.r])}</small> : ${T.p.map(p => esc(grNote(mod12(s.r + p)))).join(' ')} <span class="gr-meta">(${T.p.map(p => esc(tpRole(p, q))).join(' · ')})</span></div>`;
+    return `<details class="gr-mix gr-tp"${GR.tpOpen ? ' open' : ''}>${head}
+        <p class="gr-hint">${tr('Deux triades sans aucune note commune, toutes les deux dans la gamme de l\'accord : six notes à jouer par-dessus (méthode de Kurt Rosenwinkel, Michael Brecker…). La tierce de l\'accord n\'y est pas toujours : c\'est une couleur à poser sur l\'accord, pas un remplacement.', 'Two triads with no common note, both inside the chord\'s scale: six notes to play over it (the Rosenwinkel / Brecker approach). The chord\'s third is not always included: it is a colour to lay over the chord, not a replacement.')}</p>
+        <ul class="gr-tpl">${all.slice(0, n).map((x, i) => `<li class="gr-tpi"><div class="gr-tpi-h"><strong>${esc(tpName(mod12(s.r + x.a.r), x.a.t))} + ${esc(tpName(mod12(s.r + x.b.r), x.b.t))}</strong></div>
+            ${side(x.a)}${side(x.b)}
+            <p class="gr-hint">${x.miss.length ? tr('Note laissée de côté : ', 'Note left out: ') + x.miss.map(p => esc(grNote(mod12(s.r + p))) + ' (' + esc(tpRole(p, q)) + ')').join(', ') : ''}</p>
+            <div class="gr-row gr-acts"><button type="button" class="gr-btn" data-act="tp-hear" data-i="${i}">▶ ${tr('Écouter en arpèges', 'Listen as arpeggios')}</button><button type="button" class="gr-btn" data-act="tp-sim" data-i="${i}">${tr('Voir dans le simulateur', 'See in the simulator')}</button></div></li>`).join('')}</ul>
+        ${all.length > n ? `<button type="button" class="gr-btn" data-act="tp-more">${tr('Voir toutes les paires', 'Show all pairs')} (${all.length - n})</button>` : ''}
+    </details>`;
+}
+// Solo : timbre de la gamme par-dessus, ou guitare jazz par défaut (sinus seulement en mode « Simple »)
+function grSoloNote(m, t, d) {
+    if (GR.set.osound === 'sine' && GR.set.sound !== 'simple') { const rig = grSndRig('guitar', 'o'); if (rig) { SND.note(rig, m, t, d, 0.72); return; } }
+    grOverNote(m, t, d, 0.13);
+}
+function grTpHear(s, pr) {
+    const ctx = ensureAudio(); if (!ctx || !s || s.r === null || !pr) return;
+    stopAudio();
+    const qq = GR_QBY[s.q], cp = qq.vp || qq.pcs, t = ctx.currentTime + 0.05, spb = 60 / GR.set.bpm, step = spb / 2;
+    const arp = tpArp([pr.a.p.map(p => mod12(s.r + p)), pr.b.p.map(p => mod12(s.r + p))], 60), dur = arp.length * step + spb * 0.6;
+    grAcc('chord', grVoice(null, s.r, cp), t, dur, Math.min(0.085, 0.3 / cp.length), 0.6, 11);
+    grAcc('bass', [grBassMidi(s.r)], t, dur, 0.26, 0.78);
+    arp.forEach((m, j) => grSoloNote(m, t + j * step, step * 0.95));
+}
+function grTpSim(s, pr) {
+    if (!s || s.r === null || !pr) return;
+    const mk = T => ({ subset: T.t === 'min' ? [0, 3, 7] : [0, 4, 7], deriv: 0, transpo: mod12(s.r + T.r) });
+    L1 = mk(pr.a); L2 = mk(pr.b); syncSelects(); showSimulator();
+}
+// ---- Simulateur : arpèges C1 ↔ C2 et autres accords où la même paire fonctionne ----
+function tpLayerKind(L) {
+    if (!L || !L.subset || L.subset.length !== 3) return null;
+    const rel = L.subset.map(n => mod12(n)).sort((a, b) => a - b), tryRoot = r => rel.map(x => mod12(x - r)).sort((a, b) => a - b).join();
+    for (const r of rel) { const k = tryRoot(r); if (k === '0,4,7') return { t: 'maj', r: mod12(r + L.transpo) }; if (k === '0,3,7') return { t: 'min', r: mod12(r + L.transpo) }; }
+    return null;
+}
+function playArp() {
+    const ctx = ensureAudio(); if (!ctx || typeof lastRender === 'undefined' || !lastRender) return;
+    stopAudio();
+    const cells = [layerAbs(L1)]; if (L2.subset) cells.push(layerAbs(L2));
+    const sorted = cells.map(c => c.slice().sort((a, b) => a - b)), step = 0.24, t0 = ctx.currentTime + 0.05;
+    const arp = tpArp(sorted.map((c, i) => { const r = layerRootAbs(i ? L2 : L1), k = c.indexOf(r); return c.slice(k).concat(c.slice(0, k)); }), 60), total = arp.length * step + 0.8;
+    const b = bassPc(); if (b !== null) tone(bassMidiOf(b) - 12, t0, total, 0.1);   // bourdon sur la note la plus grave choisie : change-la pour entendre la même paire changer de couleur
+    arp.forEach((m, j) => tone(m, t0 + j * step, step * 1.4, 0.2));
+}
+// Ordre de préférence des accords proposés pour une même paire (un seul accord par racine)
+const TP_BRAIN_Q = ['maj7#11', '7alt', 'maj7', '7#11', '7', 'm9', 'm7', '7b9', 'm7b5'];
+function tpBrainHTML() {
+    if (!L1.subset || !L2.subset) return '';
+    const A = tpLayerKind(L1), B = tpLayerKind(L2); if (!A || !B) return '';
+    const pa = layerAbs(L1), pb = layerAbs(L2); if (pa.some(x => pb.includes(x))) return '';
+    const u = pa.concat(pb), res = [];
+    for (let r = 0; r < 12; r++) {
+        if (!u.includes(r)) continue;
+        for (const q of TP_BRAIN_Q) {
+            const sig = grAutoScale(q); if (!sig) continue;
+            const sc = new Set(sig.split(',').map(p => mod12(r + Number(p))));
+            if (u.every(x => sc.has(x))) { res.push({ r, q }); break; }
+        }
+    }
+    res.sort((x, y) => (pa.includes(y.r) || pb.includes(y.r) ? 1 : 0) - (pa.includes(x.r) || pb.includes(x.r) ? 1 : 0) || x.r - y.r);
+    const role = (pcs, r, q) => pcs.map(p => tpRole(mod12(p - r), q)).join(' · ');
+    const items = res.slice(0, 6);
+    const nm = (T, pcs) => tpName(T.r, T.t);
+    return `<div class="mb-4 bg-slate-800/60 p-3 border border-emerald-500/40 rounded-lg" id="tp-brain">
+        <p class="text-emerald-300 font-bold mb-1 uppercase tracking-wider text-xs">${tr('Paire de triades détectée', 'Triad pair detected')}</p>
+        <p class="text-slate-300 text-sm mb-2"><strong>${esc(nm(A))}</strong> + <strong>${esc(nm(B))}</strong> : ${tr('six notes différentes, aucune note commune.', 'six different notes, none in common.')}</p>
+        ${items.length ? `<p class="text-slate-300 text-sm mb-1">${tr('La même paire fonctionne sur :', 'The same pair works over:')}</p>
+        <ul class="text-slate-300 text-sm list-disc ml-5">${items.map(x => `<li><strong>${esc(grChordName(x.r, x.q))}</strong> : ${esc(nm(A))} (${esc(role(pa, x.r, x.q))}) + ${esc(nm(B))} (${esc(role(pb, x.r, x.q))})</li>`).join('')}</ul>` : ''}
+        <p class="text-slate-400 text-xs mt-2">${tr('Change la « Note la plus grave » et lance « ♫ Arpèges C1 ↔ C2 » : le bourdon change la couleur de la même géométrie.', 'Change the “Lowest note” and press “♫ Arpeggios L1 ↔ L2”: the drone changes the colour of the same geometry.')}</p>
+    </div>`;
+}
 
     </script>
 </body>
