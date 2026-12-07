@@ -4829,7 +4829,6 @@
             return fs / (tau + (den ? (a - c) / (2 * den) : 0));
         }
         // Classe de hauteur 0–11 (Do = 0) d'une fréquence, ou -1 si elle tombe à plus de 35 centièmes d'une note (La4 = refA4).
-        const freqToPc = f => { const m = 69 + 12 * Math.log2(f / refA4), r = Math.round(m); return Math.abs(m - r) <= 0.35 ? (((r + instOff()) % 12) + 12) % 12 : -1; };
         const bufRms = buf => { let e = 0; for (let i = 0; i < buf.length; i++) e += buf[i] * buf[i]; return Math.sqrt(e / buf.length); };
         // Note jouée : { pc: 0–11 et midi (fractionnaire) en notes ÉCRITES de l'instrument, cm: hauteur réelle (concert), f: Hz } ou null (silence, bruit, note indécise). tol : écart maximal à la note (en demi-tons).
         function duoPitch(buf, fs, tol, rmsMin) {
@@ -4840,7 +4839,6 @@
             const off = instOff();
             return Math.abs(midi - r) <= (tol || 0.35) ? { pc: (((r + off) % 12) + 12) % 12, midi: midi + off, f, cm: midi } : null;
         }
-        function duoDetect(buf, fs) { const p = duoPitch(buf, fs); return p ? p.pc : -1; }
         const fmtCents = c => { const r = Math.round(c); return (r > 0 ? '+' + r : r < 0 ? '−' + (-r) : '±0') + ' ¢'; };
         // Écran maintenu allumé pendant l'écoute (téléphone posé sur un pupitre) ; sans effet là où l'API n'existe pas.
         let wakeLock = null;
@@ -4854,7 +4852,11 @@
             } catch (e) { /* non pris en charge ou refusé : l'écran se comportera comme d'habitude */ }
         }
         function wakeRelease() { const l = wakeLock; wakeLock = null; if (l) { try { l.release(); } catch (e) { /* déjà libéré */ } } }
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && duoRT && !wakeLock) wakeAcquire(); });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && duoRT && !wakeLock) wakeAcquire();
+            else if (document.visibilityState === 'hidden' && duoRT) { duoStop('stopped'); try { renderTraining(); } catch (e) { /* écran non affiché */ } }   // le micro ne reste jamais ouvert en arrière-plan
+        });
+        window.addEventListener('pagehide', () => { try { if (duoRT) duoStop('stopped'); } catch (e) { /* rien */ } });
         function duoCleanup() {
             wakeRelease();
             if (!duoRT) return;
@@ -4924,13 +4926,11 @@
             MIC_KINDS.forEach(k => { const S = micS(k); if (S && (S.state === 'listening' || S.state === 'asking')) { if (S.state === 'listening' && k !== 'tuner') recordTuning(k, S); if (k === 'gt' && S.state === 'listening' && S.click) stopAudio(); S.state = state || 'stopped'; } });
         }
         function duoReset() { duoStop('stopped'); TRN.duo = null; }
-        function playReset() { duoStop('stopped'); TRN.play = null; TRN.trans = null; }
         function micFinish(kind, state) {
             duoStop(state);
             if (kind === 'duo' && state === 'done') TRN.duoStats.complete++;
             renderTraining();
         }
-        const duoFinish = state => micFinish('duo', state);
         // Jauges de justesse (décoratives : la valeur en centièmes est écrite à côté) et note entendue.
         const gaugeHTML = (k, w) => `<span aria-hidden="true" style="display:inline-block;position:relative;width:${w || 96}px;max-width:100%;${w ? 'flex:0 1 ' + w + 'px;min-width:80px;' : ''}height:${w ? 10 : 8}px;background:#334155;border-radius:5px;vertical-align:middle;margin:${w ? '0' : '0 6px'}"><span style="position:absolute;left:25%;top:1px;width:1px;height:${w ? 8 : 6}px;background:#475569"></span><span style="position:absolute;left:75%;top:1px;width:1px;height:${w ? 8 : 6}px;background:#475569"></span><span style="position:absolute;left:50%;top:-2px;width:2px;height:${w ? 14 : 12}px;background:#94a3b8"></span><span id="trn-${k}-needle" style="position:absolute;top:-2px;left:50%;margin-left:-3px;width:6px;height:${w ? 14 : 12}px;border-radius:3px;background:#34d399;visibility:hidden"></span></span>`;
         const gaugeColor = c => Math.abs(c) <= 10 ? '#34d399' : Math.abs(c) <= 25 ? '#fbbf24' : '#f87171';
@@ -4984,7 +4984,6 @@
             if (new Set(scale).size === S.heard.size) micFinish(k, 'done');
             else { renderTraining(); micLive(k, r.live); }
         }
-        const duoHear = pitch => scaleHear('duo', pitch);
         function playHear(pitch) {
             const P = TRN.play, R = duoRT;
             if (!P || !R || R.kind !== 'play' || P.state !== 'listening') return;
@@ -6504,7 +6503,6 @@ function grRoman(r, q, key) {
     const base = GR_ROMAN[mod12(r - key.r)], d = GR_QBY[q];
     return (GR_MINORISH.has(q) ? base.toLowerCase() : base) + d.rs;
 }
-const grQName = q => tr(GR_QBY[q].fr, GR_QBY[q].en);
 function grYam(pcs) {
     const yd = YAM.describe(pcs);
     if (!yd) return '';
@@ -6538,7 +6536,7 @@ function grAvoidOf(q, pcs) {
     return pcs.filter(p => !cs.has(p) && cs.has(mod12(p - 1)));
 }
 function grCompat(q, fn, named, no5) {
-    const qq = GR_QBY[q], cp = qq.pcs, cm = grNeed(q, !!no5).reduce((a, p) => a | (1 << p), 0), cs = new Set(cp);
+    const qq = GR_QBY[q], cp = qq.pcs, cm = grNeed(q, !!no5).reduce((a, p) => a | (1 << p), 0);
     const items = [];
     for (const s of grScaleList()) {
         if ((s.m & cm) !== cm) continue;
@@ -7320,7 +7318,7 @@ function grOnChange(e) {
     else if (id === 'gr-osound') { S.osound = GR_OSOUNDS.some(x => x[0] === t.value) ? t.value : 'sine'; parts = []; }
     else if (id === 'gr-ramp') { S.ramp = Object.prototype.hasOwnProperty.call(GR_RAMPS, t.value) ? t.value : 'off'; parts = ['bar']; }
     else if (id === 'gr-rampto') { S.rampTo = Math.max(40, Math.min(240, Math.round(Number(t.value)) || 120)); parts = []; }
-    else if (id === 'gr-ra') { S.ra = Math.max(0, Math.round(Number(t.value)) || 0); const rg = grRange(); if (Number.isInteger(S.rb) && S.rb < S.ra) S.rb = S.ra; parts = ['bar', 'cells']; }
+    else if (id === 'gr-ra') { S.ra = Math.max(0, Math.round(Number(t.value)) || 0); if (Number.isInteger(S.rb) && S.rb < S.ra) S.rb = S.ra; parts = ['bar', 'cells']; }
     else if (id === 'gr-rb') { const v = Math.round(Number(t.value)); S.rb = v >= GR.g.bars - 1 ? null : Math.max(0, v); if (S.rb !== null && S.rb < S.ra) S.ra = S.rb; parts = ['bar', 'cells']; }
     else if (id === 'gr-rate') { S.rate = t.value === 's' ? 's' : 'e'; parts = []; }
     else if (id === 'gr-loop') { S.loop = t.checked; parts = []; }
@@ -7406,7 +7404,7 @@ function appRenderHeader() {
 const APP_BACKUP_FORMAT = 'yc-backup-1';
 function appBackupData() {
     const data = {};
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^yc-[a-z0-9-]+$/.test(k)) data[k] = localStorage.getItem(k); }
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^yc-[a-z0-9-]+$/.test(k)) data[k] = localStorage.getItem(k); } } catch (e) { /* stockage indisponible : sauvegarde vide */ }
     return data;
 }
 function appExport() {
@@ -7434,12 +7432,19 @@ function appCheckBackup(text) {
 function appImportText(text) {
     const r = appCheckBackup(text); if (r.err) { appMsg(r.err); return false; }
     if (!window.confirm(tr('Remplacer toutes les données de cet appareil (favoris, records, grilles, réglages) par celles de la sauvegarde ?', 'Replace all data on this device (favourites, records, charts, settings) with the backup?'))) return false;
+    let snap = null;
     try {
         try { stopAudio(); } catch (e) { /* rien à arrêter */ }
-        const old = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^yc-/.test(k)) old.push(k); }
-        old.forEach(k => localStorage.removeItem(k));
+        snap = {};   // copie des données actuelles, pour un retour arrière si l'écriture échoue en route
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^yc-/.test(k)) snap[k] = localStorage.getItem(k); }
+        Object.keys(snap).forEach(k => localStorage.removeItem(k));
         Object.keys(r.data).forEach(k => localStorage.setItem(k, r.data[k]));
-    } catch (e) { appMsg(tr('Impossible d\'écrire les données sur cet appareil.', 'Could not write the data on this device.')); return false; }
+    } catch (e) {
+        let kept = false;
+        try { Object.keys(r.data).forEach(k => localStorage.removeItem(k)); Object.keys(snap || {}).forEach(k => localStorage.setItem(k, snap[k])); kept = !!snap; } catch (e2) { /* retour arrière impossible */ }
+        appMsg(kept ? tr('Impossible d\'écrire les données sur cet appareil (espace insuffisant ?) : tes données actuelles sont conservées.', 'Could not write the data on this device (not enough space?): your current data was kept.') : tr('Impossible d\'écrire les données sur cet appareil.', 'Could not write the data on this device.'));
+        return false;
+    }
     appMsg(tr('Sauvegarde restaurée, rechargement…', 'Backup restored, reloading…'));
     setTimeout(() => { try { location.reload(); } catch (e) { /* rien */ } }, 700);
     return true;
@@ -7595,7 +7600,6 @@ const tpName = (pc, t) => grNote(pc) + (t === 'min' ? ' ' + tr('min', 'min') : '
 // Noms en son réel (sans la transposition « pour mon instrument » de l'onglet Grilles) : le Simulateur affiche toujours le son réel
 const tpRawName = (pc, t) => noteNames[mod12(pc)] + ' ' + (t === 'min' ? tr('min', 'min') : tr('maj', 'maj'));
 function tpRawChord(r, q) { const sym = GR_QBY[q].sym, n = noteNames[mod12(r)]; return noteNames === noteNamesAlp ? n + sym : (sym ? n + ' ' + sym : n); }
-const tpKey = (r, q) => r + ':' + q;
 // ---- Onglet Grilles ----
 function grTpList(s) {
     const sig = s && s.r !== null ? (s.s || grAutoScale(s.q)) : null; if (!sig) return [];
