@@ -4828,7 +4828,6 @@
             const a = cm[tau - 1], b = cm[tau], c = cm[tau + 1], den = a - 2 * b + c;
             return fs / (tau + (den ? (a - c) / (2 * den) : 0));
         }
-        // Classe de hauteur 0–11 (Do = 0) d'une fréquence, ou -1 si elle tombe à plus de 35 centièmes d'une note (La4 = refA4).
         const bufRms = buf => { let e = 0; for (let i = 0; i < buf.length; i++) e += buf[i] * buf[i]; return Math.sqrt(e / buf.length); };
         // Note jouée : { pc: 0–11 et midi (fractionnaire) en notes ÉCRITES de l'instrument, cm: hauteur réelle (concert), f: Hz } ou null (silence, bruit, note indécise). tol : écart maximal à la note (en demi-tons).
         function duoPitch(buf, fs, tol, rmsMin) {
@@ -6536,7 +6535,7 @@ function grAvoidOf(q, pcs) {
     return pcs.filter(p => !cs.has(p) && cs.has(mod12(p - 1)));
 }
 function grCompat(q, fn, named, no5) {
-    const qq = GR_QBY[q], cp = qq.pcs, cm = grNeed(q, !!no5).reduce((a, p) => a | (1 << p), 0);
+    const cm = grNeed(q, !!no5).reduce((a, p) => a | (1 << p), 0);
     const items = [];
     for (const s of grScaleList()) {
         if ((s.m & cm) !== cm) continue;
