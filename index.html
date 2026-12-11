@@ -2849,7 +2849,8 @@
                     masterGain.gain.value = 0.7;
                     masterGain.connect(audioCtx.destination);
                 }
-                if (audioCtx.state === 'suspended') audioCtx.resume();
+                // iOS/WebKit peut aussi passer le contexte en « interrupted » (appel, Siri, verrouillage) : on relance tout état autre que « running ».
+                if (audioCtx.state !== 'running' && audioCtx.state !== 'closed') { const rp = audioCtx.resume(); if (rp && rp.catch) rp.catch(() => { /* relance refusée : retentée au prochain geste */ }); }
                 return audioCtx;
             } catch (e) {
                 return null;
@@ -4778,10 +4779,18 @@
         const isNativeApp = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
         function blobToBase64(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(r.error); r.readAsDataURL(blob); }); }
         async function nativeSave(blob, name) {
-            const P = (window.Capacitor && window.Capacitor.Plugins) || {};
+            const C = window.Capacitor || {};
+            const P = C.Plugins || {};
             if (P.Filesystem && P.Share) {
                 const r = await P.Filesystem.writeFile({ path: name, data: await blobToBase64(blob), directory: 'CACHE' });
                 await P.Share.share({ title: name, url: r.uri, dialogTitle: name });
+                return true;
+            }
+            // Sans @capacitor/core empaqueté (fichier unique), le pont natif n'expose pas Capacitor.Plugins : on appelle les plugins par nativePromise (même appel que le proxy officiel).
+            const has = n => Array.isArray(C.PluginHeaders) && C.PluginHeaders.some(h => h && h.name === n);
+            if (typeof C.nativePromise === 'function' && has('Filesystem') && has('Share')) {
+                const r = await C.nativePromise('Filesystem', 'writeFile', { path: name, data: await blobToBase64(blob), directory: 'CACHE' });
+                await C.nativePromise('Share', 'share', { title: name, url: r.uri, dialogTitle: name });
                 return true;
             }
             if (typeof File === 'function' && navigator.canShare && navigator.share) {
@@ -5250,7 +5259,7 @@
                 }
             }
             const cur = G && st === 'listening' && G.notes[G.idx] ? G.notes[G.idx] : null;
-            const msg = st === 'asking' ? tr('Autorise le micro dans ton navigateur…', 'Allow the microphone in your browser…') : st === 'error' ? esc(G.err) : '';
+            const msg = st === 'asking' ? tr('Autorise le micro quand la demande s\'affiche…', 'Allow the microphone when prompted…') : st === 'error' ? esc(G.err) : '';
             const opt = (v, t, sel) => `<option value="${v}"${sel ? ' selected' : ''}>${t}</option>`;
             const dirTxt = { up: tr('montante', 'rising'), down: tr('descendante', 'falling'), both: tr('aller-retour', 'up and down') }, scaleLen = f.rel.length;
             const info = G ? `${esc(nmf)} ${tr('sur', 'on')} ${esc(noteNames[G.scale[0]])} · ${G.m === 'arp' ? tr('arpège', 'arpeggio') : tr('gamme', 'scale')} ${dirTxt[G.d]} · ${G.bpm ? '♩ = ' + G.bpm : tr('tempo libre', 'free tempo')} · ${tr('exigence', 'tolerance')} ±${tol} ¢` : '';
@@ -5276,13 +5285,13 @@
                 <div class="space-y-1" aria-live="polite">${sum}</div>
                 <div class="flex flex-wrap gap-2">${st === 'listening' ? `<button type="button" id="trn-gt-stop" class="px-3 py-1.5 rounded bg-red-800 hover:bg-slate-700 text-xs font-bold text-white">■ ${tr('Arrêter', 'Stop')}</button>${G.bpm ? '' : `<button type="button" id="trn-gt-skip" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white">⏭ ${tr('Passer cette note', 'Skip this note')}</button><button type="button" id="trn-gt-ref" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white">♪ ${tr('Écouter la note', 'Hear the note')}</button>`}`
                     : `<button type="button" id="trn-gt-start" class="px-3 py-1.5 rounded bg-blue-700 hover:bg-blue-600 text-xs font-bold text-white"${st === 'asking' ? ' disabled' : ''}>🎤 ${over ? tr('Recommencer', 'Start over') : tr('Accorder la gamme (micro)', 'Tune the scale (microphone)')}</button>${st === 'asking' ? '' : `<button type="button" id="trn-gt-hear" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white">${gtHearLabel()}</button>`}`}</div>
-                <p class="text-xs text-slate-400">${tr('Le micro n\'est actif que pendant l\'écoute ; le son est analysé dans ton navigateur : rien n\'est enregistré ni envoyé.', 'The microphone is only on while listening; the sound is analysed in your browser: nothing is recorded or sent.')}</p>
+                <p class="text-xs text-slate-400">${tr('Le micro n\'est actif que pendant l\'écoute ; le son est analysé sur ton appareil : rien n\'est enregistré ni envoyé.', 'The microphone is only on while listening; the sound is analysed on your device: nothing is recorded or sent.')}</p>
             </section>`;
         }
         function tunerHTML() {
             if (TRN.daily && TRN.ser && !TRN.ser.t1) return '';   // pas pendant un défi
             const T = TRN.tuner, st = T ? T.state : 'idle';
-            const msg = st === 'asking' ? tr('Autorise le micro dans ton navigateur…', 'Allow the microphone in your browser…') : st === 'error' ? esc(T.err) : st === 'timeout' ? tr('Accordeur arrêté (10 minutes).', 'Tuner stopped (10 minutes).') : '';
+            const msg = st === 'asking' ? tr('Autorise le micro quand la demande s\'affiche…', 'Allow the microphone when prompted…') : st === 'error' ? esc(T.err) : st === 'timeout' ? tr('Accordeur arrêté (10 minutes).', 'Tuner stopped (10 minutes).') : '';
             return `<section class="mb-5 bg-slate-900 border border-blue-400 rounded-lg p-4 space-y-2" aria-labelledby="trn-tun-title">
                 <h3 id="trn-tun-title" class="text-sm font-bold text-blue-300">🎼 ${tr('Accordeur', 'Tuner')}</h3>
                 <p class="text-xs text-slate-300">${tr('Joue une note à ton instrument : l\'accordeur la reconnaît et indique si tu es trop bas ou trop haut (La4 = ' + a4Txt() + ' Hz).', 'Play a note on your instrument: the tuner recognises it and tells you whether you are flat or sharp (A4 = ' + a4Txt() + ' Hz).')}</p>
@@ -5294,7 +5303,7 @@
                     <div class="text-xs text-slate-400">${tr('Niveau du micro', 'Microphone level')} <span aria-hidden="true" style="display:inline-block;width:120px;height:6px;background:#334155;border-radius:3px;vertical-align:middle"><span id="trn-tun-level" style="display:block;width:0;height:6px;background:#38bdf8;border-radius:3px"></span></span></div>` : ''}
                 <div class="flex flex-wrap gap-2">${st === 'listening' ? `<button type="button" id="trn-tuner-stop" class="px-3 py-1.5 rounded bg-red-800 hover:bg-slate-700 text-xs font-bold text-white">■ ${tr('Arrêter l\'accordeur', 'Stop the tuner')}</button>`
                     : `<button type="button" id="trn-tuner-start" class="px-3 py-1.5 rounded bg-blue-700 hover:bg-blue-600 text-xs font-bold text-white"${st === 'asking' ? ' disabled' : ''}>🎤 ${tr('Lancer l\'accordeur (micro)', 'Start the tuner (microphone)')}</button>`}</div>
-                <p class="text-xs text-slate-400">${tr('Le micro n\'est actif que pendant l\'écoute ; le son est analysé dans ton navigateur : rien n\'est enregistré ni envoyé. Le diapason règle aussi les sons du simulateur et de l\'entraînement.', 'The microphone is only on while listening; the sound is analysed in your browser: nothing is recorded or sent. The reference pitch also tunes the simulator and training sounds.')}</p>
+                <p class="text-xs text-slate-400">${tr('Le micro n\'est actif que pendant l\'écoute ; le son est analysé sur ton appareil : rien n\'est enregistré ni envoyé. Le diapason règle aussi les sons du simulateur et de l\'entraînement.', 'The microphone is only on while listening; the sound is analysed on your device: nothing is recorded or sent. The reference pitch also tunes the simulator and training sounds.')}</p>
             </section>`;
         }
         function micSettingsHTML() {
@@ -5350,7 +5359,7 @@
             try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { micCtx = new AC(); if (micCtx.state === 'suspended') micCtx.resume().catch(() => {}); } } catch (e) { micCtx = null; }
             const release = () => { micOn = false; setAudioSession('playback'); if (micCtx) { try { micCtx.close(); } catch (_) { /* déjà fermé */ } } };
             const refused = e => e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
-            const deniedMsg = tr('Accès au micro refusé : autorise-le dans ton navigateur, puis réessaie.', 'Microphone access denied: allow it in your browser, then try again.');
+            const deniedMsg = tr('Accès au micro refusé : autorise-le dans les réglages de ton appareil, puis réessaie.', 'Microphone access denied: allow it in your device settings, then try again.');
             let stream;
             try { stream = await md.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
             catch (e1) {
@@ -5435,7 +5444,7 @@
             const chips = scale.map(p => { const on = S && S.heard.has(p), ev = on ? evOf(p) : null; return `<li class="px-2 py-1 rounded border text-sm font-mono ${on ? 'border-emerald-500 bg-emerald-900/40 text-white' : 'border-slate-600 text-slate-300'}">${on ? '✔ ' : ''}${esc(noteNames[p])}${ev ? ` <span class="text-xs text-slate-300">${fmtCents(ev.cents)}</span>` : ''}</li>`; }).join('');
             const complete = !!S && S.heard.size === n && st !== 'asking' && st !== 'error', ord = complete ? duoOrder(scale, evs) : null;
             const inEv = evs.filter(e => scale.includes(e.pc)), acc = inEv.length ? Math.round(inEv.reduce((a, e) => a + Math.abs(e.cents), 0) / inEv.length) : null;
-            const msg = st === 'asking' ? tr('Autorise le micro dans ton navigateur…', 'Allow the microphone in your browser…')
+            const msg = st === 'asking' ? tr('Autorise le micro quand la demande s\'affiche…', 'Allow the microphone when prompted…')
                 : st === 'listening' ? tr('Je t\'écoute : ' + got + ' / ' + n + ' notes reconnues. Joue les notes de la gamme, de bas en haut si tu veux que l\'ordre soit vérifié (n\'importe quelle octave).', 'Listening: ' + got + ' / ' + n + ' notes recognised. Play the notes of the scale, bottom to top if you want the order checked (any octave).')
                 : st === 'done' ? tr('Bravo : les ' + n + ' notes de la gamme ont été jouées.', 'Well done: all ' + n + ' notes of the scale were played.') + ' ' + tr('Ordre joué', 'Order played') + ' : ' + nn(S.order)
                 : st === 'timeout' ? tr('Temps écoulé : ' + got + ' / ' + n + ' notes reconnues.', 'Time\'s up: ' + got + ' / ' + n + ' notes recognised.')
@@ -5458,7 +5467,7 @@
                     <button type="button" id="trn-${k}-model" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white">▶ ${modelLabel}</button>
                     ${extraBtn || ''}
                 </div>
-                ${k === 'duo' ? `<p class="text-xs text-slate-400">${tr('Le micro n\'est actif que pendant l\'écoute ; le son est analysé dans ton navigateur : rien n\'est enregistré ni envoyé.', 'The microphone is only on while listening; the sound is analysed in your browser: nothing is recorded or sent.')}${TRN.duoStats.rounds ? ' · ' + tr('Duo de la session', 'Session duo') + ' : ' + TRN.duoStats.complete + ' / ' + TRN.duoStats.rounds : ''}</p>` : ''}
+                ${k === 'duo' ? `<p class="text-xs text-slate-400">${tr('Le micro n\'est actif que pendant l\'écoute ; le son est analysé sur ton appareil : rien n\'est enregistré ni envoyé.', 'The microphone is only on while listening; the sound is analysed on your device: nothing is recorded or sent.')}${TRN.duoStats.rounds ? ' · ' + tr('Duo de la session', 'Session duo') + ' : ' + TRN.duoStats.complete + ' / ' + TRN.duoStats.rounds : ''}</p>` : ''}
             </div>`;
         }
         function duoHTML(q) {
@@ -5519,7 +5528,7 @@
                         tr('Écouter ' + esc(nm) + ' sur ' + rn, 'Hear ' + esc(nm) + ' on ' + rn));
                 }
             }
-            const msg = st === 'asking' ? tr('Autorise le micro dans ton navigateur…', 'Allow the microphone in your browser…')
+            const msg = st === 'asking' ? tr('Autorise le micro quand la demande s\'affiche…', 'Allow the microphone when prompted…')
                 : st === 'listening' ? tr('Je t\'écoute : ' + P.heard.size + ' note(s) différente(s). Joue ta forme, note après note ; une pause de 4 secondes ou le bouton termine l\'écoute.', 'Listening: ' + P.heard.size + ' different note(s). Play your shape, note by note; a 4-second pause or the button ends the listening.')
                 : st === 'error' ? esc(P.err) : st === 'timeout' ? tr('Temps écoulé (60 s).', 'Time\'s up (60 s).')
                 : st === 'idle' ? tr('Joue une gamme, un arpège ou un intervalle à ton instrument, note après note : le programme cherche la forme nommée qui correspond (la première note jouée sert de racine).', 'Play a scale, an arpeggio or an interval on your instrument, note by note: the program looks for the matching named shape (the first note played is taken as the root).') : '';
@@ -5532,7 +5541,7 @@
                 <div class="flex flex-wrap gap-2">${st === 'listening' ? `<button type="button" id="trn-play-stop" class="px-3 py-1.5 rounded bg-red-800 hover:bg-slate-700 text-xs font-bold text-white">■ ${tr('Terminer et analyser', 'Finish and analyse')}</button>`
                     : `<button type="button" id="trn-play-start" class="px-3 py-1.5 rounded bg-blue-700 hover:bg-blue-600 text-xs font-bold text-white"${st === 'asking' ? ' disabled' : ''}>🎤 ${P ? tr('Rejouer une forme', 'Play another shape') : tr('Jouer une forme (micro)', 'Play a shape (microphone)')}</button>`}</div>
                 ${sub}
-                <p class="text-xs text-slate-400">${tr('Le micro n\'est actif que pendant l\'écoute ; le son est analysé dans ton navigateur : rien n\'est enregistré ni envoyé.', 'The microphone is only on while listening; the sound is analysed in your browser: nothing is recorded or sent.')}</p>
+                <p class="text-xs text-slate-400">${tr('Le micro n\'est actif que pendant l\'écoute ; le son est analysé sur ton appareil : rien n\'est enregistré ni envoyé.', 'The microphone is only on while listening; the sound is analysed on your device: nothing is recorded or sent.')}</p>
             </section>`;
         }
         function initTraining() {
