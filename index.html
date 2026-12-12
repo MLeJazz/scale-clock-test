@@ -409,6 +409,50 @@
         .fn-g.k7 { background: #e2e8f0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
         .fn-dot { display: inline-block; width: 0.7rem; height: 0.7rem; flex: none; border-radius: 50%; border: 1.5px solid #0f172a; }
         @media print { #neon-dial-backdrop, #fn-overlay, .sim-opt, .fn-legend { display: none !important; } }
+        /* v4.21.10 : puces de rotations nommées + bibliothèque de formes (≥ 768 px) */
+        .rot-chips { display: flex; flex-wrap: wrap; gap: .25rem; margin: -.15rem 0 .1rem; }
+        .rot-chips:empty { display: none; }
+        .rot-chip { background: #0f172a; color: #cbd5e1; border: 1px solid #475569; border-radius: .375rem; padding: .2rem .5rem; font-size: .7rem; line-height: 1.2; min-height: 1.75rem; cursor: pointer; }
+        .rot-chip:hover { background: #1e293b; }
+        .rot-chips[data-k="1"] .rot-chip.on { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+        .rot-chips[data-k="2"] .rot-chip.on { background: #047857; border-color: #34d399; color: #fff; }
+        .shape-lib { display: none; background: rgba(15, 23, 42, .55); border: 1px solid #334155; border-radius: .5rem; padding: .85rem; }
+        @media (min-width: 768px) { .shape-lib { display: block; } }
+        .sl-title { font-size: .85rem; font-weight: 700; color: #e2e8f0; margin: 0 0 .6rem; }
+        .sl-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+        .sl-lab { font-size: .7rem; color: #94a3b8; }
+        .sl-seg { display: inline-flex; border: 1px solid #475569; border-radius: .375rem; overflow: hidden; }
+        .sl-seg button { padding: .3rem .85rem; font-size: .75rem; font-weight: 700; background: #0f172a; color: #cbd5e1; cursor: pointer; }
+        .sl-seg button[aria-pressed="true"][data-k="1"] { background: #1d4ed8; color: #fff; }
+        .sl-seg button[aria-pressed="true"][data-k="2"] { background: #047857; color: #fff; }
+        .sl-fams { display: flex; flex-wrap: wrap; gap: .25rem; margin: .6rem 0; }
+        .sl-fam { min-width: 2.2rem; min-height: 2rem; border: 1px solid #475569; border-radius: .375rem; background: #0f172a; color: #cbd5e1; font-size: .8rem; font-weight: 700; cursor: pointer; }
+        .sl-fam:hover { background: #1e293b; }
+        .sl-fam[aria-pressed="true"] { background: #334155; border-color: #94a3b8; color: #fff; }
+        .sl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+        .sl-row { display: flex; align-items: center; gap: .55rem; width: 100%; text-align: left; background: #0f172a; border: 1px solid #334155; border-radius: .5rem; padding: .35rem .5rem; color: #e2e8f0; cursor: pointer; transition: border-color .15s, background .15s; }
+        .sl-row:hover { border-color: #64748b; background: #162033; }
+        .sl-row svg { flex: none; }
+        .sl-row .g-poly { fill: rgba(148, 163, 184, .16); stroke: #94a3b8; stroke-width: 1.2; }
+        .sl-row.on1 { border-color: #60a5fa; box-shadow: inset 3px 0 0 #60a5fa; }
+        .sl-row.on2 { border-color: #34d399; box-shadow: inset -3px 0 0 #34d399; }
+        .sl-row.on1.on2 { box-shadow: inset 3px 0 0 #60a5fa, inset -3px 0 0 #34d399; }
+        .sl-row.on1 .g-poly { fill: rgba(96, 165, 250, .22); stroke: #60a5fa; }
+        .sl-row.on2:not(.on1) .g-poly { fill: rgba(52, 211, 153, .22); stroke: #34d399; }
+        .sl-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+        .sl-name { font-weight: 700; font-size: .8rem; line-height: 1.25; overflow-wrap: break-word; hyphens: manual; }
+        .sl-iv { font-family: ui-monospace, monospace; font-size: .7rem; color: #a9b6cb; }
+        .sl-hint { font-size: .68rem; color: #94a3b8; line-height: 1.25; }
+        .sl-side { display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; flex: none; }
+        .sl-code { font-size: .65rem; color: #fca5a5; font-family: ui-monospace, monospace; white-space: nowrap; }
+        .sl-tags { display: flex; gap: .2rem; }
+        .sl-tags i { font-style: normal; font-size: .62rem; font-weight: 700; border-radius: .25rem; padding: 0 .3rem; color: #fff; }
+        .sl-tags .t1 { background: #1d4ed8; } .sl-tags .t2 { background: #047857; }
+        .sl-more { margin-top: .6rem; width: 100%; padding: .45rem; font-size: .75rem; color: #cbd5e1; border: 1px dashed #475569; border-radius: .5rem; background: transparent; cursor: pointer; }
+        .sl-more:hover { background: #1e293b; }
+        @media (pointer: coarse) { .rot-chip { min-height: 2.25rem; padding: .3rem .6rem; } .sl-row { min-height: 3rem; } .sl-seg button { min-height: 2.25rem; } .sl-fam { min-height: 2.5rem; } }
+        @media (max-width: 1023px) { .sl-code { display: none; } .sl-row { gap: .45rem; padding: .35rem .4rem; } .sl-row svg { width: 32px; height: 32px; } }
+        @media print { .shape-lib, .rot-chips { display: none !important; } }
         /* Note en train de sonner (cadran + piano) : anneau blanc + léger éclat, allumage immédiat, extinction en fondu court (celui du nœud). */
         #clock .node.playing { box-shadow: 0 0 0 3px #ffffff, 0 0 18px 6px rgba(255, 255, 255, 0.55) !important; filter: brightness(1.25); z-index: 26; transition: none; }
         #piano g.playing { filter: brightness(1.3); }
@@ -596,42 +640,6 @@
                         <div class="space-y-3">
                             <select id="subset-select-1" aria-label="Forme de la couche C1 / Layer L1 shape" class="w-full bg-slate-900 border border-blue-600 text-white text-xs rounded focus:ring-blue-500 block p-2">
                                 <option value="custom" data-fr="✏️ Forme libre (clic sur l'horloge)" data-en="✏️ Free shape (click the clock)">✏️ Forme libre (clic sur l'horloge)</option>
-                                <optgroup label="Triades (3 notes)" data-fr="Triades (3 notes)" data-en="Triads (3 notes)">
-                                    <option value="0,4,7" data-fr="3N(9)a 1 3 5 (Triade Majeure)" data-en="3N(9)a 1 3 5 (Major Triad)">3N(9)a 1 3 5 (Triade Majeure)</option>
-                                    <option value="0,3,7" data-fr="3N(7)a 1 b3 5 (Triade Mineure)" data-en="3N(7)a 1 b3 5 (Minor Triad)">3N(7)a 1 b3 5 (Triade Mineure)</option>
-                                    <option value="0,3,6" data-fr="3N(6)a 1 b3 b5 (Triade Diminuée)" data-en="3N(6)a 1 b3 b5 (Diminished Triad)">3N(6)a 1 b3 b5 (Triade Diminuée)</option>
-                                    <option value="0,4,8" data-fr="3N(10)a 1 3 b6 (S.L.T. 2 - Augmentée)" data-en="3N(10)a 1 3 b6 (S.L.T. 2 - Augmented)">3N(10)a 1 3 b6 (S.L.T. 2 - Augmentée)</option>
-                                </optgroup>
-                                <optgroup label="Tétracordes (4 notes)" data-fr="Tétracordes (4 notes)" data-en="Tetrachords (4 notes)">
-                                    <option value="0,2,4,6" data-fr="4N(1)a 1 2 3 b5 (Gamme par tons)" data-en="4N(1)a 1 2 3 b5 (Whole-tone)">4N(1)a 1 2 3 b5 (Gamme par tons)</option>
-                                    <option value="0,2,6,8" selected data-fr="4N(6)a 1 2 b5 b6 (SLT. 4 - Axes)" data-en="4N(6)a 1 2 b5 b6 (SLT. 4 - Axes)">4N(6)a 1 2 b5 b6 (SLT. 4 - Axes)</option>
-                                    <option value="0,3,6,9" data-fr="4N(10)a 1 b3 b5 6 (SLT. 5 - Diminué)" data-en="4N(10)a 1 b3 b5 6 (SLT. 5 - Diminished)">4N(10)a 1 b3 b5 6 (SLT. 5 - Diminué)</option>
-                                    <option value="0,2,4,5" data-fr="4N(26)a 1 2 3 4 (Tétracorde Majeur)" data-en="4N(26)a 1 2 3 4 (Major Tetrachord)">4N(26)a 1 2 3 4 (Tétracorde Majeur)</option>
-                                </optgroup>
-                                <optgroup label="Pentatoniques (5 notes)" data-fr="Pentatoniques (5 notes)" data-en="Pentatonics (5 notes)">
-                                    <option value="0,2,4,7,9" data-fr="5N(3)a 1 2 3 5 6 (Penta Majeure)" data-en="5N(3)a 1 2 3 5 6 (Major Penta)">5N(3)a 1 2 3 5 6 (Penta Majeure)</option>
-                                    <option value="0,3,5,7,10" data-fr="5N(3)e 1 b3 4 5 b7 (Penta Mineure)" data-en="5N(3)e 1 b3 4 5 b7 (Minor Penta)">5N(3)e 1 b3 4 5 b7 (Penta Mineure)</option>
-                                    <option value="0,2,3,7,8" data-fr="5N(21)c 1 2 b3 5 b6 (Penta Hira-Joshi)" data-en="5N(21)c 1 2 b3 5 b6 (Hira-Joshi Penta)">5N(21)c 1 2 b3 5 b6 (Penta Hira-Joshi)</option>
-                                    <option value="0,1,3,7,8" data-fr="5N(13)a 1 b2 b3 5 b6 (Penta Pelog)" data-en="5N(13)a 1 b2 b3 5 b6 (Pelog Penta)">5N(13)a 1 b2 b3 5 b6 (Penta Pelog)</option>
-                                    <option value="0,3,4,7,9" data-fr="5N(18)e 1 b3 3 5 6 (Penta Mixte)" data-en="5N(18)e 1 b3 3 5 6 (Mixed Penta)">5N(18)e 1 b3 3 5 6 (Penta Mixte)</option>
-                                </optgroup>
-                                <optgroup label="Hexatoniques (6 notes)" data-fr="Hexatoniques (6 notes)" data-en="Hexatonics (6 notes)">
-                                    <option value="0,3,4,7,8,11" data-fr="6N(15)b 1 b3 3 5 b6 7 (Hexa Coltrane / Giant Steps)" data-en="6N(15)b 1 b3 3 5 b6 7 (Coltrane Hexa / Giant Steps)">6N(15)b 1 b3 3 5 b6 7 (Hexa Coltrane / Giant Steps)</option>
-                                    <option value="0,2,4,6,8,10" data-fr="6N(1)a 1 2 3 b5 b6 b7 (Gamme par Tons / SLT. 10)" data-en="6N(1)a 1 2 3 b5 b6 b7 (Whole-tone Scale / SLT. 10)">6N(1)a 1 2 3 b5 b6 b7 (Gamme par Tons / SLT. 10)</option>
-                                    <option value="0,1,4,5,8,9" data-fr="6N(15)a 1 b2 3 4 b6 6 (Symétrique Augmentée / SLT. 8)" data-en="6N(15)a 1 b2 3 4 b6 6 (Augmented Symmetric / SLT. 8)">6N(15)a 1 b2 3 4 b6 6 (Symétrique Augmentée / SLT. 8)</option>
-                                </optgroup>
-                                <optgroup label="Heptatoniques (7 notes)" data-fr="Heptatoniques (7 notes)" data-en="Heptatonics (7 notes)">
-                                    <option value="0,2,4,5,7,9,11" data-fr="7N(5)b 1 2 3 4 5 6 7 (Gamme Majeure)" data-en="7N(5)b 1 2 3 4 5 6 7 (Major Scale)">7N(5)b 1 2 3 4 5 6 7 (Gamme Majeure)</option>
-                                    <option value="0,2,3,5,7,9,11" data-fr="7N(3)b 1 2 b3 4 5 6 7 (Mineur Mélodique)" data-en="7N(3)b 1 2 b3 4 5 6 7 (Melodic Minor)">7N(3)b 1 2 b3 4 5 6 7 (Mineur Mélodique)</option>
-                                    <option value="0,2,3,5,7,8,11" data-fr="7N(2)b 1 2 b3 4 5 b6 7 (Mineur Harmonique)" data-en="7N(2)b 1 2 b3 4 5 b6 7 (Harmonic Minor)">7N(2)b 1 2 b3 4 5 b6 7 (Mineur Harmonique)</option>
-                                    <option value="0,2,4,6,7,9,10" data-fr="7N(3)e 1 2 3 b5 5 6 b7 (Lydien Dominant)" data-en="7N(3)e 1 2 3 b5 5 6 b7 (Lydian Dominant)">7N(3)e 1 2 3 b5 5 6 b7 (Lydien Dominant)</option>
-                                    <option value="0,1,3,4,6,8,10" data-fr="7N(3)a 1 b2 b3 3 b5 b6 b7 (Altérée)" data-en="7N(3)a 1 b2 b3 3 b5 b6 b7 (Altered)">7N(3)a 1 b2 b3 3 b5 b6 b7 (Altérée)</option>
-                                    <option value="0,1,4,5,7,8,10" data-fr="7N(2)f 1 b2 3 4 5 b6 b7 (Phrygien Dominant)" data-en="7N(2)f 1 b2 3 4 5 b6 b7 (Phrygian Dominant)">7N(2)f 1 b2 3 4 5 b6 b7 (Phrygien Dominant)</option>
-                                </optgroup>
-                                <optgroup label="Octatoniques (8 notes)" data-fr="Octatoniques (8 notes)" data-en="Octatonics (8 notes)">
-                                    <option value="0,2,3,5,6,8,9,11" data-fr="8N(1)b 1 2 b3 4 b5 b6 6 7 (Diminuée Ton / Demi-ton)" data-en="8N(1)b 1 2 b3 4 b5 b6 6 7 (Diminished Whole / Half)">8N(1)b 1 2 b3 4 b5 b6 6 7 (Diminuée Ton / Demi-ton)</option>
-                                    <option value="0,1,3,4,6,7,9,10" data-fr="8N(1)a 1 b2 b3 3 b5 5 6 b7 (Diminuée Demi-ton / Ton)" data-en="8N(1)a 1 b2 b3 3 b5 5 6 b7 (Diminished Half / Whole)">8N(1)a 1 b2 b3 3 b5 5 6 b7 (Diminuée Demi-ton / Ton)</option>
-                                </optgroup>
                             </select>
                             
                             <div class="flex items-center justify-between mt-2">
@@ -643,6 +651,7 @@
                                     <button id="rot-fwd-1" class="px-3 py-1.5 bg-indigo-700 hover:bg-indigo-600 rounded text-white text-xs font-bold transition-colors">↺</button>
                                 </div>
                             </div>
+                            <div id="rotchips-1" class="rot-chips" data-k="1" role="group" aria-label="Rotations nommées / Named rotations"></div>
                             <div class="flex items-center justify-between">
                                 <label class="text-xs font-bold text-teal-400">Transposition</label>
                                 <div class="flex gap-1">
@@ -662,42 +671,6 @@
                             <select id="subset-select-2" aria-label="Forme de la couche C2 / Layer L2 shape" class="w-full bg-slate-900 border border-emerald-600 text-white text-xs rounded focus:ring-emerald-500 block p-2">
                                 <option value="none" data-fr="-- Désactivée --" data-en="-- Disabled --">-- Désactivée --</option>
                                 <option value="custom" data-fr="✏️ Forme libre (clic sur l'horloge)" data-en="✏️ Free shape (click the clock)">✏️ Forme libre (clic sur l'horloge)</option>
-                                <optgroup label="Triades (3 notes)" data-fr="Triades (3 notes)" data-en="Triads (3 notes)">
-                                    <option value="0,4,7" data-fr="3N(9)a 1 3 5 (Triade Majeure)" data-en="3N(9)a 1 3 5 (Major Triad)">3N(9)a 1 3 5 (Triade Majeure)</option>
-                                    <option value="0,3,7" data-fr="3N(7)a 1 b3 5 (Triade Mineure)" data-en="3N(7)a 1 b3 5 (Minor Triad)">3N(7)a 1 b3 5 (Triade Mineure)</option>
-                                    <option value="0,3,6" data-fr="3N(6)a 1 b3 b5 (Triade Diminuée)" data-en="3N(6)a 1 b3 b5 (Diminished Triad)">3N(6)a 1 b3 b5 (Triade Diminuée)</option>
-                                    <option value="0,4,8" data-fr="3N(10)a 1 3 b6 (S.L.T. 2 - Augmentée)" data-en="3N(10)a 1 3 b6 (S.L.T. 2 - Augmented)">3N(10)a 1 3 b6 (S.L.T. 2 - Augmentée)</option>
-                                </optgroup>
-                                <optgroup label="Tétracordes (4 notes)" data-fr="Tétracordes (4 notes)" data-en="Tetrachords (4 notes)">
-                                    <option value="0,2,4,6" data-fr="4N(1)a 1 2 3 b5 (Gamme par tons)" data-en="4N(1)a 1 2 3 b5 (Whole-tone)">4N(1)a 1 2 3 b5 (Gamme par tons)</option>
-                                    <option value="0,2,6,8" data-fr="4N(6)a 1 2 b5 b6 (SLT. 4 - Axes)" data-en="4N(6)a 1 2 b5 b6 (SLT. 4 - Axes)">4N(6)a 1 2 b5 b6 (SLT. 4 - Axes)</option>
-                                    <option value="0,3,6,9" data-fr="4N(10)a 1 b3 b5 6 (SLT. 5 - Diminué)" data-en="4N(10)a 1 b3 b5 6 (SLT. 5 - Diminished)">4N(10)a 1 b3 b5 6 (SLT. 5 - Diminué)</option>
-                                    <option value="0,2,4,5" data-fr="4N(26)a 1 2 3 4 (Tétracorde Majeur)" data-en="4N(26)a 1 2 3 4 (Major Tetrachord)">4N(26)a 1 2 3 4 (Tétracorde Majeur)</option>
-                                </optgroup>
-                                <optgroup label="Pentatoniques (5 notes)" data-fr="Pentatoniques (5 notes)" data-en="Pentatonics (5 notes)">
-                                    <option value="0,2,4,7,9" data-fr="5N(3)a 1 2 3 5 6 (Penta Majeure)" data-en="5N(3)a 1 2 3 5 6 (Major Penta)">5N(3)a 1 2 3 5 6 (Penta Majeure)</option>
-                                    <option value="0,3,5,7,10" data-fr="5N(3)e 1 b3 4 5 b7 (Penta Mineure)" data-en="5N(3)e 1 b3 4 5 b7 (Minor Penta)">5N(3)e 1 b3 4 5 b7 (Penta Mineure)</option>
-                                    <option value="0,2,3,7,8" data-fr="5N(21)c 1 2 b3 5 b6 (Penta Hira-Joshi)" data-en="5N(21)c 1 2 b3 5 b6 (Hira-Joshi Penta)">5N(21)c 1 2 b3 5 b6 (Penta Hira-Joshi)</option>
-                                    <option value="0,1,3,7,8" data-fr="5N(13)a 1 b2 b3 5 b6 (Penta Pelog)" data-en="5N(13)a 1 b2 b3 5 b6 (Pelog Penta)">5N(13)a 1 b2 b3 5 b6 (Penta Pelog)</option>
-                                    <option value="0,3,4,7,9" data-fr="5N(18)e 1 b3 3 5 6 (Penta Mixte)" data-en="5N(18)e 1 b3 3 5 6 (Mixed Penta)">5N(18)e 1 b3 3 5 6 (Penta Mixte)</option>
-                                </optgroup>
-                                <optgroup label="Hexatoniques (6 notes)" data-fr="Hexatoniques (6 notes)" data-en="Hexatonics (6 notes)">
-                                    <option value="0,3,4,7,8,11" data-fr="6N(15)b 1 b3 3 5 b6 7 (Hexa Coltrane / Giant Steps)" data-en="6N(15)b 1 b3 3 5 b6 7 (Coltrane Hexa / Giant Steps)">6N(15)b 1 b3 3 5 b6 7 (Hexa Coltrane / Giant Steps)</option>
-                                    <option value="0,2,4,6,8,10" data-fr="6N(1)a 1 2 3 b5 b6 b7 (Gamme par Tons / SLT. 10)" data-en="6N(1)a 1 2 3 b5 b6 b7 (Whole-tone Scale / SLT. 10)">6N(1)a 1 2 3 b5 b6 b7 (Gamme par Tons / SLT. 10)</option>
-                                    <option value="0,1,4,5,8,9" data-fr="6N(15)a 1 b2 3 4 b6 6 (Symétrique Augmentée / SLT. 8)" data-en="6N(15)a 1 b2 3 4 b6 6 (Augmented Symmetric / SLT. 8)">6N(15)a 1 b2 3 4 b6 6 (Symétrique Augmentée / SLT. 8)</option>
-                                </optgroup>
-                                <optgroup label="Heptatoniques (7 notes)" data-fr="Heptatoniques (7 notes)" data-en="Heptatonics (7 notes)">
-                                    <option value="0,2,4,5,7,9,11" data-fr="7N(5)b 1 2 3 4 5 6 7 (Gamme Majeure)" data-en="7N(5)b 1 2 3 4 5 6 7 (Major Scale)">7N(5)b 1 2 3 4 5 6 7 (Gamme Majeure)</option>
-                                    <option value="0,2,3,5,7,9,11" data-fr="7N(3)b 1 2 b3 4 5 6 7 (Mineur Mélodique)" data-en="7N(3)b 1 2 b3 4 5 6 7 (Melodic Minor)">7N(3)b 1 2 b3 4 5 6 7 (Mineur Mélodique)</option>
-                                    <option value="0,2,3,5,7,8,11" data-fr="7N(2)b 1 2 b3 4 5 b6 7 (Mineur Harmonique)" data-en="7N(2)b 1 2 b3 4 5 b6 7 (Harmonic Minor)">7N(2)b 1 2 b3 4 5 b6 7 (Mineur Harmonique)</option>
-                                    <option value="0,2,4,6,7,9,10" data-fr="7N(3)e 1 2 3 b5 5 6 b7 (Lydien Dominant)" data-en="7N(3)e 1 2 3 b5 5 6 b7 (Lydian Dominant)">7N(3)e 1 2 3 b5 5 6 b7 (Lydien Dominant)</option>
-                                    <option value="0,1,3,4,6,8,10" data-fr="7N(3)a 1 b2 b3 3 b5 b6 b7 (Altérée)" data-en="7N(3)a 1 b2 b3 3 b5 b6 b7 (Altered)">7N(3)a 1 b2 b3 3 b5 b6 b7 (Altérée)</option>
-                                    <option value="0,1,4,5,7,8,10" data-fr="7N(2)f 1 b2 3 4 5 b6 b7 (Phrygien Dominant)" data-en="7N(2)f 1 b2 3 4 5 b6 b7 (Phrygian Dominant)">7N(2)f 1 b2 3 4 5 b6 b7 (Phrygien Dominant)</option>
-                                </optgroup>
-                                <optgroup label="Octatoniques (8 notes)" data-fr="Octatoniques (8 notes)" data-en="Octatonics (8 notes)">
-                                    <option value="0,2,3,5,6,8,9,11" data-fr="8N(1)b 1 2 b3 4 b5 b6 6 7 (Diminuée Ton / Demi-ton)" data-en="8N(1)b 1 2 b3 4 b5 b6 6 7 (Diminished Whole / Half)">8N(1)b 1 2 b3 4 b5 b6 6 7 (Diminuée Ton / Demi-ton)</option>
-                                    <option value="0,1,3,4,6,7,9,10" data-fr="8N(1)a 1 b2 b3 3 b5 5 6 b7 (Diminuée Demi-ton / Ton)" data-en="8N(1)a 1 b2 b3 3 b5 5 6 b7 (Diminished Half / Whole)">8N(1)a 1 b2 b3 3 b5 5 6 b7 (Diminuée Demi-ton / Ton)</option>
-                                </optgroup>
                             </select>
                             
                             <div id="controls-2" aria-disabled="true" class="opacity-50 pointer-events-none transition-opacity space-y-3">
@@ -710,6 +683,7 @@
                                         <button id="rot-fwd-2" class="px-3 py-1.5 bg-teal-700 hover:bg-teal-600 rounded text-white text-xs font-bold transition-colors">↺</button>
                                     </div>
                                 </div>
+                                <div id="rotchips-2" class="rot-chips" data-k="2" role="group" aria-label="Rotations nommées / Named rotations"></div>
                                 <div class="flex items-center justify-between">
                                     <label class="text-xs font-bold text-cyan-500">Transposition</label>
                                     <div class="flex gap-1">
@@ -720,6 +694,7 @@
                             </div>
                         </div>
                     </div>
+                    <section id="shape-lib" class="shape-lib" aria-label="Bibliothèque de formes / Shape library"></section>
                 </div>
 
                 <div class="md:col-span-8 flex flex-col items-center justify-center bg-slate-900 rounded-xl p-3 sm:p-6 border border-slate-700 relative min-w-0 neon-stage">
@@ -2304,6 +2279,7 @@
         let neutralShapes = false;
         const neuText = s => String(s)
             .replace(/^\d+N\(\d+\)[a-l]?\s+/, '')
+            .replace(/\s*·\s*\d+N\(\d+\)[a-l]?\s*$/, '')
             .replace(/\s*\/\s*S\.?L\.?T\.?\s?\d+/g, '')
             .replace(/S\.?L\.?T\.?\s?\d+\s-\s/g, '')
             .replace(/\s*\(S\.?L\.?T\.?\s?\d+\)/g, '')
@@ -2327,6 +2303,241 @@
                 };
             }
         });
+
+        // ---------- Bibliothèque de formes : UNE entrée par famille de rotations (v4.21.10) ----------
+        // Chaque entrée = [valeur (notes de la forme de base), nom FR, nom EN, repère de rotations FR, repère EN].
+        // Les rotations (Altérée, Dorien…) ne sont plus des entrées en double : elles s'obtiennent avec ↻/↺ ou avec les puces
+        // « rotations nommées » sous le menu. Les formes plus rares restent dans le Catalogue.
+        const SHAPE_FAMILIES = [
+            { n: 3, fr: 'Triades (3 notes)', en: 'Triads (3 notes)', items: [
+                ['0,4,7', 'Triade majeure', 'Major triad'],
+                ['0,3,7', 'Triade mineure', 'Minor triad'],
+                ['0,3,6', 'Triade diminuée', 'Diminished triad'],
+                ['0,4,8', 'Triade augmentée (SLT. 2)', 'Augmented triad (SLT. 2)'],
+                ['0,5,7', 'Sus4', 'Sus4', '↔ sus2', '↔ sus2']
+            ] },
+            { n: 4, fr: 'Tétracordes et accords de 7e (4 notes)', en: 'Tetrachords and 7th chords (4 notes)', items: [
+                ['0,4,7,11', 'Maj7', 'Maj7'],
+                ['0,4,7,10', '7 (dominante)', '7 (dominant)'],
+                ['0,3,7,10', 'm7', 'm7', '↔ 6', '↔ 6'],
+                ['0,3,6,10', 'm7b5', 'm7b5', '↔ m6', '↔ m6'],
+                ['0,3,7,11', 'mMaj7', 'mMaj7'],
+                ['0,3,6,9', 'Dim7 (SLT. 5)', 'Dim7 (SLT. 5)'],
+                ['0,2,6,8', '7b5 / Axes (SLT. 4)', '7b5 / Axes (SLT. 4)'],
+                ['0,2,4,6', 'Tétracorde par tons', 'Whole-tone tetrachord'],
+                ['0,2,4,5', 'Tétracorde majeur', 'Major tetrachord'],
+                ['0,2,4,7', 'Cellule 1-2-3-5', 'Cell 1-2-3-5'],
+                ['0,2,3,7', 'Cellule 1-2-b3-5', 'Cell 1-2-b3-5']
+            ] },
+            { n: 5, fr: 'Pentatoniques (5 notes)', en: 'Pentatonics (5 notes)', items: [
+                ['0,2,4,7,9', 'Penta majeure', 'Major pentatonic', '↔ mineure, Ritusen…', '↔ minor, Ritusen…'],
+                ['0,2,3,7,8', 'Penta Hira-Joshi', 'Hira-Joshi pentatonic'],
+                ['0,1,3,7,8', 'Penta Pelog', 'Pelog pentatonic'],
+                ['0,3,4,7,9', 'Penta mixte', 'Mixed pentatonic']
+            ] },
+            { n: 6, fr: 'Hexatoniques (6 notes)', en: 'Hexatonics (6 notes)', items: [
+                ['0,2,4,6,8,10', 'Gamme par tons (SLT. 10)', 'Whole-tone scale (SLT. 10)'],
+                ['0,3,4,7,8,11', 'Hexatonique de Coltrane (Giant Steps)', 'Coltrane hexatonic (Giant Steps)', '↔ Sym. augmentée', '↔ Sym. augmented'],
+                ['0,3,5,6,7,10', 'Gamme blues', 'Blues scale', '↔ blues majeur', '↔ major blues']
+            ] },
+            { n: 7, fr: 'Heptatoniques (7 notes)', en: 'Heptatonics (7 notes)', items: [
+                ['0,2,4,5,7,9,11', 'Gamme majeure', 'Major scale', '7 modes', '7 modes'],
+                ['0,2,3,5,7,9,11', 'Mineur mélodique', 'Melodic minor', '→ Lydien dom., Altérée…', '→ Lydian dom., Altered…'],
+                ['0,2,3,5,7,8,11', 'Mineur harmonique', 'Harmonic minor', '→ Phrygien dom.…', '→ Phrygian dom.…'],
+                ['0,1,4,5,7,8,11', 'Double harmonique', 'Double harmonic', '→ Hongrois', '→ Hungarian']
+            ] },
+            { n: 8, fr: 'Octatoniques (8 notes)', en: 'Octatonics (8 notes)', items: [
+                ['0,2,3,5,6,8,9,11', 'Gamme diminuée', 'Diminished scale', 'Ton/Demi-ton ↔ Demi-ton/Ton', 'Whole/Half ↔ Half/Whole'],
+                ['0,2,4,5,7,9,10,11', 'Bebop dominante', 'Bebop dominant', '↔ Bebop dorienne', '↔ Bebop dorian']
+            ] }
+        ];
+        // Noms courts des rotations, indexés par la « signature » de la rotation (intervalles depuis la racine).
+        const ROT_NAMES = {
+            '0,5,7': ['Sus4', 'Sus4'], '0,2,7': ['Sus2', 'Sus2'],
+            '0,3,7,10': ['m7', 'm7'], '0,4,7,9': ['6', '6'], '0,3,6,10': ['m7b5', 'm7b5'], '0,3,7,9': ['m6', 'm6'],
+            '0,2,6,8': ['Axes', 'Axes'], '0,4,6,10': ['7b5', '7b5'],
+            '0,2,4,7,9': ['Penta maj.', 'Major penta'], '0,2,5,7,10': ['Suspendue', 'Suspended'], '0,3,5,8,10': ['Man Gong', 'Man Gong'],
+            '0,2,5,7,9': ['Ritusen', 'Ritusen'], '0,3,5,7,10': ['Penta min.', 'Minor penta'],
+            '0,3,4,7,8,11': ['Coltrane', 'Coltrane'], '0,1,4,5,8,9': ['Sym. augmentée', 'Sym. augmented'],
+            '0,3,5,6,7,10': ['Blues min.', 'Minor blues'], '0,2,3,4,7,9': ['Blues maj.', 'Major blues'],
+            '0,2,4,5,7,9,11': ['Ionien', 'Ionian'], '0,2,3,5,7,9,10': ['Dorien', 'Dorian'], '0,1,3,5,7,8,10': ['Phrygien', 'Phrygian'],
+            '0,2,4,6,7,9,11': ['Lydien', 'Lydian'], '0,2,4,5,7,9,10': ['Mixolydien', 'Mixolydian'], '0,2,3,5,7,8,10': ['Éolien', 'Aeolian'],
+            '0,1,3,5,6,8,10': ['Locrien', 'Locrian'],
+            '0,2,3,5,7,9,11': ['Mél. min.', 'Mel. minor'], '0,1,3,5,7,9,10': ['Dorien b2', 'Dorian b2'], '0,2,4,6,8,9,11': ['Lydien #5', 'Lydian #5'],
+            '0,2,4,6,7,9,10': ['Lydien dom.', 'Lydian dom.'], '0,2,4,5,7,8,10': ['Mixo b6', 'Mixo b6'], '0,2,3,5,6,8,10': ['Locrien #2', 'Locrian #2'],
+            '0,1,3,4,6,8,10': ['Altérée', 'Altered'],
+            '0,2,3,5,7,8,11': ['Harm. min.', 'Harm. minor'], '0,1,3,5,6,9,10': ['Locrien ♮6', 'Locrian ♮6'], '0,2,4,5,8,9,11': ['Ionien #5', 'Ionian #5'],
+            '0,2,3,6,7,9,10': ['Dorien #4', 'Dorian #4'], '0,1,4,5,7,8,10': ['Phrygien dom.', 'Phrygian dom.'], '0,3,4,6,7,9,11': ['Lydien #2', 'Lydian #2'],
+            '0,1,3,4,6,8,9': ['Ultralocrien', 'Ultralocrian'],
+            '0,1,4,5,7,8,11': ['Double harm.', 'Double harm.'], '0,2,3,6,7,8,11': ['Hongrois', 'Hungarian'],
+            '0,2,3,5,6,8,9,11': ['Ton/Demi-ton', 'Whole/Half'], '0,1,3,4,6,7,9,10': ['Demi-ton/Ton', 'Half/Whole'],
+            '0,2,4,5,7,9,10,11': ['Bebop dom.', 'Bebop dom.'], '0,2,3,4,5,7,9,10': ['Bebop dorienne', 'Bebop dorian']
+        };
+        const SHAPE_IV = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'];
+        const shapeClassKey = subset => {
+            const s = subset.map(x => ((x % 12) + 12) % 12);
+            let best = null;
+            for (const r of s) { const t = s.map(x => (x - r + 12) % 12).sort((a, b) => a - b).join(','); if (best === null || t < best) best = t; }
+            return best;
+        };
+        const rotSigOf = (s, i) => s.map(x => (((x - s[i]) % 12) + 12) % 12).sort((a, b) => a - b).join(',');
+        const SHAPE_ITEMS = [], SHAPE_BY_CLASS = new Map();
+        SHAPE_FAMILIES.forEach(f => f.items.forEach(it => {
+            const o = { key: it[0], n: f.n, fr: it[1], en: it[2], hintFr: it[3] || '', hintEn: it[4] || '', pcs: it[0].split(',').map(Number) };
+            o.ck = shapeClassKey(o.pcs);
+            o.iv = o.pcs.map(x => SHAPE_IV[x]).join(' ');
+            SHAPE_ITEMS.push(o);
+            SHAPE_BY_CLASS.set(o.ck, o);
+        }));
+        function shapeCode(o) {
+            const d = YAM.describe(o.pcs);
+            if (!d || !d.hasCode) return '';
+            const p = YAM.layerPos(o.pcs, 0);
+            return d.tag + (p ? p.letter : '');
+        }
+        // Libellé du menu : NOM d'abord (+ rotations connues), puis intervalles, puis code Yamaguchi (retiré en mode Neutre par shapeLbl).
+        function shapeOptLabel(o, en) {
+            const code = shapeCode(o);
+            const hint = en ? o.hintEn : o.hintFr;
+            return `${en ? o.en : o.fr}${hint ? ' (' + hint + ')' : ''} · ${o.iv}${code ? ' · ' + code : ''}`;
+        }
+        function buildShapeMenus() {
+            [1, 2].forEach(k => {
+                const sel = document.getElementById('subset-select-' + k);
+                if (!sel || sel.dataset.built) return;
+                sel.dataset.built = '1';
+                SHAPE_FAMILIES.forEach(f => {
+                    const g = document.createElement('optgroup');
+                    g.dataset.fr = f.fr; g.dataset.en = f.en; g.label = isEnglish ? f.en : f.fr;
+                    SHAPE_ITEMS.filter(o => o.n === f.n).forEach(o => {
+                        const op = document.createElement('option');
+                        op.value = o.key;
+                        op.dataset.fr = shapeOptLabel(o, false); op.dataset.en = shapeOptLabel(o, true);
+                        op.textContent = shapeLbl(op.dataset[isEnglish ? 'en' : 'fr']);
+                        g.appendChild(op);
+                    });
+                    sel.appendChild(g);
+                });
+                const more = document.createElement('option');
+                more.value = 'cat';
+                more.dataset.fr = '📚 Autres formes… (Catalogue, 351 formes)';
+                more.dataset.en = '📚 More shapes… (Catalogue, 351 shapes)';
+                more.textContent = more.dataset[isEnglish ? 'en' : 'fr'];
+                sel.appendChild(more);
+            });
+            syncSelects();
+            // puces de rotations nommées + panneau large : un seul écouteur par zone
+            [1, 2].forEach(k => {
+                const host = document.getElementById('rotchips-' + k);
+                if (host) host.addEventListener('click', e => {
+                    const b = e.target.closest('.rot-chip'); if (!b) return;
+                    const L = k === 1 ? L1 : L2;
+                    if (!L.subset) return;
+                    L.deriv = Number(b.dataset.d) % L.subset.length;
+                    drawShape();
+                });
+            });
+            const lib = document.getElementById('shape-lib');
+            if (lib) lib.addEventListener('click', e => {
+                const seg = e.target.closest('.sl-seg button');
+                const fam = e.target.closest('.sl-fam');
+                const row = e.target.closest('.sl-row');
+                const more2 = e.target.closest('.sl-more');
+                if (seg) { slTarget = Number(seg.dataset.k); slLastKey = ''; slFocus = 'seg' + slTarget; renderShapeUI(); }
+                else if (fam) { slFam = Number(fam.dataset.n); slFocus = 'fam' + slFam; lib.dataset.sig = ''; renderShapeUI(); }
+                else if (row) {
+                    const L = slTarget === 1 ? L1 : L2;
+                    L.subset = row.dataset.v.split(',').map(Number); L.deriv = 0; L.transpo = 0;
+                    slFocus = 'row' + row.dataset.v;
+                    syncSelects(); drawShape();
+                } else if (more2) { switchTab('catalogue'); }
+            });
+        }
+        // Puces « rotations nommées » sous le menu de chaque couche : un clic règle la rotation (comme ↻/↺).
+        function renderRotChips() {
+            [1, 2].forEach(k => {
+                const host = document.getElementById('rotchips-' + k);
+                if (!host) return;
+                const L = k === 1 ? L1 : L2;
+                if (!L.subset) { if (host.dataset.sig !== 'x') { host.dataset.sig = 'x'; host.innerHTML = ''; } return; }
+                const s = L.subset.map(x => ((x % 12) + 12) % 12);
+                const sig = `${s.join(',')}|${isEnglish}`;
+                if (host.dataset.sig !== sig) {          // la liste de puces ne change que si la forme (ou la langue) change
+                    host.dataset.sig = sig;
+                    const seen = new Set(), chips = [];
+                    s.forEach((_, i) => {
+                        const sg = rotSigOf(s, i);
+                        if (seen.has(sg) || !ROT_NAMES[sg]) return;
+                        seen.add(sg); chips.push({ d: i, sg });
+                    });
+                    host.innerHTML = chips.length < 2 ? '' : chips.map(c => {
+                        const nm = tr(ROT_NAMES[c.sg][0], ROT_NAMES[c.sg][1]);
+                        const e = harmonyDict[c.sg] || extraDict[c.sg];
+                        const full = e ? tr(e.nameFr, e.nameEn) : nm;
+                        return `<button type="button" class="rot-chip" data-d="${c.d}" data-sg="${c.sg}" aria-pressed="false" title="${esc(full)}">${esc(nm)}</button>`;
+                    }).join('');
+                }
+                const cur = rotSigOf(s, L.deriv % s.length);   // puce active : celle dont la rotation est affichée (formes symétriques comprises)
+                host.querySelectorAll('.rot-chip').forEach(b => {
+                    const on = b.dataset.sg === cur;
+                    if (b.classList.contains('on') !== on) b.classList.toggle('on', on);
+                    b.setAttribute('aria-pressed', String(on));
+                });
+            });
+        }
+        // Panneau « Bibliothèque de formes » (ordinateur / tablette, ≥ 768 px) : pastille dessinée, nom, intervalles, rotations.
+        let slFam = null, slTarget = 1, slLastKey = '', slFocus = '';
+        function shapeGlyph(pcs) {
+            const r0 = pcs[0], C = 20, R = 14;
+            const at = x => { const a = ((((x - r0) % 12) + 12) % 12 * 30 - 90) * Math.PI / 180; return [C + R * Math.cos(a), C + R * Math.sin(a)]; };
+            let dots = '';
+            for (let i = 0; i < 12; i++) { const [x, y] = at(r0 + i); dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="#64748b"/>`; }
+            const pts = pcs.map(at);
+            const poly = `<polygon class="g-poly" points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" stroke-linejoin="round"/>`;
+            const act = pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === 0 ? 3 : 2.2}" fill="${i === 0 ? '#f87171' : '#e2e8f0'}"/>`).join('');
+            return `<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true" focusable="false">${dots}${poly}${act}</svg>`;
+        }
+        function renderShapeUI() {
+            renderRotChips();
+            const host = document.getElementById('shape-lib');
+            if (!host) return;
+            const k1 = L1.subset ? shapeClassKey(L1.subset) : '', k2 = L2.subset ? shapeClassKey(L2.subset) : '';
+            const tk = slTarget === 1 ? k1 : k2;
+            if (tk !== slLastKey) {
+                slLastKey = tk;
+                const it = tk ? SHAPE_BY_CLASS.get(tk) : null;
+                if (it && it.n !== slFam) { slFam = it.n; host.dataset.sig = ''; }
+            }
+            if (slFam === null) { const it = k1 ? SHAPE_BY_CLASS.get(k1) : null; slFam = it ? it.n : 4; host.dataset.sig = ''; }
+            const sig = `${isEnglish}|${neutralShapes}|${slFam}`;
+            if (host.dataset.sig !== sig) {
+                host.dataset.sig = sig;
+                const nm = o => shapeLbl(isEnglish ? o.en : o.fr);
+                const rows = SHAPE_ITEMS.filter(o => o.n === slFam).map(o => {
+                    const hint = isEnglish ? o.hintEn : o.hintFr;
+                    const code = neutralShapes ? '' : shapeCode(o);
+                    return `<li><button type="button" class="sl-row" data-v="${o.key}" data-ck="${o.ck}" data-fid="row${o.key}">${shapeGlyph(o.pcs)}<span class="sl-main"><span class="sl-name">${esc(nm(o))}</span><span class="sl-iv">${esc(o.iv)}</span>${hint ? `<span class="sl-hint">${esc(hint)}</span>` : ''}</span><span class="sl-side">${code ? `<span class="sl-code">${esc(code)}</span>` : ''}<span class="sl-tags"></span></span></button></li>`;
+                }).join('');
+                const fams = SHAPE_FAMILIES.map(f => `<button type="button" class="sl-fam" data-n="${f.n}" data-fid="fam${f.n}" aria-pressed="${f.n === slFam}" aria-label="${esc(tr(f.n + ' notes', f.n + ' notes'))}">${f.n}</button>`).join('');
+                host.innerHTML = `<h3 class="sl-title">${esc(tr('Bibliothèque de formes', 'Shape library'))}</h3>
+                    <div class="sl-bar"><span class="sl-lab" id="sl-lab">${esc(tr('Charger dans', 'Load into'))}</span>
+                    <span class="sl-seg" role="group" aria-labelledby="sl-lab"><button type="button" data-k="1" data-fid="seg1">${esc(tr('C1', 'L1'))}</button><button type="button" data-k="2" data-fid="seg2">${esc(tr('C2', 'L2'))}</button></span></div>
+                    <div class="sl-fams" role="group" aria-label="${esc(tr('Nombre de notes', 'Number of notes'))}">${fams}</div>
+                    <ul class="sl-list">${rows}</ul>
+                    <button type="button" class="sl-more">${esc(tr('📚 Autres formes : voir le Catalogue (351)', '📚 More shapes: see the Catalogue (351)'))}</button>`;
+                if (slFocus) { const f = host.querySelector(`[data-fid="${slFocus}"]`); if (f) f.focus(); }
+            }
+            host.querySelectorAll('.sl-seg button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.k) === slTarget)));
+            host.querySelectorAll('.sl-row').forEach(b => {
+                const on1 = !!k1 && b.dataset.ck === k1, on2 = !!k2 && b.dataset.ck === k2;
+                b.classList.toggle('on1', on1); b.classList.toggle('on2', on2);
+                b.setAttribute('aria-pressed', String(!!tk && b.dataset.ck === tk));
+                const t = b.querySelector('.sl-tags');
+                const html = (on1 ? `<i class="t1">${tr('C1', 'L1')}</i>` : '') + (on2 ? `<i class="t2">${tr('C2', 'L2')}</i>` : '');
+                if (t.innerHTML !== html) t.innerHTML = html;
+            });
+            slFocus = '';
+        }
 
         function getLayerName(L, selectId) {
             if (!L.subset) return isEnglish ? "Inactive" : "Inactif";
@@ -2462,6 +2673,7 @@
 
                 lastRender = { states, data1, data2, masterAbsoluteRootNote, absoluteCombinedSet };
                 if (typeof renderFnPips === 'function') renderFnPips();
+                if (typeof renderShapeUI === 'function') renderShapeUI();
                 if (typeof applyPlaying === 'function') applyPlaying();
                 drawPolygon('shape-polygon-1', data1, 120); 
                 drawPolygon('shape-polygon-2', data2, 112); 
@@ -2607,6 +2819,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            buildShapeMenus();
             // Toggle Langue (FR / EN)
             const langToggle = document.getElementById('lang-toggle');
             if (langToggle) {
@@ -2652,6 +2865,7 @@
             if (subset1) {
                 subset1.addEventListener('change', (e) => {
                     if (e.target.value === 'custom') return;
+                    if (e.target.value === 'cat') { syncSelects(); switchTab('catalogue'); return; }
                     L1.subset = e.target.value.split(',').map(Number);
                     L1.deriv = 0; L1.transpo = 0;
                     drawShape();
@@ -2687,6 +2901,7 @@
                 subset2.addEventListener('change', (e) => {
                     const val = e.target.value;
                     if (val === 'custom') return;
+                    if (val === 'cat') { syncSelects(); switchTab('catalogue'); return; }
                     const controls = document.getElementById('controls-2');
                     if (val === 'none') {
                         L2.subset = null;
@@ -2809,7 +3024,10 @@
                 if (!sel) return;
                 const key = L.subset.join(',');
                 const has = Array.from(sel.options).some(o => o.value === key);
-                sel.value = has ? key : 'custom';
+                if (has) { sel.value = key; return; }
+                // forme absente du menu (rotation d'une forme de base, lien ancien, Catalogue) : on affiche sa famille
+                const it = SHAPE_BY_CLASS.get(shapeClassKey(L.subset));
+                sel.value = it ? it.key : 'custom';
             };
             const s1 = document.getElementById('subset-select-1');
             const s2 = document.getElementById('subset-select-2');
