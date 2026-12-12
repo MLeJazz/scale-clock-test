@@ -404,10 +404,17 @@
         body.fn-on .fn-legend { display: flex; }
         .fn-key { display: inline-flex; align-items: center; gap: 0.35rem; }
         .fn-g { display: inline-block; width: 0.7rem; height: 0.7rem; flex: none; }
-        .fn-g.k3 { background: #fbbf24; border-radius: 50%; }
-        .fn-g.k5 { background: #f472b6; transform: rotate(45deg) scale(0.8); }
-        .fn-g.k7 { background: #22d3ee; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+        .fn-g.k3 { background: #e2e8f0; border-radius: 50%; }
+        .fn-g.k5 { background: #e2e8f0; transform: rotate(45deg) scale(0.8); }
+        .fn-g.k7 { background: #e2e8f0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+        .fn-dot { display: inline-block; width: 0.7rem; height: 0.7rem; flex: none; border-radius: 50%; border: 1.5px solid #0f172a; }
         @media print { #neon-dial-backdrop, #fn-overlay, .sim-opt, .fn-legend { display: none !important; } }
+        /* Note en train de sonner (cadran + piano) : anneau blanc + léger éclat, allumage immédiat, extinction en fondu court (celui du nœud). */
+        #clock .node.playing { box-shadow: 0 0 0 3px #ffffff, 0 0 18px 6px rgba(255, 255, 255, 0.55) !important; filter: brightness(1.25); z-index: 26; transition: none; }
+        #piano g.playing { filter: brightness(1.3); }
+        #piano g.playing > rect:first-of-type { stroke: #ffffff; stroke-width: 4; }
+        @media (forced-colors: active) { #clock .node.playing { outline: 3px solid Highlight; } }
+        @media print { #clock .node.playing { box-shadow: none !important; filter: none; } #piano g.playing { filter: none; } }
     </style>
 </head>
 <body class="p-4 md:p-8">
@@ -730,7 +737,7 @@
                         <button type="button" id="opt-neon" class="sim-opt" aria-pressed="false" title="Aspect lumineux du cadran / Glowing dial look"><span class="sim-dot" aria-hidden="true"></span><span class="fr">Aspect néon</span><span class="en">Neon look</span></button>
                         <button type="button" id="opt-fn" class="sim-opt" aria-pressed="false" title="Repères de couleur : tierce, quinte, septième / Colour markers: third, fifth, seventh"><span class="sim-dot" aria-hidden="true"></span><span class="fr">Fonctions en couleur</span><span class="en">Colour by function</span></button>
                     </div>
-                    <div id="fn-legend" class="fn-legend"><span class="fn-key"><b style="color:#ff9090" aria-hidden="true">1</b><span class="fr">tonique (en rouge)</span><span class="en">root (in red)</span></span><span class="fn-key"><span class="fn-g k3" aria-hidden="true"></span><span class="fr">tierce</span><span class="en">third</span></span><span class="fn-key"><span class="fn-g k5" aria-hidden="true"></span><span class="fr">quinte</span><span class="en">fifth</span></span><span class="fn-key"><span class="fn-g k7" aria-hidden="true"></span><span class="fr">septième</span><span class="en">seventh</span></span></div>
+                    <div id="fn-legend" class="fn-legend"><span class="fn-key"><b style="color:#ff9090" aria-hidden="true">1</b><span class="fr">tonique (en rouge)</span><span class="en">root (in red)</span></span><span class="fn-key"><span class="fn-g k3" aria-hidden="true"></span><span class="fr">tierce</span><span class="en">third</span></span><span class="fn-key"><span class="fn-g k5" aria-hidden="true"></span><span class="fr">quinte</span><span class="en">fifth</span></span><span class="fn-key"><span class="fn-g k7" aria-hidden="true"></span><span class="fr">septième</span><span class="en">seventh</span></span><span class="fn-key"><span class="fn-dot" style="background:#60a5fa" aria-hidden="true"></span><span class="fr">C1 en bleu</span><span class="en">L1 in blue</span></span><span class="fn-key"><span class="fn-dot" style="background:#34d399" aria-hidden="true"></span><span class="fr">C2 en vert</span><span class="en">L2 in green</span></span></div>
 
 
                     <div class="w-full mb-2 relative z-40">
@@ -2455,6 +2462,7 @@
 
                 lastRender = { states, data1, data2, masterAbsoluteRootNote, absoluteCombinedSet };
                 if (typeof renderFnPips === 'function') renderFnPips();
+                if (typeof applyPlaying === 'function') applyPlaying();
                 drawPolygon('shape-polygon-1', data1, 120); 
                 drawPolygon('shape-polygon-2', data2, 112); 
 
@@ -2918,6 +2926,7 @@
         }
         function clearGsTimers() { gsTimers.forEach(clearTimeout); gsTimers = []; }
         function stopAudio() {
+            try { clearPlayFlash(); } catch (e) { /* surbrillance absente */ }
             activeOsc.forEach(o => { try { o.stop(); } catch (e) { /* déjà arrêté */ } });
             activeOsc = [];
             try { if (typeof grSndStop === 'function') grSndStop(); } catch (e) { /* sons d'accompagnement absents */ }
@@ -2968,11 +2977,30 @@
             sel.value = bassChoice;
         }
 
+        // ---------- Surbrillance des notes qui sonnent (cadran + piano) ----------
+        var playCount = new Map(), playTimers = [];
+        function applyPlaying() {
+            if (!playCount) return;
+            for (let i = 0; i < 12; i++) { const el = document.getElementById('node-' + i); if (el) el.classList.toggle('playing', (playCount.get(absOfIndex(i)) || 0) > 0); }
+            document.querySelectorAll('#piano [data-pc]').forEach(g => g.classList.toggle('playing', (playCount.get(Number(g.dataset.pc)) || 0) > 0));
+        }
+        function clearPlayFlash() {
+            playTimers.forEach(clearTimeout); playTimers = [];
+            if (playCount.size) { playCount.clear(); applyPlaying(); }
+        }
+        // pcs : classes de hauteur ; atSec : instant sur l'horloge audio ; durMs : durée d'allumage
+        function flashPcs(pcs, atSec, durMs) {
+            const wait = Math.max(0, (atSec - (audioCtx ? audioCtx.currentTime : atSec)) * 1000);
+            const bump = d => { pcs.forEach(pc => playCount.set(pc, Math.max(0, (playCount.get(pc) || 0) + d))); applyPlaying(); };
+            playTimers.push(setTimeout(() => bump(1), wait));
+            playTimers.push(setTimeout(() => bump(-1), wait + durMs));
+        }
         function playNoteAbs(pc) {
             const ctx = ensureAudio();
             if (!ctx) return;
             const b = bassPc();
             tone(b === null ? rootMidi(pc) : pitchAbove(pc, b), ctx.currentTime + 0.01, 0.6, 0.25);
+            flashPcs([pc], ctx.currentTime + 0.01, 450);
         }
         function playScale() {
             const ctx = ensureAudio();
@@ -2981,7 +3009,7 @@
             const midis = voiceNotes(Array.from(lastRender.absoluteCombinedSet), masterRoot());
             midis.push(midis[0] + 12);
             const t0 = ctx.currentTime + 0.05;
-            midis.forEach((m, i) => tone(m, t0 + i * 0.28, 0.5, 0.22));
+            midis.forEach((m, i) => { tone(m, t0 + i * 0.28, 0.5, 0.22); flashPcs([mod12(m)], t0 + i * 0.28, 250); });
         }
         function playChords() {
             const ctx = ensureAudio();
@@ -2993,7 +3021,7 @@
                 seq.push(seq[0].concat(seq[1]));
             }
             const t0 = ctx.currentTime + 0.05;
-            seq.forEach((ms, i) => ms.forEach(m => tone(m, t0 + i * 1.3, 1.2, Math.min(0.2, 0.5 / ms.length))));
+            seq.forEach((ms, i) => { ms.forEach(m => tone(m, t0 + i * 1.3, 1.2, Math.min(0.2, 0.5 / ms.length))); flashPcs(ms.map(mod12), t0 + i * 1.3, 1100); });
         }
 
         // ---------- Métriques ----------
@@ -3307,7 +3335,8 @@
         // et, pour les lecteurs d'écran, le nom de la fonction dans le libellé de la note.
         const FN_KINDS = new Map([['3', '3'], ['b3', '3'], ['5', '5'], ['b5', '5'], ['7', '7'], ['b7', '7']]);
         const FN_NAMES = { '3': ['tierce', 'third'], '5': ['quinte', 'fifth'], '7': ['septième', 'seventh'] };
-        const FN_COLORS = { '3': '#fbbf24', '5': '#f472b6', '7': '#22d3ee' };
+        const FN_COLORS = { '3': '#fbbf24', '5': '#f472b6', '7': '#22d3ee' }; // plus utilisé pour les repères (voir LAYER_COL) ; gardé pour la légende imprimée éventuelle
+        const LAYER_COL = { 1: '#60a5fa', 2: '#34d399' }; // bleu = C1, vert = C2 (mêmes teintes que les couches du cadran)
         const fnKind = int => FN_KINDS.get(String(int)) || null;
         function fnTag(int) {
             if (!fnColors) return '';
@@ -3350,6 +3379,17 @@
             clock.insertBefore(svg, clock.firstChild);
         }
         // Repères de fonction posés sur le bord extérieur de chaque note active (aucun texte du cadran n'est recouvert).
+        // Forme d'une fonction (rond = tierce, losange = quinte, triangle = septième) en balisage SVG ; u = demi-taille ; layer = 1 ou 2 (sa couleur).
+        function fnShapeStr(k, x, y, u, sw, layer) {
+            const f = v => v.toFixed(1);
+            const common = `fill="${LAYER_COL[layer] || '#e2e8f0'}" stroke="#0f172a" stroke-width="${sw}" stroke-linejoin="round" class="fn-pip" data-l="${layer}"`;
+            if (k === '3') return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(u)}" ${common}/>`;
+            if (k === '5') return `<polygon points="${f(x)},${f(y - 1.27 * u)} ${f(x + 1.27 * u)},${f(y)} ${f(x)},${f(y + 1.27 * u)} ${f(x - 1.27 * u)},${f(y)}" ${common}/>`;
+            return `<polygon points="${f(x)},${f(y - 1.27 * u)} ${f(x + 1.27 * u)},${f(y + u)} ${f(x - 1.27 * u)},${f(y + u)}" ${common}/>`;
+        }
+        // Les 12 intitulés d'intervalle d'une couche, comme sur le cadran
+        const FN_IVL = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'];
+        function fnKindAbs(L, pc) { return L && L.subset ? fnKind(FN_IVL[mod12(pc - layerRootAbs(L))]) : null; }
         function renderFnPips() {
             const clock = document.getElementById('clock');
             if (!clock) return;
@@ -3357,18 +3397,25 @@
             if (svg) while (svg.firstChild) svg.removeChild(svg.firstChild);
             if (!fnColors || !lastRender) return;
             if (!svg) { svg = svgEl('svg', { id: 'fn-overlay', viewBox: '0 0 400 400', 'aria-hidden': 'true' }); clock.appendChild(svg); }
+            // Le cadran est réduit par une transformation CSS sur écran étroit : on agrandit les repères d'autant (taille réelle ~12 px)
+            const sc = window.__clockScale > 0 ? window.__clockScale : 1;
+            const k = Math.min(1.8, 1 + (1 / sc - 1) * 1.4);
+            let html = '';
             lastRender.states.forEach((s, i) => {
-                const kinds = [s.isL1 ? fnKind(s.int1) : null, s.isL2 ? fnKind(s.int2) : null].filter(Boolean).filter((k, j, a) => a.indexOf(k) === j);
-                if (!kinds.length) return;
-                const t = (i * 30 - 90) * Math.PI / 180, bx = 200 + 196 * Math.cos(t), by = 200 + 196 * Math.sin(t);
-                kinds.forEach((k, j) => {
-                    const off = (j - (kinds.length - 1) / 2) * 13, x = bx - off * Math.sin(t), y = by + off * Math.cos(t);
-                    const common = { fill: FN_COLORS[k], stroke: '#0f172a', 'stroke-width': 1.6, 'stroke-linejoin': 'round' };
-                    if (k === '3') svgEl('circle', Object.assign({ cx: x.toFixed(1), cy: y.toFixed(1), r: 5.5 }, common), svg);
-                    else if (k === '5') svgEl('polygon', Object.assign({ points: `${x.toFixed(1)},${(y - 7).toFixed(1)} ${(x + 7).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y + 7).toFixed(1)} ${(x - 7).toFixed(1)},${y.toFixed(1)}` }, common), svg);
-                    else svgEl('polygon', Object.assign({ points: `${x.toFixed(1)},${(y - 7).toFixed(1)} ${(x + 7).toFixed(1)},${(y + 5.5).toFixed(1)} ${(x - 7).toFixed(1)},${(y + 5.5).toFixed(1)}` }, common), svg);
+                const items = [];
+                if (s.isL1) { const kk = fnKind(s.int1); if (kk) items.push([1, kk]); }
+                if (s.isL2) { const kk = fnKind(s.int2); if (kk) items.push([2, kk]); }
+                if (!items.length) return;
+                const th = (i * 30 - 90) * Math.PI / 180, bx = 200 + 196 * Math.cos(th), by = 200 + 196 * Math.sin(th);
+                // direction tangente « vers le haut » (ou vers la gauche pour les notes du haut et du bas) : C1 de ce côté, C2 de l'autre
+                let ux = -Math.sin(th), uy = Math.cos(th);
+                if (Math.abs(uy) < 1e-6 ? ux > 0 : uy > 0) { ux = -ux; uy = -uy; }
+                items.forEach(([layer, kk]) => {
+                    const off = items.length === 2 ? (layer === 1 ? 7.5 : -7.5) * k : 0;
+                    html += fnShapeStr(kk, bx + ux * off, by + uy * off, 5.5 * k, 1.6 * k, layer);
                 });
             });
+            svg.innerHTML = html;
         }
         // Applique l'état des deux options (classes du corps, boutons, repères, libellés d'accessibilité) ; save = mémoriser aussi.
         function applyAspect(save) {
@@ -3378,10 +3425,12 @@
             if (bn) bn.setAttribute('aria-pressed', String(themeNeon));
             if (bf) bf.setAttribute('aria-pressed', String(fnColors));
             renderFnPips();
+            if (typeof renderPiano === 'function') renderPiano();
             if (typeof updateNodeA11y === 'function') updateNodeA11y();
             if (save) savePrefs();
         }
         function initAspect() {
+            window.__fnRefit = () => { if (fnColors) renderFnPips(); };
             buildNeonBackdrop();
             const bn = document.getElementById('opt-neon'), bf = document.getElementById('opt-fn');
             if (bn) bn.addEventListener('click', () => { themeNeon = !themeNeon; applyAspect(true); });
@@ -3397,12 +3446,14 @@
             const avail = parent.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
             if (!(avail > 0)) return; // onglet masqué : on réessaiera à l'affichage
             const s = Math.min(1, avail / 404);
+            const sOld = window.__clockScale; window.__clockScale = s;
             clock.style.transformOrigin = 'top center';
             clock.style.transform = s < 1 ? `scale(${s.toFixed(3)})` : '';
             clock.style.marginBottom = s < 1 ? `${(-(1 - s) * 400).toFixed(0)}px` : '';
             // Quand l'horloge dépasse son conteneur, les marges « auto » tombent à 0 et elle se colle à gauche :
             // des marges nulles laissent align-items:center la centrer de part et d'autre.
             clock.style.marginLeft = clock.style.marginRight = s < 1 ? '0' : '';
+            if (sOld !== s && window.__fnRefit) window.__fnRefit();
         }
 
         // ---------- Accessibilité des nœuds de l'horloge ----------
@@ -3556,7 +3607,17 @@
                 let body = `<rect x="${x}" y="0" width="${w}" height="${h}" rx="4" fill="${a ? BLUE : (b ? GREEN : base)}" stroke="#475569" stroke-width="1.5"/>`;
                 if (a && b) body += `<rect x="${x + w / 2}" y="0" width="${w / 2}" height="${h}" fill="${GREEN}"/><rect x="${x}" y="0" width="${w}" height="${h}" rx="4" fill="none" stroke="#475569" stroke-width="1.5"/>`;
                 const isRoot = pc === r1 || pc === r2;
-                if (isRoot) body += `<circle cx="${x + w / 2}" cy="${h - (black ? 22 : 30)}" r="6" fill="#ff7a7a" stroke="#0f172a" stroke-width="1.5"/>`;
+                // symboles : sur la moitié de la touche de leur couche (gauche = C1 bleu, droite = C2 vert), centrés si la touche n'appartient qu'à une couche.
+                // Touches blanches : sous la touche noire (qui s'arrête à y = 70).
+                const both = a && b, cx = x + w / 2, half = w / 4;
+                const posOf = layer => both ? (layer === 1 ? cx - half : cx + half) : cx;
+                if (fnColors) {
+                    [[1, a ? fnKindAbs(L1, pc) : null], [2, b ? fnKindAbs(L2, pc) : null]].forEach(([layer, kk]) => {
+                        if (kk) body += fnShapeStr(kk, posOf(layer), black ? h - 40 : 80, black ? 4.8 : 5.5, 1.5, layer);
+                    });
+                }
+                const rootX = (both && (pc === r1) !== (pc === r2)) ? posOf(pc === r1 ? 1 : 2) : cx;
+                if (isRoot) body += `<circle cx="${rootX}" cy="${h - (black ? 22 : 30)}" r="6" fill="#ff7a7a" stroke="#0f172a" stroke-width="1.5"/>`;
                 const txt = lit ? '#ffffff' : (black ? '#cbd5e1' : '#0f172a');
                 body += `<text x="${x + w / 2}" y="${h - (black ? 6 : 8)}" text-anchor="middle" font-size="${black ? 9 : 11}" font-weight="700" font-family="ui-monospace,monospace" fill="${txt}" pointer-events="none">${esc(noteNames[pc])}</text>`;
                 return `<g data-pc="${pc}">${body}</g>`;
@@ -3565,8 +3626,9 @@
             WHITE.forEach((pc, i) => { out += keyHtml(pc, i * W + 1, W - 2, H - 2, false); });
             BLACK.forEach(([pc, boundary]) => { out += keyHtml(pc, boundary * W - BW / 2, BW, BH, true); });
             svg.innerHTML = out;
-            const list = s => noteNames.filter((_, pc) => s.has(pc)).join(' ');
-            svg.setAttribute('aria-label', tr(`Clavier. C1 : ${list(s1) || 'aucune'}. C2 : ${list(s2) || 'aucune'}.`, `Keyboard. L1: ${list(s1) || 'none'}. L2: ${list(s2) || 'none'}.`));
+            if (typeof applyPlaying === 'function') applyPlaying();
+            const list = (s, L) => noteNames.map((n, pc) => s.has(pc) ? n + (fnColors ? fnTag(FN_IVL[mod12(pc - layerRootAbs(L))]) : '') : '').filter(Boolean).join(', ');
+            svg.setAttribute('aria-label', tr(`Clavier. C1 : ${list(s1, L1) || 'aucune'}. C2 : ${list(s2, L2) || 'aucune'}.`, `Keyboard. L1: ${list(s1, L1) || 'none'}. L2: ${list(s2, L2) || 'none'}.`));
         }
 
         // ---------- Export MIDI (fichier .mid : gamme enrichie puis accords C1 → C2 → C1+C2) ----------
@@ -3606,7 +3668,7 @@
                 .replace(/fill="#1e293b" stroke="#334155"/g, 'fill="#f1f5f9" stroke="#94a3b8"')
                 .replace(/fill="#94a3b8"/g, 'fill="#475569"').replace(/fill="#64748b"/g, 'fill="#475569"');
             const piano = document.getElementById('piano').cloneNode(true);
-            piano.removeAttribute('id'); piano.removeAttribute('style'); piano.setAttribute('class', 'ps-piano');
+            piano.removeAttribute('id'); piano.removeAttribute('style'); piano.setAttribute('class', 'ps-piano'); piano.querySelectorAll('.fn-pip').forEach(e => e.remove());
             const names = [getLayerName(L1, 'subset-select-1')].concat(L2.subset ? [getLayerName(L2, 'subset-select-2')] : []);
             const stripIds = s => s.replace(/\sid="[^"]*"/g, '');
             const date = new Date().toLocaleDateString(isEnglish ? 'en-GB' : 'fr-FR');
@@ -3772,6 +3834,8 @@
             </section>`;
         }
         // Bilan sur 7 jours (semaine) ou 30 jours (mois) : la période en cours (aujourd'hui compris) comparée à la précédente de même durée.
+        // « 1 réponse » / « 1 answer » (le français garde le singulier pour 0 et 1, l'anglais seulement pour 1)
+        function ansWord(n) { return tr(n > 1 ? 'réponses' : 'réponse', n === 1 ? 'answer' : 'answers'); }
         function weeklyData() {
             const N = TRN.period === 30 ? 30 : 7, d0 = new Date(); d0.setHours(0, 0, 0, 0);
             const startW = d0.getTime() - (N - 1) * 86400000, startP = startW - N * 86400000;
@@ -3803,7 +3867,7 @@
             const d = weeklyData(), L = [`${d.title} — ${d.range}`, ''];
             if (!d.has) return L.concat(tr('Aucune réponse sur les ' + d.days + ' derniers jours.', 'No answers in the last ' + d.days + ' days.')).join('\n');
             d.rows.forEach(r => L.push(`${r[0]} : ${r[1]} (${tr('précédent', 'previous')} ${r[2]}, ${r[3]})`));
-            if (d.modes.length) { L.push(''); d.modes.forEach(m => L.push(`${m.label} : ${m.n} ${tr('réponses', 'answers')}, ${m.rate} %`)); }
+            if (d.modes.length) { L.push(''); d.modes.forEach(m => L.push(`${m.label} : ${m.n} ${ansWord(m.n)}, ${m.rate} %`)); }
             L.push('');
             if (d.best) L.push(`${tr('Meilleur jour', 'Best day')} : ${d.best.day} (${d.best.rate} % ${tr('sur', 'over')} ${d.best.n})`);
             L.push(`${tr('Records battus ou établis', 'Records set')} : ${d.recs}`);
@@ -3830,7 +3894,7 @@
                     d.rows.forEach((r, ri) => { y += 34; r.forEach((t, i) => { ctx.font = i === 0 ? `bold 18px ${font}` : `18px ${font}`; ctx.fillStyle = i === 3 ? (t.startsWith('▲') ? '#047857' : t.startsWith('▼') ? '#b91c1c' : '#334155') : '#0f172a'; ctx.fillText(t, cols[i], y); }); });
                     y += 14;
                     ctx.font = `16px ${font}`; ctx.fillStyle = '#334155';
-                    d.modes.forEach(m => { ctx.fillText(`${m.label} : ${m.n} ${tr('réponses', 'answers')}, ${m.rate} %`, pad, y += 28); });
+                    d.modes.forEach(m => { ctx.fillText(`${m.label} : ${m.n} ${ansWord(m.n)}, ${m.rate} %`, pad, y += 28); });
                     y += 10;
                     if (d.best) ctx.fillText(`${tr('Meilleur jour', 'Best day')} : ${d.best.day} (${d.best.rate} % ${tr('sur', 'over')} ${d.best.n})`, pad, y += 28);
                     ctx.fillText(`${tr('Records battus ou établis', 'Records set')} : ${d.recs}`, pad, y += 28);
@@ -3857,7 +3921,7 @@
                 <label class="text-xs text-slate-300 flex items-center gap-2">${tr('Période', 'Period')} <select id="trn-period" class="bg-slate-800 border border-slate-600 text-white text-xs rounded p-1"><option value="7"${d.days === 7 ? ' selected' : ''}>${esc(tr('7 jours (semaine)', '7 days (week)'))}</option><option value="30"${d.days === 30 ? ' selected' : ''}>${esc(tr('30 jours (mois)', '30 days (month)'))}</option></select></label></div>
                 ${d.has ? `<div class="overflow-x-auto"><table class="text-xs text-slate-300 w-full"><thead><tr><th ${th} scope="col"><span class="sr-only">${tr('Indicateur', 'Indicator')}</span></th><th ${th} scope="col">${tr(d.days + ' derniers jours', 'Last ' + d.days + ' days')}</th><th ${th} scope="col">${tr(d.days + ' jours précédents', 'Previous ' + d.days + ' days')}</th><th ${th} scope="col">${tr('Évolution', 'Change')}</th></tr></thead><tbody>
                     ${d.rows.map(r => `<tr><th ${th} scope="row">${esc(r[0])}</th><td ${td}>${esc(r[1])}</td><td ${td}>${esc(r[2])}</td><td ${td}>${esc(r[3])}</td></tr>`).join('')}</tbody></table></div>
-                    <ul class="text-xs text-slate-300 space-y-0.5 mt-2">${d.modes.map(m => `<li>${esc(m.label)} : ${m.n} ${tr('réponses', 'answers')}, ${m.rate} %</li>`).join('')}</ul>
+                    <ul class="text-xs text-slate-300 space-y-0.5 mt-2">${d.modes.map(m => `<li>${esc(m.label)} : ${m.n} ${ansWord(m.n)}, ${m.rate} %</li>`).join('')}</ul>
                     <p class="text-xs text-slate-400 mt-2">${d.best ? tr('Meilleur jour : ', 'Best day: ') + d.best.day + ' (' + d.best.rate + ' % ' + tr('sur', 'over') + ' ' + d.best.n + ') · ' : ''}${tr('Records battus ou établis', 'Records set')} : ${d.recs}</p>
                     ${d.weak.length ? `<p class="text-xs text-slate-300 mt-1">${tr('À retravailler', 'To work on')} : ${d.weak.map(esc).join(' · ')}</p>` : ''}`
                 : `<p class="text-xs text-slate-400">${tr('Aucune réponse sur les ' + d.days + ' derniers jours : lance une question pour démarrer ton bilan.', 'No answers in the last ' + d.days + ' days: answer a question to start your summary.')}</p>`}
@@ -3973,7 +4037,7 @@
         function curveHTML(hist) {
             const span = [3, 6, 12].includes(TRN.curve) ? TRN.curve : 3, c = curveData(hist, span), th = 'class="pr-3 py-1"';
             const unit = c.bd === 7 ? tr('par semaine', 'per week') : tr('par période de 30 jours', 'per 30-day period');
-            const tr3 = c.trend ? `<p class="text-xs text-slate-300 mt-1">${tr('Début de période', 'Start of the period')} : <strong>${c.trend.a} %</strong> (${c.trend.an} ${tr('réponses', 'answers')}) → ${tr('fin', 'end')} : <strong>${c.trend.z} %</strong> (${c.trend.zn} ${tr('réponses', 'answers')}) · ${c.trend.z > c.trend.a ? '▲ +' : c.trend.z < c.trend.a ? '▼ ' : '= '}${c.trend.z - c.trend.a} ${tr('pts', 'pts')}</p>` : '';
+            const tr3 = c.trend ? `<p class="text-xs text-slate-300 mt-1">${tr('Début de période', 'Start of the period')} : <strong>${c.trend.a} %</strong> (${c.trend.an} ${ansWord(c.trend.an)}) → ${tr('fin', 'end')} : <strong>${c.trend.z} %</strong> (${c.trend.zn} ${ansWord(c.trend.zn)}) · ${c.trend.z > c.trend.a ? '▲ +' : c.trend.z < c.trend.a ? '▼ ' : '= '}${c.trend.z - c.trend.a} ${tr('pts', 'pts')}</p>` : '';
             return `<section class="mt-4 border border-slate-700 rounded-lg p-3" aria-labelledby="trn-curve-title">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1"><h4 id="trn-curve-title" class="text-xs font-bold text-slate-200">${tr('Progression sur plusieurs mois', 'Progress over several months')}</h4>
                 <label class="text-xs text-slate-300 flex items-center gap-2">${tr('Durée', 'Span')} <select id="trn-curve" class="bg-slate-800 border border-slate-600 text-white text-xs rounded p-1">${[3, 6, 12].map(v => `<option value="${v}"${v === span ? ' selected' : ''}>${esc(v + ' ' + tr('mois', 'months'))}</option>`).join('')}</select></label></div>
@@ -4054,7 +4118,7 @@
                 heads.forEach((t, i) => text(xs[i], y, 9.5, t, { bold: true, color: GRAY })); y += 6; line(M, y, PW - M, y, 0.5, LIGHT);
                 d.rows.forEach(r => { y += 18; r.forEach((t, i) => text(xs[i], y, 11.5, i === 3 ? t.replace(/^[▲▼] /, '') : t, { bold: i === 0, color: i === 3 ? (t.startsWith('▲') ? GREEN : t.startsWith('▼') ? RED : INK) : INK })); });
                 y += 24;
-                d.modes.forEach(m => { text(M, y, 11, `${m.label} : ${m.n} ${tr('réponses', 'answers')}, ${m.rate} %`); y += 15; });
+                d.modes.forEach(m => { text(M, y, 11, `${m.label} : ${m.n} ${ansWord(m.n)}, ${m.rate} %`); y += 15; });
                 y += 6;
                 if (d.best) { text(M, y, 11, `${tr('Meilleur jour', 'Best day')} : ${d.best.day} (${d.best.rate} % ${tr('sur', 'over')} ${d.best.n})`); y += 15; }
                 text(M, y, 11, `${tr('Records battus ou établis', 'Records set')} : ${d.recs}`); y += 15;
@@ -4138,7 +4202,7 @@
                     <label class="text-xs text-slate-300 flex flex-col gap-1">${tr('matériel', 'material')}
                         <select id="trn-fp" class="bg-slate-800 border border-slate-600 text-white text-xs rounded p-2">${filtOpt('', TRN.fp, tr('Tout le matériel', 'All material'))}${TRN_POOLS.map(p => filtOpt(p, TRN.fp, lab(POOL_LABEL, p))).join('')}</select></label></div>`;
                 if (!n) h += `<p class="text-sm text-slate-400 mb-3">${tr('Aucune réponse pour ce filtre.', 'No answers for this filter.')}</p>`;
-                else h += `<p class="text-sm text-slate-300 mb-3">${n} ${tr('réponses', 'answers')} · <strong class="text-emerald-400">${Math.round(100 * ok / n)} %</strong> ${tr('de réussite', 'correct')} · ${tr('aujourd\'hui', 'today')} : ${today.n}${today.n ? ' (' + today.pct + ' %)' : ''}</p>
+                else h += `<p class="text-sm text-slate-300 mb-3">${n} ${ansWord(n)} · <strong class="text-emerald-400">${Math.round(100 * ok / n)} %</strong> ${tr('de réussite', 'correct')} · ${tr('aujourd\'hui', 'today')} : ${today.n}${today.n ? ' (' + today.pct + ' %)' : ''}</p>
                     <p class="text-xs text-slate-400 mb-1">${tr('Taux de réussite par jour — 14 derniers jours', 'Success rate per day — last 14 days')}</p>
                     ${progressChartSVG(days)}`;
                 const st = formStats(hist), weak = Array.from(st).filter(([k, o]) => o.miss > 0)
@@ -5679,6 +5743,8 @@
         }
         function initTraining() {
             if (isNativeApp()) { const pb = document.getElementById('print-sheet-btn'); if (pb) pb.hidden = true; }   // window.print() n'existe pas dans une vue web embarquée
+            // Le lien partagé s'appuie sur l'adresse de la page : dans l'app native ce serait une adresse interne à l'app (inutilisable ailleurs) : bouton masqué.
+            if (isNativeApp()) { const cl = document.getElementById('copy-link'); if (cl) cl.hidden = true; }
             loadTrainingHistory();
             loadTrainingPrefs();
             loadRecords();
@@ -7794,7 +7860,7 @@ function playArp() {
     const sorted = cells.map(c => c.slice().sort((a, b) => a - b)), step = 0.24, t0 = ctx.currentTime + 0.05;
     const arp = tpArp(sorted.map((c, i) => { const r = layerRootAbs(i ? L2 : L1), k = c.indexOf(r); return c.slice(k).concat(c.slice(0, k)); }), 60), total = arp.length * step + 0.8;
     const b = bassPc(); if (b !== null) tone(bassMidiOf(b) - 12, t0, total, 0.1);   // bourdon sur la note la plus grave choisie : change-la pour entendre la même paire changer de couleur
-    arp.forEach((m, j) => tone(m, t0 + j * step, step * 1.4, 0.2));
+    arp.forEach((m, j) => { tone(m, t0 + j * step, step * 1.4, 0.2); flashPcs([mod12(m)], t0 + j * step, 220); });
 }
 // Ordre de préférence des accords proposés pour une même paire (un seul accord par racine)
 const TP_BRAIN_Q = ['maj7#11', '7alt', 'maj7', '7#11', '7', 'm9', 'm7', '7b9', 'm7b5'];
