@@ -457,6 +457,48 @@
         .sl-more:hover { background: #1e293b; }
         @media (pointer: coarse) { .rot-chip { min-height: 2.25rem; padding: .3rem .6rem; } .sl-row { min-height: 3rem; } .sl-seg button { min-height: 2.25rem; } .sl-fam { min-height: 2.5rem; } }
         @media (max-width: 1023px) { .sl-code { display: none; } .sl-row { gap: .45rem; padding: .35rem .4rem; } .sl-row svg { width: 32px; height: 32px; } }
+        /* v4.22.1 : page « Notation de Yamaguchi » */
+        #notation-root { max-width: 64rem; margin: 0 auto; }
+        .nt-open { margin-top: 1rem; padding: .6rem 1rem; border: 1px solid #60a5fa; border-radius: .5rem; background: #1d4ed8; color: #fff; font-size: .85rem; font-weight: 700; cursor: pointer; text-align: left; line-height: 1.35; }
+        .nt-open:hover { background: #2563eb; }
+        .nt-back { padding: .45rem .9rem; border: 1px solid #475569; border-radius: .375rem; background: #0f172a; color: #e2e8f0; font-size: .8rem; font-weight: 700; cursor: pointer; margin: .25rem 0 1rem; }
+        .nt-back:hover { background: #1e293b; }
+        .nt-h2 { font-size: 1.25rem; font-weight: 700; color: #93c5fd; margin: 0 0 .75rem; }
+        .nt-h3 { font-size: 1.05rem; font-weight: 700; color: #e2e8f0; margin: 1.6rem 0 .6rem; border-bottom: 1px solid #334155; padding-bottom: .3rem; }
+        .nt-p { color: #cbd5e1; font-size: .9rem; line-height: 1.6; margin: 0 0 .8rem; max-width: 60rem; }
+        .nt-ex { display: flex; gap: 1rem; align-items: flex-start; background: #0f172a; border: 1px solid #334155; border-radius: .5rem; padding: .9rem; }
+        .nt-ex svg { width: 64px; height: 64px; flex: none; }
+        .nt-big { font-family: ui-monospace, monospace; font-size: 1.15rem; font-weight: 700; color: #f87171; margin-bottom: .5rem; }
+        .nt-ul { margin: 0; padding-left: 1.1rem; color: #cbd5e1; font-size: .85rem; line-height: 1.55; display: flex; flex-direction: column; gap: .4rem; }
+        .nt-ul b { color: #fff; }
+        .nt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .6rem; }
+        .nt-card { background: #0f172a; border: 1px solid #334155; border-radius: .5rem; padding: .7rem .8rem; }
+        .nt-card h4 { font-size: .85rem; font-weight: 700; color: #7dd3fc; margin: 0 0 .3rem; }
+        .nt-card p { font-size: .8rem; color: #cbd5e1; line-height: 1.5; margin: 0; }
+        .nt-list { list-style: none; margin: .6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+        .nt-row { display: grid; grid-template-columns: 48px minmax(8rem, 1.1fr) minmax(8rem, 1.2fr) minmax(8rem, 1.6fr) auto; gap: .4rem .9rem; align-items: center; background: #0f172a; border: 1px solid #334155; border-radius: .5rem; padding: .45rem .65rem; }
+        .nt-slt { grid-template-columns: 48px minmax(8rem, 1.1fr) minmax(8rem, 1.2fr) minmax(8rem, 2.2fr); }
+        .nt-th svg { width: 44px; height: 44px; display: block; }
+        .nt-id { display: flex; flex-direction: column; min-width: 0; }
+        .nt-code { color: #fca5a5; font-family: ui-monospace, monospace; font-size: .9rem; }
+        .nt-name { font-size: .72rem; color: #a9b6cb; overflow-wrap: break-word; }
+        .nt-fv { display: flex; flex-direction: column; min-width: 0; }
+        .nt-f { font-family: ui-monospace, monospace; font-size: .82rem; color: #e2e8f0; }
+        .nt-v { font-size: .68rem; color: #94a3b8; }
+        .nt-rel { display: flex; flex-wrap: wrap; gap: .25rem; }
+        .nt-rel i { font-style: normal; font-size: .68rem; color: #cbd5e1; border: 1px solid #475569; border-radius: .25rem; padding: 0 .35rem; }
+        .nt-act { display: flex; gap: .3rem; }
+        .nt-btn { padding: .3rem .6rem; border-radius: .375rem; font-size: .72rem; font-weight: 700; color: #fff; cursor: pointer; min-height: 1.9rem; }
+        .nt-b1 { background: #1d4ed8; } .nt-b1:hover { background: #2563eb; }
+        .nt-b2 { background: #047857; } .nt-b2:hover { background: #059669; }
+        .nt-det { grid-column: 1 / -1; font-size: .75rem; color: #cbd5e1; }
+        .nt-det summary { cursor: pointer; color: #94a3b8; padding: .15rem 0; }
+        .nt-det ul { list-style: none; margin: .3rem 0 .1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; }
+        .nt-det li b { color: #fca5a5; font-family: ui-monospace, monospace; }
+        .nt-count { font-size: .8rem; color: #94a3b8; margin: .3rem 0; }
+        @media (max-width: 767px) { .nt-row, .nt-slt { grid-template-columns: 48px minmax(0, 1fr); } .nt-fv, .nt-rel, .nt-act { grid-column: 1 / -1; } .nt-ex { flex-direction: column; } .nt-open { width: 100%; } }
+        @media (pointer: coarse) { .nt-btn { min-height: 2.75rem; min-width: 3.5rem; } .nt-back { min-height: 2.75rem; } .nt-det summary { min-height: 2.75rem; display: flex; align-items: center; } .nt-open { min-height: 2.75rem; } }
+        @media print { .nt-open { display: none !important; } }
         @media print { .shape-lib, .rot-chips { display: none !important; } }
         /* Note en train de sonner (cadran + piano) : anneau blanc + léger éclat, allumage immédiat, extinction en fondu court (celui du nœud). */
         #clock .node.playing { box-shadow: 0 0 0 3px #ffffff, 0 0 18px 6px rgba(255, 255, 255, 0.55) !important; filter: brightness(1.25); z-index: 26; transition: none; }
@@ -592,6 +634,7 @@
                             <li><strong class="text-white">1 2 b5 b6</strong> = Intervallic formula (DNA).</li>
                             <li><strong class="text-white">6 transp.</strong> = Symmetry: the shape maps onto itself after a half turn of the clock, so it has only 6 distinct transpositions (limited transposition, like Messiaen's modes).</li>
                         </ul>
+                        <button type="button" class="nt-open neu-only" data-nt-open><span aria-hidden="true">📖</span> <span class="fr">Notation neutre : explication détaillée et tableau des formes</span><span class="en">Neutral notation: detailed explanation and table of shapes</span></button>
                         <h3 class="text-lg font-bold text-red-400 mb-2 math-font yam-only">4N(6)a 1  2  b5  b6  (SLT. 4)</h3>
                         <ul class="space-y-3 text-sm text-slate-300 fr yam-only">
                             <li><strong class="text-white">4N(6)a</strong> = Code de Yamaguchi : <strong>4N</strong> = forme à 4 notes, <strong>(6)</strong> = son numéro parmi les 43 formes à 4 notes, <strong>a</strong> = position (a = forme normale ; b, c, d… = dérivés obtenus en tournant).</li>
@@ -603,6 +646,7 @@
                             <li><strong class="text-white">1 2 b5 b6</strong> = Intervallic formula (DNA).</li>
                             <li><strong class="text-white">SLT. 4</strong> = Subset of Limited Transposition (pure symmetry): 15 shapes in all, including Messiaen's 7 modes (M.T.L.).</li>
                         </ul>
+                        <button type="button" class="nt-open yam-only" data-nt-open><span aria-hidden="true">📖</span> <span class="fr">Notation de Yamaguchi : explication détaillée et tableau des formes</span><span class="en">Yamaguchi notation: detailed explanation and table of shapes</span></button>
                     </div>
                 </div>
                 
@@ -630,6 +674,8 @@
                 </div>
             </div>
         </main>
+
+        <main id="content-notation" class="tab-content p-6 md:p-8"><div id="notation-root"></div></main>
 
         <main id="content-interactive" class="tab-content p-3 sm:p-6 md:p-8">
             <h2 class="sr-only"><span class="fr">Simulateur topographique</span><span class="en">Topographical simulator</span></h2>
@@ -913,7 +959,7 @@
                     <p>In our interactive board, the note <strong><span class="lang-syl">Do</span><span class="lang-alpha">C</span> is fixed at 12 o'clock</strong>. It is always the "1". Therefore, when you ask the simulator to show the geometric shape <code>1 - b3 - b6</code>, it must apply it starting from <span class="lang-syl">Do</span><span class="lang-alpha">C</span>!</p>
                     <p>It highlights: <strong>1</strong> = <span class="lang-syl">Do</span><span class="lang-alpha">C</span>, <strong>b3</strong> = <span class="lang-syl">Mib</span><span class="lang-alpha">Eb</span>, <strong>b6</strong> = <span class="lang-syl">Lab</span><span class="lang-alpha">Ab</span>.</p>
                     <h3 class="text-xl font-bold text-white mt-8 mb-2">3. The Geometric Revelation</h3>
-                    <p>What the simulator visually proves is that the triangle formed by <strong><span class="lang-syl">Do-Mi-Sol</span><span class="lang-alpha">C-E-G</span></strong> (<span class="lang-syl">Do</span><span class="lang-alpha">C</span> Major) and the triangle formed by <strong><span class="lang-syl">Do-Mib-Lab</span><span class="lang-alpha">C-Eb-Ab</span></strong> (<span class="lang-syl">La bémol</span><span class="lang-alpha">Ab</span> Major) have <strong>exactly the same geometric shape</strong>.</p>
+                    <p>What the simulator visually proves is that the triangle formed by <strong><span class="lang-syl">Do-Mi-Sol</span><span class="lang-alpha">C-E-G</span></strong> (<span class="lang-syl">Do</span><span class="lang-alpha">C</span> Major) and the triangle formed by <strong><span class="lang-syl">Do-Mib-Lab</span><span class="lang-alpha">C-Eb-Ab</span></strong> (<span class="lang-syl">La♭</span><span class="lang-alpha">Ab</span> Major) have <strong>exactly the same geometric shape</strong>.</p>
                 </div>
             </div>
         </main>
@@ -1395,8 +1441,8 @@
                         </ul>
                         
                         <div class="bg-cyan-900/20 p-4 rounded-lg border border-cyan-500/30">
-                            <p class="fr">Si on compile toutes ces notes, en retirant les doublons (Do et Mi), et qu'on les classe dans l'ordre, on obtient une gamme à 6 notes (hexatonique) :</p>
-                            <p class="en">If we compile all these notes, removing duplicates (C and E), and order them, we get a 6-note scale (hexatonic):</p>
+                            <p class="fr">Si on compile toutes ces notes, en retirant les doublons (Do, Mi et Sol♯ = La♭), et qu'on les classe dans l'ordre, on obtient une gamme à 6 notes (hexatonique) :</p>
+                            <p class="en">If we compile all these notes, removing duplicates (C, E and G♯ = A♭), and order them, we get a 6-note scale (hexatonic):</p>
                             
                             <p class="font-mono text-cyan-300 font-bold text-xl text-center mt-3 mb-3 tracking-widest bg-cyan-950/50 py-2 rounded"><span class="lang-syl">Do - Mi♭ - Mi - Sol - Sol♯ - Si</span><span class="lang-alpha">C - E♭ - E - G - G♯ - B</span></p>
                             
@@ -1549,7 +1595,7 @@
                                 <li><strong class="text-white">Topologie divisée :</strong> Le morceau de 16 mesures est scindé en deux logiques : la première moitié utilise des sauts abrupts (V-I), la seconde rétablit des cadences complètes (II-V-I) pour stabiliser le système.</li>
                             </ul>
                             <ul class="list-disc pl-5 space-y-1 text-sm text-slate-300 en">
-                                <li><strong class="text-white">Master Servers (Tonal Centers):</strong> The grid is built on exactly 3 major tonalities a major third apart: <span class="lang-syl">Si</span><span class="lang-alpha">B</span>, <span class="lang-syl">Sol</span><span class="lang-alpha">G</span>, and <span class="lang-syl">Mi bémol</span><span class="lang-alpha">Eb</span>.</li>
+                                <li><strong class="text-white">Master Servers (Tonal Centers):</strong> The grid is built on exactly 3 major tonalities a major third apart: <span class="lang-syl">Si</span><span class="lang-alpha">B</span>, <span class="lang-syl">Sol</span><span class="lang-alpha">G</span>, and <span class="lang-syl">Mi♭</span><span class="lang-alpha">Eb</span>.</li>
                                 <li><strong class="text-white">The Router (Dominant Chord):</strong> To instantly switch from one center to another, Coltrane uses the dominant 7th chord (V) of the target as a bridge.</li>
                                 <li><strong class="text-white">Divided topology:</strong> The 16-measure piece is split into two logics: the first half uses abrupt jumps (V-I), the second restores full cadences (II-V-I) to stabilize the system.</li>
                             </ul>
@@ -1563,13 +1609,13 @@
                         
                         <div class="flex flex-wrap justify-around items-center bg-slate-900 p-4 rounded border border-slate-700 font-mono text-center shadow-inner">
                             <div class="p-2"><span class="text-xl text-white block"><span class="fr">Pôle 1</span><span class="en">Pole 1</span></span><span class="lang-syl">Si Majeur</span><span class="lang-alpha">B Major</span></div>
-                            <div class="text-orange-500 hidden md:block">→ +4 <span class="fr">demi-tons</span><span class="en">h-steps</span> →</div>
+                            <div class="text-orange-500 hidden md:block">→ −4 <span class="fr">demi-tons</span><span class="en">h-steps</span> →</div>
                             <div class="p-2"><span class="text-xl text-white block"><span class="fr">Pôle 2</span><span class="en">Pole 2</span></span><span class="lang-syl">Sol Majeur</span><span class="lang-alpha">G Major</span></div>
-                            <div class="text-orange-500 hidden md:block">→ +4 <span class="fr">demi-tons</span><span class="en">h-steps</span> →</div>
+                            <div class="text-orange-500 hidden md:block">→ −4 <span class="fr">demi-tons</span><span class="en">h-steps</span> →</div>
                             <div class="p-2"><span class="text-xl text-white block"><span class="fr">Pôle 3</span><span class="en">Pole 3</span></span><span class="lang-syl">Mi♭ Majeur</span><span class="lang-alpha">Eb Major</span></div>
                         </div>
                         <p class="text-sm text-slate-400 mt-2 fr">Le génie de cette boucle, c'est qu'elle est symétrique. Si tu descends d'une tierce majeure depuis <span class="lang-syl">Mi bémol</span><span class="lang-alpha">Eb</span>, tu retombes exactement sur ton point de départ : <span class="lang-syl">Si</span><span class="lang-alpha">B</span>. La boucle de routage est infinie.</p>
-                        <p class="text-sm text-slate-400 mt-2 en">The genius of this loop is its symmetry. If you descend a major third from <span class="lang-syl">Mi bémol</span><span class="lang-alpha">Eb</span>, you land exactly back on your starting point: <span class="lang-syl">Si</span><span class="lang-alpha">B</span>. The routing loop is infinite.</p>
+                        <p class="text-sm text-slate-400 mt-2 en">The genius of this loop is its symmetry. If you descend a major third from <span class="lang-syl">Mi♭</span><span class="lang-alpha">Eb</span>, you land exactly back on your starting point: <span class="lang-syl">Si</span><span class="lang-alpha">B</span>. The routing loop is infinite.</p>
 
                         <h4 class="font-bold text-white mt-6 border-b border-slate-700 pb-2 fr">2. Le moteur de saut (Les mesures 1 à 4)</h4>
                         <h4 class="font-bold text-white mt-6 border-b border-slate-700 pb-2 en">2. The Jump Engine (Measures 1 to 4)</h4>
@@ -1590,8 +1636,8 @@
                             <li><span class="text-slate-400">Start:</span> We are on <strong class="text-white">Bmaj7</strong> (We are at <span class="lang-syl">Si</span><span class="lang-alpha">B</span>).</li>
                             <li><span class="text-orange-400">Jump Command:</span> Tempo is running, Coltrane inserts a <strong class="text-orange-300">D7</strong> (The V of <span class="lang-syl">Sol</span><span class="lang-alpha">G</span>!). D7 acts as a redirect function.</li>
                             <li><span class="text-emerald-400">Landing:</span> Immediate resolution on <strong class="text-white">Gmaj7</strong> (We are at <span class="lang-syl">Sol</span><span class="lang-alpha">G</span>).</li>
-                            <li><span class="text-orange-400">New Command:</span> Immediately, he inserts a <strong class="text-orange-300">B♭7</strong> (The V of <span class="lang-syl">Mi bémol</span><span class="lang-alpha">Eb</span>!).</li>
-                            <li><span class="text-emerald-400">Landing:</span> Resolution on <strong class="text-white">E♭maj7</strong> (We are at <span class="lang-syl">Mi bémol</span><span class="lang-alpha">Eb</span>).</li>
+                            <li><span class="text-orange-400">New Command:</span> Immediately, he inserts a <strong class="text-orange-300">B♭7</strong> (The V of <span class="lang-syl">Mi♭</span><span class="lang-alpha">Eb</span>!).</li>
+                            <li><span class="text-emerald-400">Landing:</span> Resolution on <strong class="text-white">E♭maj7</strong> (We are at <span class="lang-syl">Mi♭</span><span class="lang-alpha">Eb</span>).</li>
                         </ul>
                         <p class="text-sm italic fr">En seulement 3 mesures, la grille t'a fait traverser trois tonalités complètes qui n'ont presque aucune note en commun.</p>
                         <p class="text-sm italic en">In just 3 measures, the matrix made you cross three full tonalities that share almost no common notes.</p>
@@ -1913,7 +1959,8 @@
 
         function switchTab(tabId) {
             try {
-                const tabs = ['concept', 'interactive', 'faq', 'masterclass', 'catalogue', 'training', 'grids'];
+                const tabs = ['concept', 'interactive', 'faq', 'masterclass', 'catalogue', 'training', 'grids', 'notation'];
+                const hlTab = tabId === 'notation' ? 'concept' : tabId;   // la page « Notation » garde l'onglet Introduction allumé
                 const inactiveClasses = "px-4 py-4 text-sm font-semibold text-slate-400 border-b-2 border-transparent hover:bg-slate-700 hover:text-slate-200 transition-colors whitespace-nowrap";
                 const activeClasses = "px-4 py-4 text-sm font-semibold text-blue-400 border-b-2 border-blue-400 hover:bg-slate-700 transition-colors whitespace-nowrap";
 
@@ -1922,8 +1969,8 @@
                     if (content) content.classList.toggle('active', t === tabId);
                     const btn = document.getElementById(`tab-${t}`);
                     if (btn) {
-                        btn.className = (t === tabId) ? activeClasses : inactiveClasses;
-                        btn.setAttribute('aria-current', t === tabId ? 'page' : 'false');
+                        btn.className = (t === hlTab) ? activeClasses : inactiveClasses;
+                        btn.setAttribute('aria-current', t === hlTab ? 'page' : 'false');
                     }
                 });
                 if (typeof onTabSwitched === 'function') onTabSwitched(tabId);
@@ -2156,7 +2203,7 @@
             if (viewMode === 'relative') {
                 rootPos = ((layerAbsRoot - masterAbsRoot) % 12 + 12) % 12;
                 L.subset.forEach(n => {
-                    let absNote = (n + L.transpo) % 12;
+                    let absNote = ((n + L.transpo) % 12 + 12) % 12;
                     let noteOnClock = ((absNote - masterAbsRoot) % 12 + 12) % 12;
                     activeNotes.push(noteOnClock);
                     intervalsObj[noteOnClock] = labels[((absNote - labelRootAbs) % 12 + 12) % 12];
@@ -2504,6 +2551,7 @@
         }
         function renderShapeUI() {
             renderRotChips();
+            if (typeof ntRefresh === 'function') ntRefresh();
             const host = document.getElementById('shape-lib');
             if (!host) return;
             const k1 = L1.subset ? shapeClassKey(L1.subset) : '', k2 = L2.subset ? shapeClassKey(L2.subset) : '';
@@ -2543,6 +2591,121 @@
             });
             slFocus = '';
         }
+
+        // ---------- Page « Notation de Yamaguchi » : explication détaillée + tableau de toutes les formes (v4.22.1) ----------
+        // Texte écrit pour l'app ; le tableau est calculé par l'app (même moteur que le Catalogue), rien n'est recopié du livre.
+        let ntN = 3;
+        const ntFormula = pcs => pcs.map(p => SHAPE_IV[p]).join(' ');
+        function ntDerivs(yd) {
+            const nf = yd.nf, n = nf.length, seen = new Set(), out = [];
+            for (let i = 0; i < n; i++) {
+                const rel = nf.map(x => (((x - nf[i]) % 12) + 12) % 12).sort((a, b) => a - b), k = rel.join(',');
+                if (seen.has(k)) continue;
+                seen.add(k);
+                out.push({ i, letter: YAM.LETTERS[i], f: ntFormula(rel) });
+            }
+            return out;
+        }
+        function ntRow(c, neu) {
+            const yd = c.yd;
+            const id = neu ? neuBr(yd.neu) : yd.tag + 'a';
+            const name = isEnglish ? c.nameEn : c.nameFr;
+            const rel = [];
+            if (yd.selfMirror) rel.push(tr('auto-miroir', 'self-mirror')); else if (yd.mirror) rel.push('↔ ' + (neu ? neuBr(yd.mirrorNeu) : yd.mirrorTag));
+            if (yd.z.length) rel.push('Z ' + (neu ? yd.zNeu.map(neuBr) : yd.zTags).join(' '));
+            if (yd.slt && !neu) rel.push('S.L.T. ' + yd.slt);
+            if (yd.mtl) rel.push(neu ? tr('mode de Messiaen ', 'Messiaen mode ') + yd.mtl : 'M.T.L. ' + yd.mtl);
+            if (c.trans < 12) rel.push(c.trans + ' ' + tr('transp.', 'transp.'));
+            const dv = ntDerivs(yd);
+            const dlist = dv.map(d => `<li><b>${esc(neu ? tr('pos.', 'pos.') + ' ' + (d.i + 1) : yd.tag + d.letter)}</b> <span class="nt-f">${esc(d.f)}</span></li>`).join('');
+            return `<li class="nt-row"><span class="nt-th">${thumbSVG(c.pcs)}</span>
+                <span class="nt-id"><b class="nt-code">${esc(id)}</b>${name ? `<span class="nt-name">${esc(name)}</span>` : ''}</span>
+                <span class="nt-fv"><span class="nt-f">${esc(ntFormula(yd.nf))}</span><span class="nt-v">${tr('vecteur', 'vector')} ${yd.vec.join('-')}</span></span>
+                <span class="nt-rel">${rel.map(r => `<i>${esc(r)}</i>`).join('')}</span>
+                <span class="nt-act"><button type="button" class="nt-btn nt-b1" data-nload="1" data-mask="${c.mask}" aria-label="${esc(tr('Charger ' + id + ' dans C1', 'Load ' + id + ' into L1'))}">→ ${tr('C1', 'L1')}</button><button type="button" class="nt-btn nt-b2" data-nload="2" data-mask="${c.mask}" aria-label="${esc(tr('Charger ' + id + ' dans C2', 'Load ' + id + ' into L2'))}">→ ${tr('C2', 'L2')}</button></span>
+                <details class="nt-det"><summary>${esc(tr('Dérivés (rotations)', 'Derivatives (rotations)'))}</summary><ul>${dlist}</ul></details></li>`;
+        }
+        let ntSig = '';
+        function ntRefresh() { const m = document.getElementById('content-notation'); if (m && m.classList.contains('active') && ntSig !== isEnglish + '|' + neutralShapes) renderNotation(); }
+        function renderNotation() {
+            ntSig = isEnglish + '|' + neutralShapes;
+            const host = document.getElementById('notation-root');
+            if (!host) return;
+            const neu = neutralShapes;
+            const cat = catalogue || (catalogue = buildCatalogue());
+            const count = n => cat.filter(c => c.yd.hasCode && c.n === n).length;
+            const rows = cat.filter(c => c.yd.hasCode && c.n === ntN);
+            const slt = Object.keys(YAM.SLT).map(k => { const [n, code] = k.split(':').map(Number); return { s: YAM.SLT[k], c: cat.find(x => x.yd.n === n && x.yd.code === code) }; });
+            const tri = cat.find(x => x.n === 2 && x.pcs.join(',') === '0,6');
+            if (tri) slt.push({ s: 1, c: tri });
+            slt.sort((a, b) => a.s - b.s);
+            const sltRows = slt.filter(x => x.c).map(({ s, c }) => {
+                const yd = c.yd;
+                const id = neu ? neuBr(yd.neu) : (yd.hasCode ? yd.tag + 'a' : yd.tag + 'N');
+                return `<li class="nt-row nt-slt"><span class="nt-th">${thumbSVG(c.pcs)}</span>
+                    <span class="nt-id"><b class="nt-code">${esc(neu ? id : 'S.L.T. ' + s)}</b>${neu ? '' : `<span class="nt-name">${esc(id)}</span>`}</span>
+                    <span class="nt-fv"><span class="nt-f">${esc(ntFormula(c.yd.nf))}</span><span class="nt-v">${c.n} ${tr('notes', 'notes')}</span></span>
+                    <span class="nt-rel"><i>${c.trans} ${esc(tr('transpositions possibles', 'possible transpositions'))}</i>${yd.mtl ? `<i>${esc(neu ? tr('mode de Messiaen ', 'Messiaen mode ') + yd.mtl : 'M.T.L. ' + yd.mtl)}</i>` : ''}</span></li>`;
+            }).join('');
+            const ex = cat.find(x => x.yd.n === 4 && x.yd.code === 6);
+            const fam = [3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button type="button" class="sl-fam nt-fam" data-n="${n}" aria-pressed="${n === ntN}" aria-label="${esc(tr(n + ' notes (' + count(n) + ' formes)', n + ' notes (' + count(n) + ' shapes)'))}">${n}</button>`).join('');
+            const L = (fr, en) => esc(tr(fr, en));
+            const back = `<button type="button" class="nt-back">← ${L('Retour à l\'introduction', 'Back to the introduction')}</button>`;
+            const readFr = neu
+                ? `<li><b>[2-4-2-4]</b> : le motif d'écarts. Ce sont les intervalles successifs de la forme, en demi-tons, jusqu'à retomber sur la tonique (ici 2 + 4 + 2 + 4 = 12). Le nombre de chiffres est le nombre de notes.</li><li><b>pos. 1, pos. 2…</b> : la position. La position 1 est la forme normale ; les suivantes sont ses dérivés, obtenus en déplaçant la racine sur la note suivante à chaque fois (boutons ↻/↺ du simulateur).</li>`
+                : `<li><b>4N</b> : le nombre de notes de la forme (ici 4).</li><li><b>(6)</b> : le numéro d'ordre de la forme parmi toutes les formes qui ont le même nombre de notes (il y en a 43 à 4 notes ; les effectifs sont sur les boutons du tableau, plus bas).</li><li><b>a</b> : la position. « a » est la forme normale ; b, c, d… sont ses dérivés : mêmes notes, mais à chaque lettre la racine se déplace sur la note suivante (boutons ↻/↺ du simulateur). 4N(6)b est donc la même forme que 4N(6)a, lue depuis une autre note.</li>`;
+            const readEn = neu
+                ? `<li><b>[2-4-2-4]</b>: the step pattern. These are the successive intervals of the shape, in semitones, until you come back to the root (here 2 + 4 + 2 + 4 = 12). The number of figures is the number of notes.</li><li><b>pos. 1, pos. 2…</b>: the position. Position 1 is the normal form; the next ones are its derivatives, obtained by moving the root to the next note each time (the ↻/↺ buttons of the simulator).</li>`
+                : `<li><b>4N</b>: the number of notes in the shape (here 4).</li><li><b>(6)</b>: the shape's order number among all shapes with the same number of notes (there are 43 with 4 notes; the totals are on the buttons of the table below).</li><li><b>a</b>: the position. “a” is the normal form; b, c, d… are its derivatives: same notes, but at each letter the root moves to the next note (the ↻/↺ buttons of the simulator). 4N(6)b is therefore the same shape as 4N(6)a, read from another note.</li>`;
+            const vocab = [
+                ['Forme normale', 'Normal form', 'Parmi toutes les rotations d\'une forme, c\'est la plus resserrée vers le grave : l\'écart entre la première et la dernière note est le plus petit possible, puis les premiers intervalles sont les plus courts. C\'est la position « a ».', 'Among all rotations of a shape, the one packed most tightly toward the bottom: the gap between its first and last note is as small as possible, then its first intervals are the shortest. This is position “a”.'],
+                ['Dérivés (rotations)', 'Derivatives (rotations)', 'Ce sont les mêmes notes lues depuis une autre racine. La géométrie de la forme ne change pas : seul le point de vue se déplace sur le cadran.', 'The same notes read from another root. The geometry of the shape does not change: only the point of view moves around the dial.'],
+                ['Transposition', 'Transposition', 'La forme glisse d\'un nombre de demi-tons (boutons −1 / +1) : c\'est toujours la même forme, à une autre hauteur. Un code désigne donc une forme « à transposition près ».', 'The shape slides by a number of semitones (−1 / +1 buttons): it is still the same shape, at another pitch. A code therefore names a shape “up to transposition”.'],
+                ['Miroir (↔)', 'Mirror (↔)', 'On lit les intervalles de la forme à l\'envers. Exemple : la triade majeure (1 3 5, soit 4 puis 3 demi-tons) a pour miroir la triade mineure (1 b3 5, soit 3 puis 4). Une forme qui se lit pareil dans les deux sens est dite auto-miroir.', 'The intervals of the shape are read backwards. Example: the major triad (1 3 5, i.e. 4 then 3 semitones) has the minor triad (1 b3 5, i.e. 3 then 4) as its mirror. A shape that reads the same both ways is called self-mirror.'],
+                ['Vecteur d\'intervalles', 'Interval vector', 'Six compteurs qui disent combien de fois chaque intervalle apparaît entre deux notes de la forme, dans l\'ordre : seconde mineure, seconde majeure, tierce mineure, tierce majeure, quarte, triton. Un intervalle compte avec son renversement (une septième majeure compte comme une seconde mineure). La triade majeure donne 0-0-1-1-1-0.', 'Six counters saying how many times each interval appears between two notes of the shape, in this order: minor second, major second, minor third, major third, fourth, tritone. An interval counts together with its inversion (a major seventh counts as a minor second). The major triad gives 0-0-1-1-1-0.'],
+                ['Relation Z', 'Z-relation', 'Deux formes différentes, qui ne sont pas l\'une le miroir de l\'autre, mais ont le même vecteur d\'intervalles : elles « sonnent » avec les mêmes intervalles sans se superposer.', 'Two different shapes that are not mirrors of each other but have the same interval vector: they contain the same intervals without overlapping.'],
+                ['Équivalence enharmonique', 'Enharmonic equivalence', 'Do♯ et Ré♭ sont traités comme la même hauteur. Les formules s\'écrivent avec des bémols (b2, b3, b6…) ; le bouton ♭/♯ de l\'en-tête choisit l\'écriture des notes.', 'C♯ and D♭ are treated as the same pitch. Formulas are written with flats (b2, b3, b6…); the ♭/♯ button in the header chooses how notes are spelled.']
+            ];
+            const vocabHtml = vocab.map(v => `<div class="nt-card"><h4>${esc(tr(v[0], v[1]))}</h4><p>${esc(tr(v[2], v[3]))}</p></div>`).join('');
+            const sltFr = neu
+                ? 'Certaines formes sont symétriques : après un certain nombre de demi-tons, elles se superposent à elles-mêmes. Elles n\'ont donc que quelques transpositions distinctes. C\'est le principe des modes à transpositions limitées d\'Olivier Messiaen (7 modes). La liste ci-dessous donne toutes les formes de ce type.'
+                : 'Certaines formes sont symétriques : après un certain nombre de demi-tons, elles se superposent à elles-mêmes, et n\'ont donc que quelques transpositions distinctes. Yamaguchi les numérote S.L.T. (Subsets of Limited Transposition), de 1 à 15, et c\'est une version plus large des modes à transpositions limitées de Messiaen (M.T.L., au nombre de 7), dont 7 des S.L.T. sont l\'équivalent. Exemple : S.L.T. 4 (1 2 b5 b6) retombe sur elle-même au bout de 6 demi-tons, elle n\'a donc que 6 transpositions.';
+            const sltEn = neu
+                ? 'Some shapes are symmetrical: after a certain number of semitones they map onto themselves, so they have only a few distinct transpositions. This is the principle of Olivier Messiaen\'s modes of limited transposition (7 modes). The list below gives every shape of this kind.'
+                : 'Some shapes are symmetrical: after a certain number of semitones they map onto themselves, so they have only a few distinct transpositions. Yamaguchi numbers them S.L.T. (Subsets of Limited Transposition), from 1 to 15; it is a wider version of Messiaen\'s modes of limited transposition (M.T.L., 7 of them), of which 7 of the S.L.T. are the equivalent. Example: S.L.T. 4 (1 2 b5 b6) lands on itself after 6 semitones, so it has only 6 transpositions.';
+            host.innerHTML = `${back}
+                <h2 class="nt-h2">${L(neu ? 'Notation neutre : explication détaillée' : 'Notation de Yamaguchi : explication détaillée', neu ? 'Neutral notation: detailed explanation' : 'Yamaguchi notation: detailed explanation')}</h2>
+                <p class="nt-p">${L(neu ? 'Chaque forme que l\'on peut dessiner en allumant des notes sur l\'horloge chromatique, à transposition près, est décrite ici par son motif d\'écarts. Cette page explique comment le lire ; le tableau du bas liste toutes les formes de 3 à 10 notes, calculées par l\'app. Pour retrouver une forme par son nom ou ses notes, utilise le Catalogue.' : 'Masaya Yamaguchi, dans son thésaurus des gammes, range toutes les formes que l\'on peut dessiner en allumant des notes sur l\'horloge chromatique, à transposition près, et donne à chacune un code court. Cette page explique comment le lire ; le tableau du bas liste toutes les formes de 3 à 10 notes, calculées par l\'app. Pour retrouver une forme par son nom ou ses notes, utilise le Catalogue.', neu ? 'Every shape you can draw by lighting notes on the chromatic clock, up to transposition, is described here by its step pattern. This page explains how to read it; the table at the bottom lists every shape of 3 to 10 notes, computed by the app. To find a shape by its name or its notes, use the Catalogue.' : 'In his thesaurus of scales, Masaya Yamaguchi sorts every shape you can draw by lighting notes on the chromatic clock, up to transposition, and gives each one a short code. This page explains how to read it; the table at the bottom lists every shape of 3 to 10 notes, computed by the app. To find a shape by its name or its notes, use the Catalogue.')}</p>
+                <h3 class="nt-h3">1. ${L('Lire un code', 'Reading a code')}</h3>
+                <div class="nt-ex">${ex ? thumbSVG(ex.pcs) : ''}<div><div class="nt-big">${esc(neu ? '[2-4-2-4]' : '4N(6)a')} &nbsp;1 2 b5 b6</div><ul class="nt-ul">${isEnglish ? readEn : readFr}</ul></div></div>
+                <h3 class="nt-h3">2. ${L('Vocabulaire', 'Vocabulary')}</h3>
+                <div class="nt-cards">${vocabHtml}</div>
+                <h3 class="nt-h3">3. ${L(neu ? 'Les formes à transposition limitée' : 'Les formes à transposition limitée (S.L.T.)', neu ? 'Shapes of limited transposition' : 'Shapes of limited transposition (S.L.T.)')}</h3>
+                <p class="nt-p">${L(sltFr, sltEn)}</p>
+                <ul class="nt-list">${sltRows}</ul>
+                <h3 class="nt-h3">4. ${L('Toutes les formes de 3 à 10 notes', 'All shapes of 3 to 10 notes')}</h3>
+                <p class="nt-p">${L('Choisis le nombre de notes. Chaque ligne donne le code de la forme normale (position a), sa formule, son vecteur d\'intervalles et ses relations (miroir, Z, S.L.T., nombre de transpositions) ; « Dérivés » déplie les positions b, c, d… Les boutons → C1 / → C2 chargent la forme dans le simulateur.', 'Choose the number of notes. Each line gives the code of the normal form (position a), its formula, its interval vector and its relations (mirror, Z, S.L.T., number of transpositions); “Derivatives” unfolds positions b, c, d… The → L1 / → L2 buttons load the shape into the simulator.')}</p>
+                <div class="sl-fams" role="group" aria-label="${L('Nombre de notes', 'Number of notes')}">${fam}</div>
+                <p class="nt-count" aria-live="polite">${rows.length} ${L('formes à', 'shapes with')} ${ntN} ${L('notes', 'notes')}</p>
+                <ul class="nt-list">${rows.map(c => ntRow(c, neu)).join('')}</ul>
+                ${back}`;
+        }
+        function showNotation() {
+            switchTab('notation');
+            renderNotation();
+            try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
+            const b = document.querySelector('#notation-root .nt-back'); if (b) b.focus({ preventScroll: true });
+        }
+        document.addEventListener('click', e => {
+            if (e.target.closest && e.target.closest('[data-nt-open]')) { showNotation(); return; }
+            const root = document.getElementById('notation-root');
+            if (!root || !root.contains(e.target)) return;
+            if (e.target.closest('.nt-back')) { switchTab('concept'); try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (_) { window.scrollTo(0, 0); } const o = [...document.querySelectorAll('[data-nt-open]')].find(x => x.offsetParent); if (o) o.focus({ preventScroll: true }); return; }
+            const fam = e.target.closest('.nt-fam');
+            if (fam) { ntN = Number(fam.dataset.n); renderNotation(); const f = root.querySelector(`.nt-fam[data-n="${ntN}"]`); if (f) f.focus({ preventScroll: true }); return; }
+            const ld = e.target.closest('[data-nload]');
+            if (ld) loadCatalogueShape(Number(ld.dataset.nload), Number(ld.dataset.mask));
+        });
 
         function getLayerName(L, selectId) {
             if (!L.subset) return isEnglish ? "Inactive" : "Inactif";
@@ -2880,6 +3043,7 @@
             const rotFwd1 = document.getElementById('rot-fwd-1');
             if (rotFwd1) {
                 rotFwd1.addEventListener('click', () => {
+                    if (!L1.subset) return;
                     if (viewMode === 'relative') { L1.deriv = (L1.deriv + 1) % L1.subset.length; } 
                     else { L1.deriv = (L1.deriv - 1 + L1.subset.length) % L1.subset.length; }
                     drawShape();
@@ -2889,6 +3053,7 @@
             const rotBwd1 = document.getElementById('rot-bwd-1');
             if (rotBwd1) {
                 rotBwd1.addEventListener('click', () => {
+                    if (!L1.subset) return;
                     if (viewMode === 'relative') { L1.deriv = (L1.deriv - 1 + L1.subset.length) % L1.subset.length; } 
                     else { L1.deriv = (L1.deriv + 1) % L1.subset.length; }
                     drawShape();
@@ -2923,6 +3088,7 @@
             const rotFwd2 = document.getElementById('rot-fwd-2');
             if (rotFwd2) {
                 rotFwd2.addEventListener('click', () => {
+                    if (!L2.subset) return;
                     if (viewMode === 'relative') { L2.deriv = (L2.deriv + 1) % L2.subset.length; } 
                     else { L2.deriv = (L2.deriv - 1 + L2.subset.length) % L2.subset.length; }
                     drawShape();
@@ -2932,6 +3098,7 @@
             const rotBwd2 = document.getElementById('rot-bwd-2');
             if (rotBwd2) {
                 rotBwd2.addEventListener('click', () => {
+                    if (!L2.subset) return;
                     if (viewMode === 'relative') { L2.deriv = (L2.deriv - 1 + L2.subset.length) % L2.subset.length; } 
                     else { L2.deriv = (L2.deriv + 1) % L2.subset.length; }
                     drawShape();
@@ -3707,6 +3874,7 @@
         function onTabSwitched(tabId) {
             if (tabId === 'interactive') fitClock();
             if (tabId === 'catalogue') renderCatalogue();
+            if (tabId === 'notation' && typeof renderNotation === 'function') renderNotation();
             if (tabId === 'training') renderTraining();
             if (tabId === 'grids' && typeof renderGrids === 'function') renderGrids();
         }
@@ -6390,9 +6558,9 @@
             if (grid) grid.addEventListener('click', e => {
                 const g = e.target.closest('button[data-goto]');
                 if (g) {
-                    catFilter.q = g.dataset.goto; catFilter.n = 0; catFilter.named = false; catFilter.sym = false; catFilter.run = 0;
+                    catFilter.q = g.dataset.goto; catFilter.n = 0; catFilter.named = false; catFilter.sym = false; catFilter.fav = false; catFilter.run = 0;
                     const si = document.getElementById('cat-search'); if (si) si.value = catFilter.q;
-                    ['cat-named', 'cat-sym'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+                    ['cat-named', 'cat-sym', 'cat-fav'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
                     const ru = document.getElementById('cat-run'); if (ru) ru.value = '0';
                     renderCatalogue();
                     grid.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -7413,7 +7581,7 @@ function grLoad() {
         if (raw) {
             cur = grClean(raw.g);
             GR.set = grCleanSet(raw.set);
-            if (raw.sel && Number.isInteger(raw.sel.b)) GR.sel = { b: raw.sel.b, i: raw.sel.i === 1 ? 1 : 0 };
+            if (raw.sel && Number.isInteger(raw.sel.b) && raw.sel.b >= 0) GR.sel = { b: raw.sel.b, i: raw.sel.i === 1 ? 1 : 0 };
             if (GR_TPL.some(t => t.id === raw.tplId)) GR.tplId = raw.tplId;
             if (Number.isInteger(raw.tplRoot) && raw.tplRoot >= 0 && raw.tplRoot < 12) GR.tplRoot = raw.tplRoot;
         }
@@ -7791,7 +7959,7 @@ function initGrids() {
 window.addEventListener('DOMContentLoaded', initGrids);
 
 // ===== v4.19 : réglages généraux (timbre d'écoute, piano allégé), sauvegarde, nouveautés, visite guidée =====
-const APP_KEY = 'yc-app', APP_VER = '4.22.0';
+const APP_KEY = 'yc-app', APP_VER = '4.22.1';
 const APP_TIMBRES = [['piano', 'Piano acoustique', 'Acoustic piano'], ['rhodes', 'Fender Rhodes', 'Fender Rhodes'], ['moog', 'Moog', 'Moog'], ['guitar', 'Guitare jazz', 'Jazz guitar'], ['harp', 'Harpe', 'Harp'], ['simple', 'Simple (léger)', 'Simple (light)']];
 const APP = { timbre: 'piano', lite: false, liteAuto: false, seen: '', tour: false, fresh: false };
 (function appLoad() {
@@ -7903,6 +8071,7 @@ function appRenderTools() {
 // ---------- Nouveautés et visite guidée ----------
 const APP_NEWS22 = [
     ['Liste des formes simplifiée', 'Simpler shape list', 'Une seule entrée par famille de rotations, le nom en premier. Les rotations (Altérée, Dorien, m7 ↔ 6…) s\'obtiennent avec ↻/↺ ou avec les puces sous le menu. Sur ordinateur et tablette, la « Bibliothèque de formes » montre chaque forme dessinée, avec son nom, ses intervalles et son code ; les formes rares restent dans le Catalogue.', 'One entry per family of rotations, name first. Rotations (Altered, Dorian, m7 ↔ 6…) come from ↻/↺ or from the chips under the menu. On computer and tablet, the “Shape library” shows each shape drawn, with its name, intervals and code; rare shapes stay in the Catalogue.'],
+    ['Notation de Yamaguchi expliquée', 'Yamaguchi notation explained', 'Dans l\'onglet Introduction, un bouton ouvre l\'explication détaillée du code (nombre de notes, numéro, position, miroir, vecteur, S.L.T.) et le tableau de toutes les formes de 3 à 10 notes, avec chargement dans le simulateur.', 'In the Introduction tab, a button opens the detailed explanation of the code (number of notes, number, position, mirror, vector, S.L.T.) and the table of all shapes of 3 to 10 notes, with loading into the simulator.'],
     ['Repères de fonctions en couleur', 'Colour-coded functions', 'Deux options du simulateur, désactivées par défaut : « Aspect néon » et « Fonctions en couleur » (rond = tierce, losange = quinte, triangle = septième ; bleu = C1, vert = C2), sur le cadran comme sur le clavier.', 'Two simulator options, off by default: “Neon look” and “Colour-coded functions” (circle = third, diamond = fifth, triangle = seventh; blue = L1, green = L2), on the dial and on the keyboard.'],
     ['Les notes s\'allument quand elles sonnent', 'Notes light up as they sound', 'Gamme, accords, arpèges C1 ↔ C2 ou simple clic : la note jouée s\'illumine sur le cadran et sur le clavier, en même temps que le son.', 'Scale, chords, L1 ↔ L2 arpeggios or a simple click: the note being played lights up on the dial and on the keyboard, in time with the sound.']
 ];
