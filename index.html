@@ -395,6 +395,11 @@
         body.theme-neon #clock .node.active-1 { border: 2px solid #60a5fa; background: radial-gradient(circle at 32% 28%, #1e3a5f 0%, #10203a 78%); box-shadow: 0 0 12px rgba(56, 189, 248, 0.72), 0 0 26px rgba(37, 99, 235, 0.38), inset 0 0 12px rgba(56, 189, 248, 0.28); }
         body.theme-neon #clock .node.active-2 { border: 2px solid #34d399; background: radial-gradient(circle at 32% 28%, #134e4a 0%, #0b2625 78%); box-shadow: 0 0 12px rgba(52, 211, 153, 0.72), 0 0 26px rgba(16, 185, 129, 0.38), inset 0 0 12px rgba(52, 211, 153, 0.28); }
         body.theme-neon #clock .node.shared { border: 2px solid #f8fafc; background: radial-gradient(circle at 32% 28%, #264366 0%, #112437 78%); box-shadow: 0 0 14px rgba(248, 250, 252, 0.75), 0 0 28px rgba(56, 189, 248, 0.45), inset 0 0 12px rgba(52, 211, 153, 0.3); }
+        body.theme-neon #clock .node:not(.shared) > div { background: transparent; }
+        body.theme-neon #clock .node.active-1 > div { background: rgba(29, 78, 216, 0.34); }
+        body.theme-neon #clock .node.active-2 > div { background: rgba(4, 120, 87, 0.40); }
+        body.theme-neon #clock .node.shared > div > div:first-child { background: rgba(29, 78, 216, 0.42); }
+        body.theme-neon #clock .node.shared > div > div:last-child { background: rgba(4, 120, 87, 0.5); }
         body.theme-neon #clock .node.has-root { box-shadow: 0 0 16px rgba(248, 113, 113, 0.7), 0 0 30px rgba(239, 68, 68, 0.35), inset 0 0 14px rgba(248, 113, 113, 0.28); }
         @media (max-width: 639px) { #neon-dial-backdrop .neon-fine, #neon-dial-backdrop .neon-outer-bezel { display: none; } body.theme-neon #clock.clock-container { margin-top: 1.25rem; margin-bottom: 0.75rem; } }
         @media (prefers-contrast: more), (forced-colors: active) { body.theme-neon polygon.poly-1, body.theme-neon polygon.poly-2 { filter: none; } #neon-dial-backdrop { display: none !important; } }
@@ -854,8 +859,8 @@
 
         <main id="content-training" class="tab-content p-6 md:p-8">
             <h2 class="text-2xl font-bold text-white mb-2"><span class="fr">Entraînement à l'oreille</span><span class="en">Ear training</span></h2>
-            <p class="text-sm text-slate-400 mb-5 max-w-3xl fr">Le programme joue une forme : un bourdon sur la racine, la gamme montante, puis l'accord. La racine change à chaque question, pour que tu reconnaisses la <strong>couleur</strong> de la forme et non une hauteur. Nomme-la, reconstruis-la degré par degré, ou retrouve-la sur l'horloge en dictée (sans bourdon), sur une, deux ou trois couches. Commence par les intervalles (niveau 1), puis monte vers les accords, les pentatoniques et les gammes à 7 notes. Une série de 10 ou 20 questions te donne un bilan chronométré (avec, si tu veux, un temps limité par question) ; tes résultats et tes réglages sont conservés dans ce navigateur, avec un record par exercice, longueur de série et limite de temps. La racine peut s'écouter seule à tout moment (bouton « ♪ Tonique » ou clic sur la case racine). En bas, ta progression se lit en barres par jour, en courbe sur 3, 6 ou 12 mois, et le bilan se télécharge en PDF à imprimer. La dictée à l'aveugle ne donne pas la racine : tu retrouves les notes elles-mêmes, puis une question bonus te demande le nom du mode. Le défi du jour te propose 10 questions (formes et intervalles) tirées de tes points faibles, avec un seul record par jour : ton meilleur résultat, et un bilan sur 30 jours ; le défi de la semaine en propose 20, avec son propre record hebdomadaire. Tes réussites au bonus sont gardées pour voir quels modes tu confonds le plus. En mode duo, après la dictée à l'aveugle, tu rejoues la gamme à ton instrument : le micro reconnaît tes notes (analyse dans le navigateur, rien n'est enregistré ni envoyé) : il vérifie aussi l'ordre (gamme montante) et mesure ta justesse en centièmes de ton. L'outil « Je joue, le programme devine » reconnaît la forme que tu joues à l'instrument, et chaque confusion du bonus propose un entraînement ciblé sur la paire de modes que tu mélanges. Un accordeur réagit au son du micro (note, octave, fréquence, écart en centièmes) ; le diapason (La4 de 400 à 480 Hz, par cran de 1 Hz) règle aussi les sons du simulateur ; ta justesse par note et par séance est gardée dans Ma progression ; et tu peux rejouer la forme reconnue sur une autre racine. L'entraînement est rangé en trois sous-onglets (Exercices, Au micro, Progression) et le micro gère les instruments transpositeurs (Si♭, Mi♭, Fa) : tu lis et joues les notes écrites, il convertit le son réel. L'accordeur de gamme te guide note par note dans la forme et la racine de ton choix (gamme ou arpège, montant, descendant ou aller-retour, au rythme que tu veux ou au tempo d'un décompte) et signale les notes à retravailler ; son bilan se compare à tes séances précédentes.</p>
-            <p class="text-sm text-slate-400 mb-5 max-w-3xl en">The program plays a shape: a drone on the root, the ascending scale, then the chord. The root changes every question, so you learn the <strong>colour</strong> of the shape rather than a pitch. Name it, rebuild it degree by degree, or find it on the clock in dictation mode (no drone), on one, two or three layers. Start with intervals (level 1), then move up to chords, pentatonics and 7-note scales. A series of 10 or 20 questions gives you a timed summary (with an optional time limit per question); your results and settings are kept in this browser, with one record per exercise, series length and time limit. The root can be played on its own at any time ("♪ Root" button or click on the root cell). Further down, your progress shows as daily bars, as a 3-, 6- or 12-month curve, and the summary downloads as a printable PDF. Blind dictation gives no root: you find the notes themselves, then a bonus question asks for the mode name. The daily challenge offers 10 questions (shapes and intervals) drawn from your weak points, with a single record per day: your best result, plus a 30-day summary; the weekly challenge offers 20, with its own weekly record. Your bonus answers are kept so you can see which modes you confuse most. In duo mode, after the blind dictation, you play the scale back on your instrument: the microphone recognises your notes (analysed in the browser, nothing is recorded or sent): it also checks the order (rising scale) and measures your tuning in cents. The “I play, the program guesses” tool recognises the shape you play on your instrument, and each bonus confusion offers a targeted practice on the pair of modes you mix up. A tuner reacts to the microphone sound (note, octave, frequency, deviation in cents); the reference pitch (A4 from 400 to 480 Hz, in 1 Hz steps) also tunes the simulator sounds; your tuning per note and per session is kept in My progress; and you can replay the recognised shape on another root. Training is split into three sub-tabs (Exercises, Microphone, Progress) and the microphone supports transposing instruments (B♭, E♭, F): you read and play the written notes, it converts the sounding pitch. The scale tuner guides you note by note through the shape and root of your choice (scale or arpeggio, rising, falling or both, at your own pace or at a set tempo after a count-in) and flags the notes to work on; its summary is compared with your earlier sessions.</p>
+            <p class="text-sm text-slate-400 mb-5 max-w-3xl fr">Le programme joue une forme : un bourdon sur la racine, la gamme montante, puis l'accord. La racine change à chaque question, pour que tu reconnaisses la <strong>couleur</strong> de la forme et non une hauteur. Nomme-la, reconstruis-la degré par degré, ou retrouve-la sur l'horloge en dictée (sans bourdon), sur une, deux ou trois couches. Commence par les intervalles (niveau 1), puis monte vers les accords, les pentatoniques et les gammes à 7 notes. Une série de 10 ou 20 questions te donne un bilan chronométré (avec, si tu veux, un temps limité par question) ; tes résultats et tes réglages sont conservés sur cet appareil, avec un record par exercice, longueur de série et limite de temps. La racine peut s'écouter seule à tout moment (bouton « ♪ Tonique » ou clic sur la case racine). En bas, ta progression se lit en barres par jour, en courbe sur 3, 6 ou 12 mois, et le bilan se télécharge en PDF à imprimer. La dictée à l'aveugle ne donne pas la racine : tu retrouves les notes elles-mêmes, puis une question bonus te demande le nom du mode. Le défi du jour te propose 10 questions (formes et intervalles) tirées de tes points faibles, avec un seul record par jour : ton meilleur résultat, et un bilan sur 30 jours ; le défi de la semaine en propose 20, avec son propre record hebdomadaire. Tes réussites au bonus sont gardées pour voir quels modes tu confonds le plus. En mode duo, après la dictée à l'aveugle, tu rejoues la gamme à ton instrument : le micro reconnaît tes notes (analyse sur l'appareil, rien n'est enregistré ni envoyé) : il vérifie aussi l'ordre (gamme montante) et mesure ta justesse en centièmes de ton. L'outil « Je joue, le programme devine » reconnaît la forme que tu joues à l'instrument, et chaque confusion du bonus propose un entraînement ciblé sur la paire de modes que tu mélanges. Un accordeur réagit au son du micro (note, octave, fréquence, écart en centièmes) ; le diapason (La4 de 400 à 480 Hz, par cran de 1 Hz) règle aussi les sons du simulateur ; ta justesse par note et par séance est gardée dans Ma progression ; et tu peux rejouer la forme reconnue sur une autre racine. L'entraînement est rangé en trois sous-onglets (Exercices, Au micro, Progression) et le micro gère les instruments transpositeurs (Si♭, Mi♭, Fa) : tu lis et joues les notes écrites, il convertit le son réel. L'accordeur de gamme te guide note par note dans la forme et la racine de ton choix (gamme ou arpège, montant, descendant ou aller-retour, au rythme que tu veux ou au tempo d'un décompte) et signale les notes à retravailler ; son bilan se compare à tes séances précédentes.</p>
+            <p class="text-sm text-slate-400 mb-5 max-w-3xl en">The program plays a shape: a drone on the root, the ascending scale, then the chord. The root changes every question, so you learn the <strong>colour</strong> of the shape rather than a pitch. Name it, rebuild it degree by degree, or find it on the clock in dictation mode (no drone), on one, two or three layers. Start with intervals (level 1), then move up to chords, pentatonics and 7-note scales. A series of 10 or 20 questions gives you a timed summary (with an optional time limit per question); your results and settings are kept on this device, with one record per exercise, series length and time limit. The root can be played on its own at any time ("♪ Root" button or click on the root cell). Further down, your progress shows as daily bars, as a 3-, 6- or 12-month curve, and the summary downloads as a printable PDF. Blind dictation gives no root: you find the notes themselves, then a bonus question asks for the mode name. The daily challenge offers 10 questions (shapes and intervals) drawn from your weak points, with a single record per day: your best result, plus a 30-day summary; the weekly challenge offers 20, with its own weekly record. Your bonus answers are kept so you can see which modes you confuse most. In duo mode, after the blind dictation, you play the scale back on your instrument: the microphone recognises your notes (analysed on the device, nothing is recorded or sent): it also checks the order (rising scale) and measures your tuning in cents. The “I play, the program guesses” tool recognises the shape you play on your instrument, and each bonus confusion offers a targeted practice on the pair of modes you mix up. A tuner reacts to the microphone sound (note, octave, frequency, deviation in cents); the reference pitch (A4 from 400 to 480 Hz, in 1 Hz steps) also tunes the simulator sounds; your tuning per note and per session is kept in My progress; and you can replay the recognised shape on another root. Training is split into three sub-tabs (Exercises, Microphone, Progress) and the microphone supports transposing instruments (B♭, E♭, F): you read and play the written notes, it converts the sounding pitch. The scale tuner guides you note by note through the shape and root of your choice (scale or arpeggio, rising, falling or both, at your own pace or at a set tempo after a count-in) and flags the notes to work on; its summary is compared with your earlier sessions.</p>
             <div id="training-root"></div>
         </main>
 
@@ -3111,7 +3116,7 @@
             try {
                 if (!audioCtx) {
                     const AC = window.AudioContext || window.webkitAudioContext;
-                    if (!AC) { flash('Audio non supporté par ce navigateur.', 'Audio not supported by this browser.'); return null; }
+                    if (!AC) { flash('Audio non pris en charge ici.', 'Audio not supported here.'); return null; }
                     audioCtx = new AC();
                     masterGain = audioCtx.createGain();
                     masterGain.gain.value = 0.7;
@@ -3607,7 +3612,9 @@
         }
         // Les 12 intitulés d'intervalle d'une couche, comme sur le cadran
         const FN_IVL = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'];
-        function fnKindAbs(L, pc) { return L && L.subset ? fnKind(FN_IVL[mod12(pc - layerRootAbs(L))]) : null; }
+        // Racine de référence des repères : celle de C1 pour C2 quand « Étiqueter C2 par rapport à la racine de C1 » est coché (comme le cadran)
+        function fnRefRoot(L) { return (L === L2 && c2LabelMode === 'master') ? masterRoot() : layerRootAbs(L); }
+        function fnKindAbs(L, pc) { return L && L.subset ? fnKind(FN_IVL[mod12(pc - fnRefRoot(L))]) : null; }
         function renderFnPips() {
             const clock = document.getElementById('clock');
             if (!clock) return;
@@ -3845,7 +3852,7 @@
             BLACK.forEach(([pc, boundary]) => { out += keyHtml(pc, boundary * W - BW / 2, BW, BH, true); });
             svg.innerHTML = out;
             if (typeof applyPlaying === 'function') applyPlaying();
-            const list = (s, L) => noteNames.map((n, pc) => s.has(pc) ? n + (fnColors ? fnTag(FN_IVL[mod12(pc - layerRootAbs(L))]) : '') : '').filter(Boolean).join(', ');
+            const list = (s, L) => noteNames.map((n, pc) => s.has(pc) ? n + (fnColors ? fnTag(FN_IVL[mod12(pc - fnRefRoot(L))]) : '') : '').filter(Boolean).join(', ');
             svg.setAttribute('aria-label', tr(`Clavier. C1 : ${list(s1, L1) || 'aucune'}. C2 : ${list(s2, L2) || 'aucune'}.`, `Keyboard. L1: ${list(s1, L1) || 'none'}. L2: ${list(s2, L2) || 'none'}.`));
         }
 
@@ -4411,7 +4418,7 @@
             let h = `<section class="mt-8 bg-slate-900 border border-slate-700 rounded-lg p-4" aria-labelledby="trn-prog-title">
                 <h3 id="trn-prog-title" class="text-base font-bold text-white mb-1">${tr('Ma progression', 'My progress')}</h3>`;
             if (!nAll) {
-                h += `<p class="text-sm text-slate-400">${tr('Aucune réponse enregistrée pour l\'instant : tes résultats s\'affichent ici au fil des questions (ils restent dans ce navigateur).', 'No answers recorded yet: your results will show up here as you play (they stay in this browser).')}</p>`;
+                h += `<p class="text-sm text-slate-400">${tr('Aucune réponse enregistrée pour l\'instant : tes résultats s\'affichent ici au fil des questions (ils restent sur cet appareil).', 'No answers recorded yet: your results will show up here as you play (they stay on this device).')}</p>`;
                 h += tuneHTML();
             } else {
                 h += `<div class="flex flex-wrap items-end gap-3 mb-3">
@@ -5763,7 +5770,7 @@
             const cur = () => micS(kind) === S && S.state === 'asking';
             const fail = msg => { if (cur()) { S.state = 'error'; S.err = msg; renderTraining(); } };
             const md = navigator.mediaDevices;
-            if (!md || !md.getUserMedia) { fail(tr('Micro indisponible ici (navigateur incompatible ou page non sécurisée).', 'Microphone unavailable here (unsupported browser or insecure page).')); return; }
+            if (!md || !md.getUserMedia) { fail(tr('Micro indisponible ici (non pris en charge ou page non sécurisée).', 'Microphone unavailable here (unsupported or insecure page).')); return; }
             stopAudio();
             // iOS : le synthé se met en pause pendant la prise du micro (il repart seul à la prochaine note), et la session audio
             // doit autoriser l'enregistrement AVANT la demande : à l'arrêt elle est repassée en « playback », qui peut refuser le micro au 2e lancement.
@@ -5771,7 +5778,7 @@
             micOn = true; setAudioSession('play-and-record');
             // Contexte audio réservé au micro, créé ici (geste de l'utilisateur) et fermé à l'arrêt : iOS libère alors le matériel tout de suite.
             let micCtx = null;
-            try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { micCtx = new AC(); if (micCtx.state === 'suspended') micCtx.resume().catch(() => {}); } } catch (e) { micCtx = null; }
+            try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { micCtx = new AC(); if (micCtx.state !== 'running' && micCtx.state !== 'closed') micCtx.resume().catch(() => {}); } } catch (e) { micCtx = null; }
             const release = () => { micOn = false; setAudioSession('playback'); if (micCtx) { try { micCtx.close(); } catch (_) { /* déjà fermé */ } } };
             const refused = e => e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
             const deniedMsg = tr('Accès au micro refusé : autorise-le dans les réglages de ton appareil, puis réessaie.', 'Microphone access denied: allow it in your device settings, then try again.');
@@ -5794,7 +5801,7 @@
             if (!cur()) { release(); stream.getTracks().forEach(t => t.stop()); return; }
             try {
                 let ctx = micCtx;
-                if (ctx && ctx.state === 'suspended') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 800))]);   // ne jamais attendre indéfiniment
+                if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 800))]);   // ne jamais attendre indéfiniment
                 if (!cur()) { release(); stream.getTracks().forEach(t => t.stop()); return; }
                 if (!ctx) { ctx = ensureAudio(); if (!ctx) throw new Error('audio'); stopAudio(); }   // repli : le contexte commun
                 const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
@@ -5806,7 +5813,7 @@
                 micOn = true; setAudioSession('play-and-record');
                 S.state = 'listening'; S.t0 = Date.now(); S.last = S.t0;
                 if (kind === 'duo') TRN.duoStats.rounds++;
-            } catch (e) { release(); stream.getTracks().forEach(t => t.stop()); fail(tr('Analyse du son impossible dans ce navigateur.', 'Sound analysis is not possible in this browser.')); return; }
+            } catch (e) { release(); stream.getTracks().forEach(t => t.stop()); fail(tr('Analyse du son impossible ici.', 'Sound analysis is not possible here.')); return; }
             renderTraining();
         }
         async function duoStart() {
@@ -7784,7 +7791,7 @@ function initGrids() {
 window.addEventListener('DOMContentLoaded', initGrids);
 
 // ===== v4.19 : réglages généraux (timbre d'écoute, piano allégé), sauvegarde, nouveautés, visite guidée =====
-const APP_KEY = 'yc-app', APP_VER = '4.21.1';
+const APP_KEY = 'yc-app', APP_VER = '4.22.0';
 const APP_TIMBRES = [['piano', 'Piano acoustique', 'Acoustic piano'], ['rhodes', 'Fender Rhodes', 'Fender Rhodes'], ['moog', 'Moog', 'Moog'], ['guitar', 'Guitare jazz', 'Jazz guitar'], ['harp', 'Harpe', 'Harp'], ['simple', 'Simple (léger)', 'Simple (light)']];
 const APP = { timbre: 'piano', lite: false, liteAuto: false, seen: '', tour: false, fresh: false };
 (function appLoad() {
@@ -7894,6 +7901,11 @@ function appRenderTools() {
 }
 
 // ---------- Nouveautés et visite guidée ----------
+const APP_NEWS22 = [
+    ['Liste des formes simplifiée', 'Simpler shape list', 'Une seule entrée par famille de rotations, le nom en premier. Les rotations (Altérée, Dorien, m7 ↔ 6…) s\'obtiennent avec ↻/↺ ou avec les puces sous le menu. Sur ordinateur et tablette, la « Bibliothèque de formes » montre chaque forme dessinée, avec son nom, ses intervalles et son code ; les formes rares restent dans le Catalogue.', 'One entry per family of rotations, name first. Rotations (Altered, Dorian, m7 ↔ 6…) come from ↻/↺ or from the chips under the menu. On computer and tablet, the “Shape library” shows each shape drawn, with its name, intervals and code; rare shapes stay in the Catalogue.'],
+    ['Repères de fonctions en couleur', 'Colour-coded functions', 'Deux options du simulateur, désactivées par défaut : « Aspect néon » et « Fonctions en couleur » (rond = tierce, losange = quinte, triangle = septième ; bleu = C1, vert = C2), sur le cadran comme sur le clavier.', 'Two simulator options, off by default: “Neon look” and “Colour-coded functions” (circle = third, diamond = fifth, triangle = seventh; blue = L1, green = L2), on the dial and on the keyboard.'],
+    ['Les notes s\'allument quand elles sonnent', 'Notes light up as they sound', 'Gamme, accords, arpèges C1 ↔ C2 ou simple clic : la note jouée s\'illumine sur le cadran et sur le clavier, en même temps que le son.', 'Scale, chords, L1 ↔ L2 arpeggios or a simple click: the note being played lights up on the dial and on the keyboard, in time with the sound.']
+];
 const APP_NEWS21 = [
     ['Sensibilité du micro', 'Microphone sensitivity', 'Dans les réglages du micro, « Haute » repère les sons très faibles : guitare acoustique, archtop ou électrique non branchée, posée près du téléphone. « Normale » reste idéale pour saxophone, trompette, piano ou une pièce animée.', 'In the microphone settings, “High” picks up very quiet sounds: acoustic, archtop or unplugged electric guitar close to the phone. “Normal” stays best for sax, trumpet, piano or a lively room.']
 ];
@@ -7923,7 +7935,7 @@ function appCloseModal(done) {
 function appShowNews() {
     appCloseModal(false); appModal.kind = 'news'; appModal.back = document.activeElement;
     const m = document.createElement('div'); m.id = 'app-modal'; m.className = 'app-center'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'app-mt');
-    m.innerHTML = `<div class="app-card"><h2 id="app-mt">${tr('Nouveautés de la version', 'What\'s new in version')} 4.21</h2><ul>${APP_NEWS21.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.20</h3><ul>${APP_NEWS20.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><div class="app-nav"><button type="button" class="app-btn" data-app="tour">${tr('Voir la visite guidée', 'Take the guided tour')}</button><button type="button" class="app-btn app-pri" data-app="close" id="app-mfirst">${tr('Compris', 'Got it')}</button></div></div>`;
+    m.innerHTML = `<div class="app-card"><h2 id="app-mt">${tr('Nouveautés de la version', 'What\'s new in version')} 4.22</h2><ul>${APP_NEWS22.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.21</h3><ul>${APP_NEWS21.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.20</h3><ul>${APP_NEWS20.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><div class="app-nav"><button type="button" class="app-btn" data-app="tour">${tr('Voir la visite guidée', 'Take the guided tour')}</button><button type="button" class="app-btn app-pri" data-app="close" id="app-mfirst">${tr('Compris', 'Got it')}</button></div></div>`;
     document.body.appendChild(m); const f = document.getElementById('app-mfirst'); if (f) f.focus();
 }
 function appShowTour(step) {
