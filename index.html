@@ -7021,18 +7021,31 @@ const GR_DIA = {
     min: [[0, 'm7'], [2, 'm7b5'], [3, 'maj7'], [5, 'm7'], [7, '7'], [8, 'maj7'], [10, '7']]
 };
 const GR_TPL = [
-    { id: 'ii-v-i', fr: 'II-V-I majeur (4 mesures)', en: 'Major ii-V-I (4 bars)', k: 'maj', bars: [[[2, 'm7']], [[7, '7']], [[0, 'maj7']], [[0, 'maj7']]] },
-    { id: 'ii-v-i-m', fr: 'II-V-I mineur (4 mesures)', en: 'Minor ii-V-I (4 bars)', k: 'min', bars: [[[2, 'm7b5']], [[7, '7b9']], [[0, 'm7']], [[0, 'm7']]] },
-    { id: 'turn', fr: 'Tour I-vi-ii-V (4 mesures)', en: 'I-vi-ii-V turnaround (4 bars)', k: 'maj', bars: [[[0, 'maj7'], [9, 'm7']], [[2, 'm7'], [7, '7']], [[0, 'maj7'], [9, 'm7']], [[2, 'm7'], [7, '7']]] },
-    { id: 'blues', fr: 'Blues de 12 mesures', en: '12-bar blues', k: 'maj', bars: [[[0, '7']], [[5, '7']], [[0, '7']], [[0, '7']], [[5, '7']], [[5, '7']], [[0, '7']], [[0, '7']], [[7, '7']], [[5, '7']], [[0, '7']], [[0, '7'], [7, '7']]] },
-    { id: 'cycle', fr: 'Cycle diatonique des quartes (8 mesures)', en: 'Diatonic cycle of fourths (8 bars)', k: 'maj', bars: [[[0, 'maj7']], [[5, 'maj7']], [[11, 'm7b5']], [[4, 'm7']], [[9, 'm7']], [[2, 'm7']], [[7, '7']], [[0, 'maj7']]] },
-    { id: 'giant', fr: 'Giant Steps, Coltrane (16 mesures, tonalité d\'origine : Si)', en: 'Giant Steps, Coltrane (16 bars, original key: B)', k: 'maj', root: 11, giant: true },
-    { id: 'blues-jazz', fr: 'Blues de jazz (12 mesures, avec II-V et accord diminué)', en: 'Jazz blues (12 bars, with ii-V and diminished chord)', k: 'maj', root: 5, bars: [[[0, '7']], [[5, '7']], [[0, '7']], [[7, 'm7'], [0, '7']], [[5, '7']], [[6, 'dim7']], [[0, '7']], [[4, 'm7'], [9, '7']], [[2, 'm7']], [[7, '7']], [[0, '7'], [9, '7']], [[2, 'm7'], [7, '7']]] },
-    { id: 'rhythm', fr: 'Rhythm changes (32 mesures, A A B A, tonalité d\'origine : Si♭)', en: 'Rhythm changes (32 bars, A A B A, original key: B♭)', k: 'maj', root: 10, bars: (() => {
+    { id: 'ii-v-i', grp: 'cad', fr: 'II-V-I majeur (4 mesures)', en: 'Major ii-V-I (4 bars)', k: 'maj', bars: [[[2, 'm7']], [[7, '7']], [[0, 'maj7']], [[0, 'maj7']]] },
+    { id: 'ii-v-i-m', grp: 'cad', fr: 'II-V-I mineur (4 mesures)', en: 'Minor ii-V-I (4 bars)', k: 'min', bars: [[[2, 'm7b5']], [[7, '7b9']], [[0, 'm7']], [[0, 'm7']]] },
+    { id: 'turn', grp: 'cad', fr: 'Tour I-vi-ii-V (4 mesures)', en: 'I-vi-ii-V turnaround (4 bars)', k: 'maj', bars: [[[0, 'maj7'], [9, 'm7']], [[2, 'm7'], [7, '7']], [[0, 'maj7'], [9, 'm7']], [[2, 'm7'], [7, '7']]] },
+    { id: 'blues', grp: 'blues', fr: 'Blues de 12 mesures', en: '12-bar blues', k: 'maj', bars: [[[0, '7']], [[5, '7']], [[0, '7']], [[0, '7']], [[5, '7']], [[5, '7']], [[0, '7']], [[0, '7']], [[7, '7']], [[5, '7']], [[0, '7']], [[0, '7'], [7, '7']]] },
+    { id: 'cycle', grp: 'cad', fr: 'Cycle diatonique des quartes (8 mesures)', en: 'Diatonic cycle of fourths (8 bars)', k: 'maj', bars: [[[0, 'maj7']], [[5, 'maj7']], [[11, 'm7b5']], [[4, 'm7']], [[9, 'm7']], [[2, 'm7']], [[7, '7']], [[0, 'maj7']]] },
+    { id: 'giant', grp: 'tune', fr: 'Giant Steps, Coltrane (16 mesures, tonalité d\'origine : Si)', en: 'Giant Steps, Coltrane (16 bars, original key: B)', k: 'maj', root: 11, giant: true },
+    { id: 'blues-jazz', grp: 'blues', fr: 'Blues de jazz (12 mesures, avec II-V et accord diminué)', en: 'Jazz blues (12 bars, with ii-V and diminished chord)', k: 'maj', root: 5, bars: [[[0, '7']], [[5, '7']], [[0, '7']], [[7, 'm7'], [0, '7']], [[5, '7']], [[6, 'dim7']], [[0, '7']], [[4, 'm7'], [9, '7']], [[2, 'm7']], [[7, '7']], [[0, '7'], [9, '7']], [[2, 'm7'], [7, '7']]] },
+    { id: 'rhythm', grp: 'form', fr: 'Rhythm changes (32 mesures, A A B A, tonalité d\'origine : Si♭)', en: 'Rhythm changes (32 bars, A A B A, original key: B♭)', k: 'maj', root: 10, bars: (() => {
         const A = [[[0, 'maj7'], [9, '7']], [[2, 'm7'], [7, '7']], [[4, 'm7'], [9, '7']], [[2, 'm7'], [7, '7']], [[7, 'm7'], [0, '7']], [[5, 'maj7'], [6, 'dim7']], [[0, 'maj7'], [9, '7']], [[2, 'm7'], [7, '7']]];
         const B = [[[4, '7']], [[4, '7']], [[9, '7']], [[9, '7']], [[2, '7']], [[2, '7']], [[7, '7']], [[7, '7']]];
         return [].concat(A, A, B, A);
-    })() }
+    })() },
+    { id: 'blues-qc', grp: 'blues', fr: 'Blues de 12 mesures, changement rapide (IV dès la mesure 2)', en: '12-bar blues, quick change (IV in bar 2)', k: 'maj', bars: [[[0, '7']], [[5, '7']], [[0, '7']], [[0, '7']], [[5, '7']], [[5, '7']], [[0, '7']], [[0, '7']], [[7, '7']], [[5, '7']], [[0, '7']], [[0, '7'], [7, '7']]] },
+    { id: 'blues-min', grp: 'blues', fr: 'Blues mineur de 12 mesures', en: '12-bar minor blues', k: 'min', bars: [[[0, 'm7']], [[0, 'm7']], [[0, 'm7']], [[0, 'm7']], [[5, 'm7']], [[5, 'm7']], [[0, 'm7']], [[0, 'm7']], [[8, '7']], [[7, '7b9']], [[0, 'm7']], [[0, 'm7'], [7, '7b9']]] },
+    { id: 'blues-bird', grp: 'blues', fr: 'Blues bebop (12 mesures, II-V en cascade, tonalité d\'origine : Fa)', en: 'Bebop blues (12 bars, cascading ii-V, original key: F)', k: 'maj', root: 5, bars: [[[0, 'maj7']], [[11, 'm7b5'], [4, '7']], [[9, 'm7'], [2, '7']], [[7, 'm7'], [0, '7']], [[5, '7']], [[5, 'm7'], [10, '7']], [[4, 'm7'], [9, '7']], [[3, 'm7'], [8, '7']], [[2, 'm7']], [[7, '7']], [[0, 'maj7'], [9, '7']], [[2, 'm7'], [7, '7']]] },
+    { id: 'cycle-rel', grp: 'cad', fr: 'II-V-I majeur puis II-V mineur relatif (8 mesures)', en: 'Major ii-V-I then relative minor ii-V (8 bars)', k: 'maj', bars: [[[2, 'm7']], [[7, '7']], [[0, 'maj7']], [[5, 'maj7']], [[11, 'm7b5']], [[4, '7b9']], [[9, 'm7']], [[9, 'm7']]] },
+    { id: 'andalouse', grp: 'cad', fr: 'Cadence andalouse (4 mesures, tonalité d\'origine : La mineur)', en: 'Andalusian cadence (4 bars, original key: A minor)', k: 'min', root: 9, bars: [[[0, 'min']], [[10, 'maj']], [[8, 'maj']], [[7, '7']]] },
+    { id: 'rhythm-a', grp: 'form', fr: 'Rhythm changes, section A seule (8 mesures, tonalité d\'origine : Si♭)', en: 'Rhythm changes, A section only (8 bars, original key: B♭)', k: 'maj', root: 10, bars: [[[0, 'maj7'], [9, '7']], [[2, 'm7'], [7, '7']], [[4, 'm7'], [9, '7']], [[2, 'm7'], [7, '7']], [[7, 'm7'], [0, '7']], [[5, 'maj7'], [6, 'dim7']], [[0, 'maj7'], [9, '7']], [[2, 'm7'], [7, '7']]] },
+    { id: 'rhythm-b', grp: 'form', fr: 'Rhythm changes, pont seul (8 mesures, tonalité d\'origine : Si♭)', en: 'Rhythm changes, bridge only (8 bars, original key: B♭)', k: 'maj', root: 10, bars: [[[4, '7']], [[4, '7']], [[9, '7']], [[9, '7']], [[2, '7']], [[2, '7']], [[7, '7']], [[7, '7']]] },
+    { id: 'modal', grp: 'form', fr: 'Forme modale A A B A (32 mesures, dorien, pont un demi-ton plus haut, tonalité d\'origine : Ré)', en: 'Modal A A B A form (32 bars, Dorian, bridge a semitone higher, original key: D)', k: 'min', root: 2, bars: (() => {
+        const A = Array.from({ length: 8 }, () => [[0, 'm7']]), B = Array.from({ length: 8 }, () => [[1, 'm7']]);
+        return [].concat(A, A, B, A);
+    })() },
+    { id: 'canon', grp: 'tune', fr: 'Canon de Pachelbel (progression de 8 mesures, domaine public, tonalité d\'origine : Ré)', en: 'Pachelbel\'s Canon (8-bar progression, public domain, original key: D)', k: 'maj', root: 2, bars: [[[0, 'maj']], [[7, 'maj']], [[9, 'min']], [[4, 'min']], [[5, 'maj']], [[0, 'maj']], [[5, 'maj']], [[7, 'maj']]] },
+    { id: 'rising-sun', grp: 'tune', fr: 'The House of the Rising Sun (chant traditionnel, 16 mesures en 6/8, tonalité d\'origine : La mineur)', en: 'The House of the Rising Sun (traditional, 16 bars in 6/8, original key: A minor)', k: 'min', root: 9, meter: '6/8', bars: [[[0, 'min']], [[3, 'maj']], [[5, 'maj']], [[8, 'maj']], [[0, 'min']], [[3, 'maj']], [[7, '7']], [[7, '7']], [[0, 'min']], [[3, 'maj']], [[5, 'maj']], [[8, 'maj']], [[0, 'min']], [[7, '7']], [[0, 'min']], [[7, '7']]] }
 ];
 
 // Cellule 1-2-3-5 du cours (chapitre 7) : 24 permutations, classées en 4 groupes selon la note de départ
@@ -7083,7 +7096,7 @@ function grClean(o) {
     } catch (e) { return null; }
 }
 function grFromTemplate(t, root) {
-    const g = grNewGrid(tr(t.fr, t.en).replace(/ \(.*$/, ''), '4/4', 1);
+    const g = grNewGrid(tr(t.fr, t.en).replace(/ \(.*$/, ''), t.meter || '4/4', 1);
     let bars;
     if (t.giant) bars = GS.map(m => m.map(c => [mod12(c.r - 11), c.q]));
     else bars = t.bars;
@@ -7917,6 +7930,11 @@ function grLoad() {
 const grById = id => document.getElementById(id);
 // instrument transpositeur : la grille est écrite en notes écrites, à rappeler sur les exports et l'impression
 const grWrittenTag = () => (GR.set.written && instOff()) ? ` · ${tr('notes écrites', 'written pitch')} (${instShort()})` : '';
+const GR_TPL_GRP = [['blues', 'Blues', 'Blues'], ['cad', 'Cadences et cycles', 'Cadences and cycles'], ['form', 'Formes de 32 mesures et modales', '32-bar and modal forms'], ['tune', 'Morceaux et progressions connues', 'Well-known tunes and progressions']];
+function grTplSelHTML() {
+    const opt = t => `<option value="${esc(t.id)}"${t.id === GR.tplId ? ' selected' : ''}>${esc(tr(t.fr, t.en))}</option>`;
+    return `<label class="gr-f gr-grow"><span>${tr('Modèle', 'Template')}</span><select id="gr-tpl" class="gr-sel">${GR_TPL_GRP.map(([k, f, e]) => `<optgroup label="${esc(tr(f, e))}">${GR_TPL.filter(t => t.grp === k).map(opt).join('')}</optgroup>`).join('')}</select></label>`;
+}
 function grSelHTML(id, label, opts, val, cls) {
     return `<label class="gr-f ${cls || ''}"><span>${esc(label)}</span><select id="${id}" class="gr-sel">${opts.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(val) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
 }
@@ -8056,12 +8074,11 @@ function grRenderCompat() {
         ${all.length === 0 ? `<p class="gr-hint">${tr('Aucune gamme avec ces filtres : essaie « Toutes » ou décoche « Formes nommées seulement ».', 'No scale with these filters: try “All” or untick “Named shapes only”.')}</p>` : ''}`;
 }
 function grRenderSaved() {
-    const tplOpts = GR_TPL.map(t => [t.id, tr(t.fr, t.en)]);
     const roots = Array.from({ length: 12 }, (_, p) => [String(p), grNote(p)]);
     grById('gr-saved').innerHTML = `
         <h3 class="gr-h3">${tr('Modèles et grilles enregistrées', 'Templates and saved charts')}</h3>
         <div class="gr-row">
-            ${grSelHTML('gr-tpl', tr('Modèle', 'Template'), tplOpts, GR.tplId, 'gr-grow')}
+            ${grTplSelHTML()}
             ${grSelHTML('gr-tplroot', tr('Tonalité du modèle', 'Template key'), roots, GR.tplRoot)}
             <button type="button" class="gr-btn" data-act="tpl">${tr('Créer la grille', 'Create chart')}</button>
         </div>
@@ -8301,7 +8318,7 @@ function initGrids() {
 window.addEventListener('DOMContentLoaded', initGrids);
 
 // ===== v4.19 : réglages généraux (timbre d'écoute, piano allégé), sauvegarde, nouveautés, visite guidée =====
-const APP_KEY = 'yc-app', APP_VER = '4.24.0';
+const APP_KEY = 'yc-app', APP_VER = '4.25.0';
 const APP_TIMBRES = [['piano', 'Piano acoustique', 'Acoustic piano'], ['rhodes', 'Fender Rhodes', 'Fender Rhodes'], ['moog', 'Moog', 'Moog'], ['guitar', 'Guitare jazz', 'Jazz guitar'], ['harp', 'Harpe', 'Harp'], ['simple', 'Simple (léger)', 'Simple (light)']];
 const APP = { timbre: 'piano', lite: false, liteAuto: false, seen: '', tour: false, fresh: false };
 (function appLoad() {
@@ -8411,17 +8428,14 @@ function appRenderTools() {
 }
 
 // ---------- Nouveautés et visite guidée ----------
+const APP_NEWS25 = [
+    ['Un répertoire de grilles', 'A library of chart templates', 'Les modèles de l\'onglet Grilles sont classés par famille et passent de 8 à 18 : blues à changement rapide, blues mineur, blues bebop, forme modale A A B A, rhythm changes (section A seule, pont seul), II-V-I majeur puis mineur relatif, cadence andalouse, canon de Pachelbel et un chant traditionnel. Ce sont des suites d\'accords, sans mélodie, à créer dans la tonalité de ton choix.', 'The templates in the Charts tab are now grouped by family and go from 8 to 18: quick-change blues, minor blues, bebop blues, modal A A B A form, rhythm changes (A section only, bridge only), major ii-V-I then relative minor ii-V, Andalusian cadence, Pachelbel\'s Canon and a traditional song. They are chord sequences only, no melody, and can be created in any key.']
+];
 const APP_NEWS24 = [
     ['Import d\'un lien iReal Pro', 'iReal Pro link import', 'Dans les Grilles, colle un lien irealb:// (iReal Pro : Partager, format « iReal Pro ») : les accords deviennent une grille, reprises et fins dépliées, avec la liste des simplifications. L\'analyse se fait sur l\'appareil, rien n\'est envoyé.', 'In the Charts tab, paste an irealb:// link (iReal Pro: Share, “iReal Pro” format): the chords become a chart, with repeats and endings unfolded and a list of simplifications. The link is read on the device, nothing is sent.']
 ];
 const APP_NEWS23 = [
     ['Générateur d\'exercices dans les Grilles', 'Exercise generator in the Charts tab', 'Sous « Modèles », crée en un clic un II-V-I (majeur, mineur, substitution tritonique), un cycle de dominantes, un tour I-vi-ii-V ou le cycle de Coltrane dans 1 à 12 tonalités, par tons, demi-tons, quartes ou tierces. Deux modèles de plus : blues de jazz et rhythm changes.', 'Under “Templates”, build in one tap a ii-V-I (major, minor, tritone substitution), a dominant cycle, an I-vi-ii-V turnaround or the Coltrane cycle through 1 to 12 keys, by whole tones, semitones, fourths or thirds. Two more templates: jazz blues and rhythm changes.']
-];
-const APP_NEWS22 = [
-    ['Liste des formes simplifiée', 'Simpler shape list', 'Une seule entrée par famille de rotations, le nom en premier. Les rotations (Altérée, Dorien, m7 ↔ 6…) s\'obtiennent avec ↻/↺ ou avec les puces sous le menu. Sur ordinateur et tablette, la « Bibliothèque de formes » montre chaque forme dessinée, avec son nom, ses intervalles et son code ; les formes rares restent dans le Catalogue.', 'One entry per family of rotations, name first. Rotations (Altered, Dorian, m7 ↔ 6…) come from ↻/↺ or from the chips under the menu. On computer and tablet, the “Shape library” shows each shape drawn, with its name, intervals and code; rare shapes stay in the Catalogue.'],
-    ['Notation de Yamaguchi expliquée', 'Yamaguchi notation explained', 'Dans l\'onglet Introduction, un bouton ouvre l\'explication détaillée du code (nombre de notes, numéro, position, miroir, vecteur, S.L.T.) et le tableau de toutes les formes de 3 à 10 notes, avec chargement dans le simulateur.', 'In the Introduction tab, a button opens the detailed explanation of the code (number of notes, number, position, mirror, vector, S.L.T.) and the table of all shapes of 3 to 10 notes, with loading into the simulator.'],
-    ['Repères de fonctions en couleur', 'Colour-coded functions', 'Deux options du simulateur, désactivées par défaut : « Aspect néon » et « Fonctions en couleur » (rond = tierce, losange = quinte, triangle = septième ; bleu = C1, vert = C2), sur le cadran comme sur le clavier.', 'Two simulator options, off by default: “Neon look” and “Colour-coded functions” (circle = third, diamond = fifth, triangle = seventh; blue = L1, green = L2), on the dial and on the keyboard.'],
-    ['Les notes s\'allument quand elles sonnent', 'Notes light up as they sound', 'Gamme, accords, arpèges C1 ↔ C2 ou simple clic : la note jouée s\'illumine sur le cadran et sur le clavier, en même temps que le son.', 'Scale, chords, L1 ↔ L2 arpeggios or a simple click: the note being played lights up on the dial and on the keyboard, in time with the sound.']
 ];
 const APP_TOUR = [
     [null, 'Bienvenue', 'Welcome', 'Cadran Chromatique réunit la théorie, un simulateur, l\'entraînement de l\'oreille et des grilles d\'accords. Voici les 7 onglets en quelques secondes.', 'Chromatic Dial brings together theory, a simulator, ear training and chord charts. Here are the 7 tabs in a few seconds.'],
@@ -8444,7 +8458,7 @@ function appCloseModal(done) {
 function appShowNews() {
     appCloseModal(false); appModal.kind = 'news'; appModal.back = document.activeElement;
     const m = document.createElement('div'); m.id = 'app-modal'; m.className = 'app-center'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'app-mt');
-    m.innerHTML = `<div class="app-card"><h2 id="app-mt">${tr('Nouveautés de la version', 'What\'s new in version')} 4.24</h2><ul>${APP_NEWS24.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.23</h3><ul>${APP_NEWS23.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.22</h3><ul>${APP_NEWS22.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><div class="app-nav"><button type="button" class="app-btn" data-app="tour">${tr('Voir la visite guidée', 'Take the guided tour')}</button><button type="button" class="app-btn app-pri" data-app="close" id="app-mfirst">${tr('Compris', 'Got it')}</button></div></div>`;
+    m.innerHTML = `<div class="app-card"><h2 id="app-mt">${tr('Nouveautés de la version', 'What\'s new in version')} 4.25</h2><ul>${APP_NEWS25.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.24</h3><ul>${APP_NEWS24.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.23</h3><ul>${APP_NEWS23.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><div class="app-nav"><button type="button" class="app-btn" data-app="tour">${tr('Voir la visite guidée', 'Take the guided tour')}</button><button type="button" class="app-btn app-pri" data-app="close" id="app-mfirst">${tr('Compris', 'Got it')}</button></div></div>`;
     document.body.appendChild(m); const f = document.getElementById('app-mfirst'); if (f) f.focus();
 }
 function appShowTour(step) {
