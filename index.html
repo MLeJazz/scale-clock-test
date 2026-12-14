@@ -238,6 +238,13 @@
         #grids-root .gr-card { background: #1e293b; border: 1px solid #334155; border-radius: .75rem; padding: .9rem; margin-bottom: .9rem; min-width: 0; }
         #grids-root .gr-h3 { font-size: 1.05rem; font-weight: 700; color: #bfdbfe; margin: 0 0 .6rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; }
         #grids-root .gr-meta { font-size: .75rem; font-weight: 500; color: #94a3b8; }
+        #grids-root .gr-gen { border: 1px solid #334155; border-radius: .6rem; padding: .8rem; margin: .4rem 0 1rem; background: #0b1220; }
+        #grids-root .gr-gen .gr-h3 { font-size: .98rem; }
+        #grids-root textarea.gr-inp { width: 100%; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .75rem; min-height: 4.5rem; }
+        #grids-root .gr-gen > .gr-f { margin-bottom: .5rem; }
+        #grids-root .gr-recap { margin: .4rem 0 0; padding-left: 1.1rem; font-size: .8rem; color: #cbd5e1; list-style: disc; }
+        #grids-root .gr-recap li { margin: .2rem 0; }
+        @media (max-width: 520px) { #grids-root .gr-gen .gr-f { flex: 1 1 100%; } #grids-root .gr-gen .gr-sel { width: 100%; } }
         #grids-root .gr-row { display: flex; flex-wrap: wrap; gap: .6rem .8rem; align-items: flex-end; margin-bottom: .6rem; min-width: 0; }
         #grids-root .gr-f { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
         #grids-root .gr-f > span, #grids-root .gr-sub { font-size: .7rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .03em; }
@@ -7019,7 +7026,13 @@ const GR_TPL = [
     { id: 'turn', fr: 'Tour I-vi-ii-V (4 mesures)', en: 'I-vi-ii-V turnaround (4 bars)', k: 'maj', bars: [[[0, 'maj7'], [9, 'm7']], [[2, 'm7'], [7, '7']], [[0, 'maj7'], [9, 'm7']], [[2, 'm7'], [7, '7']]] },
     { id: 'blues', fr: 'Blues de 12 mesures', en: '12-bar blues', k: 'maj', bars: [[[0, '7']], [[5, '7']], [[0, '7']], [[0, '7']], [[5, '7']], [[5, '7']], [[0, '7']], [[0, '7']], [[7, '7']], [[5, '7']], [[0, '7']], [[0, '7'], [7, '7']]] },
     { id: 'cycle', fr: 'Cycle diatonique des quartes (8 mesures)', en: 'Diatonic cycle of fourths (8 bars)', k: 'maj', bars: [[[0, 'maj7']], [[5, 'maj7']], [[11, 'm7b5']], [[4, 'm7']], [[9, 'm7']], [[2, 'm7']], [[7, '7']], [[0, 'maj7']]] },
-    { id: 'giant', fr: 'Giant Steps, Coltrane (16 mesures, tonalité d\'origine : Si)', en: 'Giant Steps, Coltrane (16 bars, original key: B)', k: 'maj', root: 11, giant: true }
+    { id: 'giant', fr: 'Giant Steps, Coltrane (16 mesures, tonalité d\'origine : Si)', en: 'Giant Steps, Coltrane (16 bars, original key: B)', k: 'maj', root: 11, giant: true },
+    { id: 'blues-jazz', fr: 'Blues de jazz (12 mesures, avec II-V et accord diminué)', en: 'Jazz blues (12 bars, with ii-V and diminished chord)', k: 'maj', root: 5, bars: [[[0, '7']], [[5, '7']], [[0, '7']], [[7, 'm7'], [0, '7']], [[5, '7']], [[6, 'dim7']], [[0, '7']], [[4, 'm7'], [9, '7']], [[2, 'm7']], [[7, '7']], [[0, '7'], [9, '7']], [[2, 'm7'], [7, '7']]] },
+    { id: 'rhythm', fr: 'Rhythm changes (32 mesures, A A B A, tonalité d\'origine : Si♭)', en: 'Rhythm changes (32 bars, A A B A, original key: B♭)', k: 'maj', root: 10, bars: (() => {
+        const A = [[[0, 'maj7'], [9, '7']], [[2, 'm7'], [7, '7']], [[4, 'm7'], [9, '7']], [[2, 'm7'], [7, '7']], [[7, 'm7'], [0, '7']], [[5, 'maj7'], [6, 'dim7']], [[0, 'maj7'], [9, '7']], [[2, 'm7'], [7, '7']]];
+        const B = [[[4, '7']], [[4, '7']], [[9, '7']], [[9, '7']], [[2, '7']], [[2, '7']], [[7, '7']], [[7, '7']]];
+        return [].concat(A, A, B, A);
+    })() }
 ];
 
 // Cellule 1-2-3-5 du cours (chapitre 7) : 24 permutations, classées en 4 groupes selon la note de départ
@@ -7079,6 +7092,310 @@ function grFromTemplate(t, root) {
     g.key = { r: root, m: t.k };
     return g;
 }
+// ---------- Générateur d'exercices (enchaînements de tonalités : II-V-I, cycles, tours) ----------
+// Chaque exercice est une cellule de mesures écrite pour la tonique 0 ; le générateur la répète dans plusieurs tonalités, en la décalant d'un intervalle constant.
+// Les formes sont génériques (aucune grille de morceau) ; la tonalité de départ est celle du modèle ci-dessus.
+const grRep = (n, f) => Array.from({ length: n }, f);
+const GR_GEN_KINDS = [
+    { id: 'iivi', fr: 'II-V-I majeur', en: 'Major ii-V-I', k: 'maj', step: -2, n: 6, len: true, dense: true,
+      cell: (l, d) => [].concat(d ? [[[2, 'm7'], [7, '7']]] : [[[2, 'm7']], [[7, '7']]], grRep(l, () => [[0, 'maj7']])) },
+    { id: 'iivim', fr: 'II-V-I mineur', en: 'Minor ii-V-I', k: 'min', step: -2, n: 6, len: true, dense: true,
+      cell: (l, d) => [].concat(d ? [[[2, 'm7b5'], [7, '7b9']]] : [[[2, 'm7b5']], [[7, '7b9']]], grRep(l, () => [[0, 'm7']])) },
+    { id: 'iivitt', fr: 'II-V-I majeur, substitution tritonique', en: 'Major ii-V-I, tritone substitution', k: 'maj', step: -2, n: 6, len: true, dense: true,
+      cell: (l, d) => [].concat(d ? [[[2, 'm7'], [1, '7']]] : [[[2, 'm7']], [[1, '7']]], grRep(l, () => [[0, 'maj7']])) },
+    { id: 'dom', fr: 'Cycle de dominantes', en: 'Dominant cycle', k: 'maj', step: 5, n: 12, len: true, dense: false,
+      cell: l => grRep(l, () => [[0, '7']]) },
+    { id: 'turn', fr: 'Tour I-vi-ii-V enchaîné', en: 'Chained I-vi-ii-V turnaround', k: 'maj', step: 5, n: 12, len: false, dense: false,
+      cell: () => [[[0, 'maj7'], [9, 'm7']], [[2, 'm7'], [7, '7']]] },
+    { id: 'colt', fr: 'Cycle de Coltrane (3 centres en tierces majeures)', en: 'Coltrane cycle (three major-third centres)', k: 'maj', step: -1, n: 1, len: false, dense: false,
+      cell: () => {
+          const t = [0, 8, 4], out = t.map((x, i) => [[x, 'maj7'], [(t[(i + 1) % 3] + 7) % 12, '7']]);
+          out.push([[2, 'm7'], [7, '7']]);
+          return out;
+      } }
+];
+const GR_GEN_STEPS = [
+    [-2, 'Tons descendants (−2)', 'Descending whole tones (−2)'], [2, 'Tons ascendants (+2)', 'Ascending whole tones (+2)'],
+    [-1, 'Demi-tons descendants (−1)', 'Descending semitones (−1)'], [1, 'Demi-tons ascendants (+1)', 'Ascending semitones (+1)'],
+    [5, 'Cycle des quartes (+5)', 'Cycle of fourths (+5)'], [7, 'Cycle des quintes (+7)', 'Cycle of fifths (+7)'],
+    [-4, 'Tierces majeures descendantes (−4)', 'Descending major thirds (−4)'], [4, 'Tierces majeures ascendantes (+4)', 'Ascending major thirds (+4)'],
+    [-3, 'Tierces mineures descendantes (−3)', 'Descending minor thirds (−3)'], [3, 'Tierces mineures ascendantes (+3)', 'Ascending minor thirds (+3)']
+];
+const GR_GEN_STEPV = GR_GEN_STEPS.map(x => x[0]);
+// nombre de tonalités distinctes atteintes avant de revenir au départ (12 pour un demi-ton, 6 pour un ton, 4 pour une tierce mineure, 3 pour une tierce majeure)
+const grGenMax = s => { let a = Math.abs(s), b = 12; while (b) { [a, b] = [b, a % b]; } return 12 / a; };
+function grCleanGen(o) {
+    o = o && typeof o === 'object' ? o : {};
+    const K = GR_GEN_KINDS.find(x => x.id === o.k) || GR_GEN_KINDS[0];
+    const s = GR_GEN_STEPV.includes(o.s) ? o.s : K.step;
+    const n = Number.isInteger(o.n) ? Math.max(1, Math.min(grGenMax(s), o.n)) : Math.min(K.n, grGenMax(s));
+    return { k: K.id, s, n, l: o.l === 1 ? 1 : 2, d: o.d === true };
+}
+GR.gen = grCleanGen(null);
+function grGenRoots(G, root) { return grRep(G.n, (_, i) => mod12(root + G.s * i)); }
+function grGenGrid(G0, root) {
+    const G = grCleanGen(G0), K = GR_GEN_KINDS.find(x => x.id === G.k) || GR_GEN_KINDS[0];
+    const cell = K.cell(G.l, G.d && K.dense), bars = [];
+    grGenRoots(G, root).forEach(r => cell.forEach(bar => bars.push(bar.map(([o, q]) => ({ r: mod12(r + o), q, s: null })))));
+    if (bars.length > 64) bars.length = 64;
+    const g = grNewGrid((tr(K.fr, K.en) + (G.n > 1 ? ` · ${G.n} ${tr('tonalités', 'keys')} (${G.s > 0 ? '+' : '−'}${Math.abs(G.s)})` : '')).slice(0, 60), '4/4', 1);
+    g.bars = bars.length; g.cells = bars;
+    g.key = G.n === 1 ? { r: mod12(root), m: K.k } : null;
+    return g;
+}
+function grGenHTML() {
+    const G = GR.gen, K = GR_GEN_KINDS.find(x => x.id === G.k) || GR_GEN_KINDS[0], max = grGenMax(G.s), n = Math.min(G.n, max);
+    const keys = grGenRoots({ s: G.s, n }, GR.tplRoot).map(grNote).join(' → ');
+    return `<div class="gr-gen">
+        <h3 class="gr-h3">${tr('Générateur d\'exercices', 'Exercise generator')}</h3>
+        <p class="gr-hint">${tr('Crée une suite d\'exercices dans plusieurs tonalités, à partir de la « Tonalité du modèle » ci-dessus. Tu peux ensuite modifier chaque accord, écouter la grille et jouer les gammes par-dessus.', 'Builds a series of exercises through several keys, starting from the “Template key” above. You can then edit each chord, play the chart and practise scales over it.')}</p>
+        <div class="gr-row">
+            ${grSelHTML('gr-gk', tr('Exercice', 'Exercise'), GR_GEN_KINDS.map(x => [x.id, tr(x.fr, x.en)]), G.k, 'gr-grow')}
+            ${grSelHTML('gr-gs', tr('Enchaînement des tonalités', 'Key movement'), GR_GEN_STEPS.map(x => [String(x[0]), tr(x[1], x[2])]), G.s)}
+            ${grSelHTML('gr-gn', tr('Nombre de tonalités', 'Number of keys'), grRep(max, (_, i) => [String(i + 1), String(i + 1)]), n)}
+            ${K.len ? grSelHTML('gr-gl', K.id === 'dom' ? tr('Mesures par accord', 'Bars per chord') : tr('Mesures sur le I', 'Bars on the I'), [['1', '1'], ['2', '2']], G.l) : ''}
+        </div>
+        ${K.dense ? `<div class="gr-row">${grChk('gr-gd', tr('II et V dans la même mesure', 'ii and V in the same bar'), G.d)}</div>` : ''}
+        <div class="gr-row gr-acts"><button type="button" class="gr-btn" data-act="gen">${tr('Générer l\'exercice', 'Generate exercise')}</button></div>
+        <p class="gr-hint">${tr('Tonalités', 'Keys')} : ${esc(keys)}</p></div>`;
+}
+// ---------- Import d'un lien iReal Pro (irealb://) : analyse sur l'appareil, rien n'est envoyé ----------
+// Format public d'iReal Pro : la grille est précédée de « 1r34LbKcu7 » et brouillée par segments de 50 caractères.
+// Seule la suite d'accords est reprise (pas de titre de morceau fourni par l'app, pas de répertoire embarqué) : l'utilisateur colle son propre lien.
+const GR_IR_MAGIC = '1r34LbKcu7';
+const GR_IR_ROOT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const GR_IR_METER = { '44': '4/4', '34': '3/4', '24': '2/4', '54': '5/4', '68': '6/8', '98': '9/8', '12': '12/8' };
+// qualités iReal Pro → identifiants de GR_QUAL ; les écritures absentes de cette table sont rapprochées et signalées
+const GR_IR_QEXACT = {
+    '': 'maj', '-': 'min', 'o': 'dim', '+': 'aug', 'sus': 'sus4', 'sus4': 'sus4', 'sus2': 'sus2', '6': '6', '-6': 'm6',
+    '7': '7', '-7': 'm7', '^7': 'maj7', 'h7': 'm7b5', 'h': 'm7b5', '-7b5': 'm7b5', 'o7': 'dim7', '-^7': 'mmaj7', '-^': 'mmaj7',
+    '9': '9', '-9': 'm9', '^9': 'maj9', '7b9': '7b9', '7#9': '7#9', '7#11': '7#11', '7b5': '7b5', '7#5': '7#5', '+7': '7#5',
+    '7sus': '7sus4', '7sus4': '7sus4', '7alt': '7alt', 'alt': '7alt', '13': '13', 'add9': 'add9', '^7#5': 'maj7#5', '^7#11': 'maj7#11'
+};
+function grIrHussle(s) {
+    const rev = x => x.split('').reverse().join('');
+    let r = '';
+    while (s.length > 50) {
+        const p = s.slice(0, 50); s = s.slice(50);
+        if (s.length < 2) { r += p; continue; }
+        r += rev(p.slice(45, 50)) + p.slice(5, 10) + rev(p.slice(26, 40)) + p.slice(24, 26) + rev(p.slice(10, 24)) + p.slice(40, 45) + rev(p.slice(0, 5));
+    }
+    return r + s;
+}
+function grIrPlain(payload) {
+    let t = payload.startsWith(GR_IR_MAGIC) ? payload.slice(GR_IR_MAGIC.length) : payload;
+    t = grIrHussle(t);
+    return t.split('XyQ').join('   ').split('LZ').join(' |').split('Kcl').join('| x');
+}
+function grIrField(x) { try { return decodeURIComponent(x); } catch (e) { return x; } }
+// texte collé (lien seul, page HTML, courriel) → { songs } ou { err }
+function grIrSongs(txt) {
+    txt = String(txt || '');
+    const m = /irealb:\/\/[^"<>]+/i.exec(txt);
+    if (!m) return { err: /irealbook:\/\//i.test(txt) ? 'old' : 'none' };
+    let raw = m[0];
+    if (txt[m.index - 1] === "'" && raw.indexOf("'") >= 0) raw = raw.slice(0, raw.indexOf("'")); // href='…' ; sinon l'apostrophe fait partie du titre
+    raw = raw.trim().slice(9);
+    if (/%[0-9A-Fa-f]{2}/.test(raw)) raw = raw.replace(/\s+/g, '');
+    // séparateurs « = » en clair (champs encodés un par un) ou eux-mêmes encodés (%3D) : les deux écritures sont acceptées
+    const songs = [], splitAll = (str, dec) => {
+        str.split('===').forEach(chunk => {
+            const p = chunk.split('='), k = p.findIndex(x => x.startsWith(GR_IR_MAGIC));
+            if (k < 4) return; // titre de liste de lecture, ou champ de grille introuvable
+            const f = dec ? p.map(grIrField) : p;
+            songs.push({ title: f[0].trim(), composer: (f[1] || '').trim(), style: (f[k - 3] || '').trim(), key: (f[k - 2] || '').trim(), plain: grIrPlain(f[k]) });
+        });
+    };
+    splitAll(raw, true);
+    if (!songs.length) splitAll(grIrField(raw), false);
+    return songs.length ? { songs: songs.slice(0, 200) } : { err: 'format' };
+}
+// écriture iReal d'une qualité d'accord → { q: identifiant, approx: vrai si rapprochée }
+function grIrQual(raw) {
+    let s = String(raw).replace(/maj/g, '^').replace(/^min/, '-').replace(/^m(?!a)/, '-').replace(/dim/g, 'o').replace(/aug/g, '+');
+    if (Object.prototype.hasOwnProperty.call(GR_IR_QEXACT, s)) return { q: GR_IR_QEXACT[s], approx: false, raw };
+    let q;
+    const alt = (s.match(/[#b]\d+/g) || []).length;
+    if (/^-/.test(s)) q = /\^/.test(s) ? 'mmaj7' : /b5/.test(s) ? 'm7b5' : /9|11|13/.test(s) ? 'm9' : /6/.test(s) ? 'm6' : /7/.test(s) ? 'm7' : 'min';
+    else if (/^h/.test(s)) q = 'm7b5';
+    else if (/^o/.test(s)) q = /7|9/.test(s) ? 'dim7' : 'dim';
+    else if (/^\^/.test(s)) q = /#11|b5/.test(s) ? 'maj7#11' : /#5/.test(s) ? 'maj7#5' : /9|13/.test(s) ? 'maj9' : 'maj7';
+    else if (/^\+/.test(s)) q = /7|9/.test(s) ? '7#5' : 'aug';
+    else if (/^sus/.test(s)) q = /7|9|13/.test(s) ? '7sus4' : /2/.test(s) ? 'sus2' : 'sus4';
+    else if (/sus/.test(s)) q = '7sus4';
+    else if (/alt/.test(s) || alt >= 2) q = '7alt';
+    else if (/#11/.test(s)) q = '7#11';
+    else if (/b9/.test(s)) q = '7b9';
+    else if (/#9/.test(s)) q = '7#9';
+    else if (/#5|b13/.test(s)) q = '7#5';
+    else if (/b5/.test(s)) q = '7b5';
+    else if (/^(69|6)/.test(s)) q = '6';
+    else if (/^13/.test(s)) q = '13';
+    else if (/^(9|11)/.test(s)) q = /^11/.test(s) ? '7sus4' : '9';
+    else if (/^7/.test(s)) q = '7';
+    else if (/^2/.test(s) || /^add/.test(s)) q = 'add9';
+    else q = 'maj';
+    return { q, approx: true, raw };
+}
+// chaîne iReal en clair → mesures écrites { ch, sr (début de reprise), er (fin de reprise), end (n° de fin) } et informations de simplification
+function grIrParse(plain) {
+    const s = String(plain).replace(/[\r\n\t]+/g, ' ');
+    const info = { ts: [], bass: 0, many: 0, nc: 0, navig: false, approx: {}, r2: 0 };
+    const bars = [], copy = ch => ch.map(c => ({ r: c.r, q: c.q }));
+    const fresh = () => ({ ch: [], x: false, r2: false, nc: false });
+    let cur = fresh(), pendSr = false, endNow = 0, i = 0;
+    const fin = er => {
+        const c = cur; cur = fresh();
+        if (c.r2 && bars.length >= 2) {
+            const a = bars[bars.length - 2], b = bars[bars.length - 1];
+            bars.push({ ch: copy(a.ch), sr: pendSr, er: false, end: endNow }, { ch: copy(b.ch), sr: false, er: !!er, end: endNow });
+            pendSr = false; info.r2++; return;
+        }
+        let ch = c.ch;
+        if (c.x && bars.length && !ch.length) ch = copy(bars[bars.length - 1].ch);
+        else if (!ch.length && c.nc && bars.length) { ch = copy(bars[bars.length - 1].ch.slice(-1)); info.nc++; }
+        if (!ch.length) { if (er && bars.length) bars[bars.length - 1].er = true; return; }
+        bars.push({ ch, sr: pendSr, er: !!er, end: endNow }); pendSr = false;
+    };
+    while (i < s.length) {
+        const c = s[i];
+        if (c === ' ' || c === ',') { i++; continue; }
+        if (c === 'T' && /^\d\d/.test(s.substr(i + 1, 2))) { info.ts.push(s.substr(i + 1, 2)); i += 3; continue; }
+        if (c === '*') { endNow = 0; i += 2; continue; }
+        if (c === 'N' && /\d/.test(s[i + 1] || '')) { endNow = Number(s[i + 1]); i += 2; continue; }
+        if (c === '<') { const j = s.indexOf('>', i), txt = j < 0 ? s.slice(i + 1) : s.slice(i + 1, j); if (/D\s*\.?\s*[SC]\b|\bal\b|coda|fine/i.test(txt)) info.navig = true; i = j < 0 ? s.length : j + 1; continue; }
+        if (c === 'Q' || c === 'S') { info.navig = true; i++; continue; }
+        if ('fUYslp'.includes(c)) { i++; continue; }
+        if (c === 'x') { cur.x = true; i++; continue; }
+        if (c === 'r') { cur.r2 = true; i++; continue; }
+        if (c === 'n') { cur.nc = true; i++; continue; }
+        if (c === 'W') { i++; if (s[i] === '/' && /[A-G]/.test(s[i + 1] || '')) { i += 2; if (/[#b]/.test(s[i] || '')) i++; } continue; }
+        if (c === '|' || c === '[') { fin(false); i++; continue; }
+        if (c === '{') { fin(false); pendSr = true; i++; continue; }
+        if (c === ']' || c === 'Z') { fin(false); endNow = 0; i++; continue; }
+        if (c === '}') { fin(true); endNow = 0; i++; continue; }
+        if (/[A-G]/.test(c)) {
+            let r = GR_IR_ROOT[c]; i++;
+            if (s[i] === '#') { r++; i++; } else if (s[i] === 'b') { r--; i++; }
+            r = ((r % 12) + 12) % 12;
+            let q = '';
+            while (i < s.length) {
+                const d = s[i];
+                if (/[-^+#0-9a-z]/.test(d)) { q += d; i++; }
+                else if (d === '(') {
+                    const j = s.indexOf(')', i), inner = s.slice(i + 1, j < 0 ? s.length : j);
+                    i = j < 0 ? s.length : j + 1;
+                    if (!/^[A-G]/.test(inner)) q += inner.replace(/[^-^+#0-9a-z]/g, ''); // (b9) fait partie de l'accord ; (Bb7) est un accord alternatif, ignoré
+                }
+                else if (d === '/') {
+                    if (/[A-G]/.test(s[i + 1] || '')) { i += 2; if (/[#b]/.test(s[i] || '')) i++; info.bass++; break; }
+                    i++;
+                }
+                else break;
+            }
+            const Q = grIrQual(q);
+            if (Q.approx) info.approx[q || '(vide)'] = Q.q;
+            cur.ch.push({ r, q: Q.q });
+            continue;
+        }
+        i++; // symbole inconnu : ignoré
+    }
+    fin(false);
+    return { bars, info };
+}
+// reprises { } et fins N1/N2 dépliées → suite de mesures (liste d'accords)
+function grIrUnfold(bars) {
+    const out = [], has3 = bars.some(b => b.end === 3);
+    let i = 0, start = 0, pass = 1, jumped = false, guard = 0;
+    while (i < bars.length && out.length < 600 && guard++ < 5000) {
+        const b = bars[i];
+        if (b.sr && !jumped) { start = i; pass = 1; }
+        jumped = false;
+        if (b.end && b.end !== pass) { i++; continue; }
+        out.push(b.ch);
+        if (b.er) {
+            if (pass < 2 || (has3 && pass < 3 && b.end === pass)) { pass++; i = start; jumped = true; continue; }
+            pass = 1;
+        } else if (b.end && !(bars[i + 1] && bars[i + 1].end)) pass = 1;
+        i++;
+    }
+    return out;
+}
+function grIrKey(k) {
+    const m = /^([A-G])([#b]?)(-?)$/.exec(String(k || '').trim());
+    if (!m) return null;
+    return { r: ((GR_IR_ROOT[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0)) % 12 + 12) % 12, m: m[3] ? 'min' : 'maj' };
+}
+// morceau → grille de l'app (+ compte rendu des simplifications) ; null si aucun accord lisible
+function grIrChart(song) {
+    const P = grIrParse(song.plain), info = P.info, written = P.bars.length;
+    let seq = grIrUnfold(P.bars);
+    if (!seq.length) return null;
+    const unfolded = seq.length, trunc = unfolded > 64;
+    if (trunc) seq = seq.slice(0, 64);
+    const cells = seq.map(ch => {
+        const u = [];
+        ch.forEach(x => { const l = u[u.length - 1]; if (!l || l.r !== x.r || l.q !== x.q) u.push(x); });
+        const c = u.length > 2 ? (info.many++, [u[0], u[Math.floor(u.length / 2)]]) : u;
+        return c.map(x => ({ r: x.r, q: x.q, s: null }));
+    });
+    const t = info.ts[0], meter = GR_IR_METER[t] || '4/4';
+    info.badMeter = t && !GR_IR_METER[t] ? t : '';
+    info.meterChange = info.ts.some(x => x !== t);
+    return { grid: { name: (song.title || 'iReal Pro').slice(0, 60), meter, bars: cells.length, cells, key: grIrKey(song.key) }, info, written, unfolded, trunc };
+}
+
+// compte rendu de l'import : chaque simplification est listée (texte rendu à l'affichage, donc suit la langue)
+function grIrRecap(res) {
+    const I = res.info, L = [];
+    if (res.unfolded !== res.written) L.push(tr(`Reprises et fins dépliées : ${res.written} mesures écrites, ${res.unfolded} jouées.`, `Repeats and endings unfolded: ${res.written} written bars, ${res.unfolded} played.`));
+    if (res.trunc) L.push(tr(`Grille limitée aux 64 premières mesures (le morceau en compte ${res.unfolded}).`, `Chart limited to the first 64 bars (the tune has ${res.unfolded}).`));
+    if (I.badMeter) L.push(tr(`Indication de mesure ${I.badMeter.split('').join('/')} non gérée : 4/4 utilisé.`, `Time signature ${I.badMeter.split('').join('/')} not supported: 4/4 used.`));
+    if (I.meterChange) L.push(tr('Changements de mesure en cours de morceau ignorés : la première indication est conservée.', 'Time-signature changes inside the tune are ignored: the first one is kept.'));
+    if (I.bass) L.push(tr(`${I.bass} accord(s) avec basse (type C/E) importé(s) sans la basse.`, `${I.bass} slash chord(s) (like C/E) imported without the bass note.`));
+    if (I.many) L.push(tr(`${I.many} mesure(s) avaient plus de 2 accords : 2 conservés.`, `${I.many} bar(s) had more than 2 chords: 2 kept.`));
+    if (I.nc) L.push(tr(`${I.nc} mesure(s) sans accord (N.C.) remplacée(s) par l'accord précédent.`, `${I.nc} no-chord (N.C.) bar(s) replaced by the previous chord.`));
+    const ap = Object.keys(I.approx);
+    if (ap.length) L.push(tr('Accords rapprochés du type le plus proche : ', 'Chords matched to the closest type: ') + ap.slice(0, 8).map(k => k + ' → ' + (GR_QBY[I.approx[k]].sym || 'maj')).join(', ') + (ap.length > 8 ? '…' : '') + '.');
+    if (I.navig) L.push(tr('Renvois (D.S., D.C., coda) non dépliés : à ajuster à la main.', 'Jumps (D.S., D.C., coda) are not unfolded: adjust by hand.'));
+    return L;
+}
+function grIrHTML() {
+    const I = GR.imp || {}, E = {
+        none: ['Aucun lien irealb:// trouvé dans ce texte.', 'No irealb:// link found in this text.'],
+        old: ['Les liens irealbook:// (ancien format) ne sont pas pris en charge : exporte depuis iReal Pro au format « iReal Pro » (irealb://).', 'irealbook:// links (old format) are not supported: export from iReal Pro in the “iReal Pro” format (irealb://).'],
+        format: ['Lien illisible : ce n\'est pas un export iReal Pro reconnu.', 'Unreadable link: not a recognised iReal Pro export.'],
+        empty: ['Aucun accord lisible dans ce morceau.', 'No readable chord in this tune.']
+    };
+    let out = '';
+    if (I.err && E[I.err]) out += `<p class="gr-hint">${esc(tr(E[I.err][0], E[I.err][1]))}</p>`;
+    if (I.songs && I.songs.length > 1) {
+        out += `<div class="gr-row">${grSelHTML('gr-isong', tr('Morceau du lien', 'Tune in the link'), I.songs.map((s, k) => [String(k), s.title + (s.composer ? ' · ' + s.composer : '')]), I.idx || 0, 'gr-grow')}
+            <button type="button" class="gr-btn" data-act="imp-go">${tr('Importer ce morceau', 'Import this tune')}</button></div>`;
+    }
+    if (I.res) {
+        const L = grIrRecap(I.res);
+        out += `<p class="gr-hint"><strong>${esc(I.res.grid.name)}</strong> : ${I.res.grid.bars} ${tr('mesures importées', 'bars imported')}${I.res.grid.key ? '' : ' (' + tr('tonalité non reconnue : analyse en degrés indisponible', 'key not recognised: Roman-numeral analysis unavailable') + ')'}.</p>`;
+        out += L.length ? `<ul class="gr-recap">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="gr-hint">${tr('Aucune simplification : la grille est fidèle au lien.', 'No simplification: the chart matches the link.')}</p>`;
+    }
+    return `<div class="gr-gen">
+        <h3 class="gr-h3">${tr('Importer un lien iReal Pro', 'Import an iReal Pro link')}</h3>
+        <p class="gr-hint">${tr('Colle un lien irealb:// (dans iReal Pro : Partager, format « iReal Pro », copier le lien). Seuls les accords sont repris ; l\'analyse se fait sur l\'appareil, rien n\'est envoyé. Les reprises sont dépliées, les basses (C/E) retirées, et un compte rendu liste chaque simplification.', 'Paste an irealb:// link (in iReal Pro: Share, “iReal Pro” format, copy the link). Only the chords are kept; the link is read on the device and nothing is sent. Repeats are unfolded, slash-chord basses (C/E) are dropped, and a report lists every simplification.')}</p>
+        <label class="gr-f"><span>${tr('Lien iReal Pro', 'iReal Pro link')}</span><textarea id="gr-itxt" class="gr-inp" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="irealb://…">${esc(GR.impTxt || '')}</textarea></label>
+        <div class="gr-row gr-acts"><button type="button" class="gr-btn" data-act="imp-ir">${tr('Analyser et importer', 'Analyze and import')}</button></div>
+        <div role="status" aria-live="polite">${out}</div></div>`;
+}
+function grIrApply(idx) {
+    const I = GR.imp, song = I && I.songs && I.songs[idx];
+    if (!song) return false;
+    const res = grIrChart(song), g = res ? grClean(res.grid) : null;
+    if (!g) { GR.imp = { err: 'empty', songs: I.songs, idx }; return false; }
+    if (GR.g.cells.some(bar => bar.some(s => s.r !== null)) && !window.confirm(tr('Remplacer la grille actuelle par « ' + g.name + ' » ? (Enregistre-la d\'abord si tu veux la garder.)', 'Replace the current chart with “' + g.name + '”? (Save it first if you want to keep it.)'))) return false;
+    stopAudio(); GR.g = g; GR.sel = { b: 0, i: 0 }; I.res = res; I.idx = idx; delete I.err;
+    GR.msg = tr('Grille importée : ', 'Chart imported: ') + g.bars + ' ' + tr('mesures', 'bars') + '.';
+    return true;
+}
+
 function grSetBars(n) {
     const g = GR.g; n = Math.max(1, Math.min(64, n));
     while (g.cells.length < n) g.cells.push([grBlank()]);
@@ -7556,7 +7873,7 @@ function grHear(r, q, sig) {
 }
 
 // ---------- Enregistrement ----------
-function grSave() { try { localStorage.setItem(GR_KEY, JSON.stringify({ g: GR.g, set: GR.set, sel: GR.sel, tplId: GR.tplId, tplRoot: GR.tplRoot })); } catch (e) { /* stockage indisponible */ } }
+function grSave() { try { localStorage.setItem(GR_KEY, JSON.stringify({ g: GR.g, set: GR.set, sel: GR.sel, tplId: GR.tplId, tplRoot: GR.tplRoot, gen: GR.gen })); } catch (e) { /* stockage indisponible */ } }
 function grSaveList() { try { localStorage.setItem(GR_SAVED, JSON.stringify(GR.saved)); } catch (e) { /* stockage indisponible */ } }
 function grCleanSet(s) {
     const d = GR.set, o = s && typeof s === 'object' ? s : {};
@@ -7584,6 +7901,7 @@ function grLoad() {
             if (raw.sel && Number.isInteger(raw.sel.b) && raw.sel.b >= 0) GR.sel = { b: raw.sel.b, i: raw.sel.i === 1 ? 1 : 0 };
             if (GR_TPL.some(t => t.id === raw.tplId)) GR.tplId = raw.tplId;
             if (Number.isInteger(raw.tplRoot) && raw.tplRoot >= 0 && raw.tplRoot < 12) GR.tplRoot = raw.tplRoot;
+            GR.gen = grCleanGen(raw.gen);
         }
     } catch (e) { cur = null; }
     GR.g = cur || grFromTemplate(GR_TPL[0], 0);
@@ -7747,6 +8065,8 @@ function grRenderSaved() {
             ${grSelHTML('gr-tplroot', tr('Tonalité du modèle', 'Template key'), roots, GR.tplRoot)}
             <button type="button" class="gr-btn" data-act="tpl">${tr('Créer la grille', 'Create chart')}</button>
         </div>
+        ${grGenHTML()}
+        ${grIrHTML()}
         <div class="gr-row gr-acts">
             <button type="button" class="gr-btn" data-act="save">${tr('Enregistrer cette grille', 'Save this chart')}</button>
             <button type="button" class="gr-btn" data-act="export">${tr('Exporter (JSON)', 'Export (JSON)')}</button>
@@ -7874,6 +8194,22 @@ function grOnClick(e) {
         if (used && !window.confirm(tr('Remplacer la grille actuelle par ce modèle ? (Enregistre-la d\'abord si tu veux la garder.)', 'Replace the current chart with this template? (Save it first if you want to keep it.)'))) return;
         stopAudio(); GR.g = grFromTemplate(t, GR.tplRoot); GR.sel = { b: 0, i: 0 }; parts = null; focus = '[data-act="tpl"]';
     }
+    else if (act === 'gen') {
+        const used = g.cells.some(bar => bar.some(s => s.r !== null));
+        if (used && !window.confirm(tr('Remplacer la grille actuelle par cet exercice ? (Enregistre-la d\'abord si tu veux la garder.)', 'Replace the current chart with this exercise? (Save it first if you want to keep it.)'))) return;
+        stopAudio(); GR.g = grGenGrid(GR.gen, GR.tplRoot); GR.sel = { b: 0, i: 0 }; parts = null; focus = '[data-act="gen"]';
+        GR.msg = tr('Exercice généré : ', 'Exercise generated: ') + GR.g.bars + ' ' + tr('mesures', 'bars') + '.';
+    }
+    else if (act === 'imp-ir' || act === 'imp-go') {
+        if (act === 'imp-ir') { const ta = grById('gr-itxt'); if (ta) GR.impTxt = ta.value.slice(0, 200000); const r = grIrSongs(GR.impTxt); GR.imp = r.err ? { err: r.err } : { songs: r.songs, res: null }; }
+        let done = false;
+        if (GR.imp && GR.imp.songs) {
+            let idx = 0;
+            if (act === 'imp-go') { const sel = grById('gr-isong'); idx = sel ? Math.max(0, Math.min(GR.imp.songs.length - 1, Number(sel.value) || 0)) : 0; }
+            if (act === 'imp-go' || GR.imp.songs.length === 1) done = grIrApply(idx);
+        }
+        parts = done ? null : ['saved'];
+    }
     else if (act === 'save') {
         const nm = g.name || tr('Ma grille', 'My chart'), copy = JSON.parse(JSON.stringify(g)); copy.name = nm; g.name = nm;
         const old = GR.saved.find(x => x.g.name === nm);
@@ -7929,7 +8265,13 @@ function grOnChange(e) {
     else if (id === 'gr-named') { S.named = t.checked; S.shown = 24; parts = ['compat']; }
     else if (id === 'gr-bpm') { const v = Math.round(Number(t.value)); S.bpm = Number.isFinite(v) ? Math.max(30, Math.min(240, v)) : S.bpm; t.value = S.bpm; if (GR.play) GR.play.base = S.bpm; grSave(); return; }
     else if (id === 'gr-tpl') { if (GR_TPL.some(x => x.id === t.value)) { GR.tplId = t.value; const tp = GR_TPL.find(x => x.id === t.value); if (tp.root !== undefined) GR.tplRoot = tp.root; } parts = ['saved']; }
-    else if (id === 'gr-tplroot') { GR.tplRoot = mod12(Number(t.value) || 0); grSave(); return; }
+    else if (id === 'gr-tplroot') { GR.tplRoot = mod12(Number(t.value) || 0); parts = ['saved']; }
+    else if (id === 'gr-gk') { const K = GR_GEN_KINDS.find(x => x.id === t.value); if (K) { GR.gen = grCleanGen({ k: K.id, s: K.step, n: K.n, l: GR.gen.l, d: GR.gen.d }); } parts = ['saved']; }
+    else if (id === 'gr-gs') { GR.gen = grCleanGen({ k: GR.gen.k, s: Number(t.value), n: GR.gen.n, l: GR.gen.l, d: GR.gen.d }); parts = ['saved']; }
+    else if (id === 'gr-gn') { GR.gen = grCleanGen({ k: GR.gen.k, s: GR.gen.s, n: Math.round(Number(t.value)), l: GR.gen.l, d: GR.gen.d }); parts = ['saved']; }
+    else if (id === 'gr-gl') { GR.gen.l = t.value === '1' ? 1 : 2; parts = ['saved']; }
+    else if (id === 'gr-gd') { GR.gen.d = t.checked; parts = ['saved']; }
+    else if (id === 'gr-itxt') { GR.impTxt = t.value.slice(0, 200000); return; }
     else if (id === 'gr-file') {
         const f = t.files && t.files[0]; if (!f) return;
         const rd = new FileReader();
@@ -7959,7 +8301,7 @@ function initGrids() {
 window.addEventListener('DOMContentLoaded', initGrids);
 
 // ===== v4.19 : réglages généraux (timbre d'écoute, piano allégé), sauvegarde, nouveautés, visite guidée =====
-const APP_KEY = 'yc-app', APP_VER = '4.22.1';
+const APP_KEY = 'yc-app', APP_VER = '4.24.0';
 const APP_TIMBRES = [['piano', 'Piano acoustique', 'Acoustic piano'], ['rhodes', 'Fender Rhodes', 'Fender Rhodes'], ['moog', 'Moog', 'Moog'], ['guitar', 'Guitare jazz', 'Jazz guitar'], ['harp', 'Harpe', 'Harp'], ['simple', 'Simple (léger)', 'Simple (light)']];
 const APP = { timbre: 'piano', lite: false, liteAuto: false, seen: '', tour: false, fresh: false };
 (function appLoad() {
@@ -8069,19 +8411,17 @@ function appRenderTools() {
 }
 
 // ---------- Nouveautés et visite guidée ----------
+const APP_NEWS24 = [
+    ['Import d\'un lien iReal Pro', 'iReal Pro link import', 'Dans les Grilles, colle un lien irealb:// (iReal Pro : Partager, format « iReal Pro ») : les accords deviennent une grille, reprises et fins dépliées, avec la liste des simplifications. L\'analyse se fait sur l\'appareil, rien n\'est envoyé.', 'In the Charts tab, paste an irealb:// link (iReal Pro: Share, “iReal Pro” format): the chords become a chart, with repeats and endings unfolded and a list of simplifications. The link is read on the device, nothing is sent.']
+];
+const APP_NEWS23 = [
+    ['Générateur d\'exercices dans les Grilles', 'Exercise generator in the Charts tab', 'Sous « Modèles », crée en un clic un II-V-I (majeur, mineur, substitution tritonique), un cycle de dominantes, un tour I-vi-ii-V ou le cycle de Coltrane dans 1 à 12 tonalités, par tons, demi-tons, quartes ou tierces. Deux modèles de plus : blues de jazz et rhythm changes.', 'Under “Templates”, build in one tap a ii-V-I (major, minor, tritone substitution), a dominant cycle, an I-vi-ii-V turnaround or the Coltrane cycle through 1 to 12 keys, by whole tones, semitones, fourths or thirds. Two more templates: jazz blues and rhythm changes.']
+];
 const APP_NEWS22 = [
     ['Liste des formes simplifiée', 'Simpler shape list', 'Une seule entrée par famille de rotations, le nom en premier. Les rotations (Altérée, Dorien, m7 ↔ 6…) s\'obtiennent avec ↻/↺ ou avec les puces sous le menu. Sur ordinateur et tablette, la « Bibliothèque de formes » montre chaque forme dessinée, avec son nom, ses intervalles et son code ; les formes rares restent dans le Catalogue.', 'One entry per family of rotations, name first. Rotations (Altered, Dorian, m7 ↔ 6…) come from ↻/↺ or from the chips under the menu. On computer and tablet, the “Shape library” shows each shape drawn, with its name, intervals and code; rare shapes stay in the Catalogue.'],
     ['Notation de Yamaguchi expliquée', 'Yamaguchi notation explained', 'Dans l\'onglet Introduction, un bouton ouvre l\'explication détaillée du code (nombre de notes, numéro, position, miroir, vecteur, S.L.T.) et le tableau de toutes les formes de 3 à 10 notes, avec chargement dans le simulateur.', 'In the Introduction tab, a button opens the detailed explanation of the code (number of notes, number, position, mirror, vector, S.L.T.) and the table of all shapes of 3 to 10 notes, with loading into the simulator.'],
     ['Repères de fonctions en couleur', 'Colour-coded functions', 'Deux options du simulateur, désactivées par défaut : « Aspect néon » et « Fonctions en couleur » (rond = tierce, losange = quinte, triangle = septième ; bleu = C1, vert = C2), sur le cadran comme sur le clavier.', 'Two simulator options, off by default: “Neon look” and “Colour-coded functions” (circle = third, diamond = fifth, triangle = seventh; blue = L1, green = L2), on the dial and on the keyboard.'],
     ['Les notes s\'allument quand elles sonnent', 'Notes light up as they sound', 'Gamme, accords, arpèges C1 ↔ C2 ou simple clic : la note jouée s\'illumine sur le cadran et sur le clavier, en même temps que le son.', 'Scale, chords, L1 ↔ L2 arpeggios or a simple click: the note being played lights up on the dial and on the keyboard, in time with the sound.']
-];
-const APP_NEWS21 = [
-    ['Sensibilité du micro', 'Microphone sensitivity', 'Dans les réglages du micro, « Haute » repère les sons très faibles : guitare acoustique, archtop ou électrique non branchée, posée près du téléphone. « Normale » reste idéale pour saxophone, trompette, piano ou une pièce animée.', 'In the microphone settings, “High” picks up very quiet sounds: acoustic, archtop or unplugged electric guitar close to the phone. “Normal” stays best for sax, trumpet, piano or a lively room.']
-];
-const APP_NEWS20 = [
-    ['Paires de triades dans les Grilles', 'Triad pairs in the charts', 'Pour chaque accord, l\'app calcule les paires de deux triades sans note commune qui tiennent dans sa gamme (par exemple Sol + La sur un Do♯ altéré). Écoute-les en arpèges sur l\'accord ou ouvre-les dans le simulateur.', 'For each chord, the app finds the pairs of two triads with no common note that fit its scale (for example G + A over C♯ altered). Hear them as arpeggios over the chord or open them in the simulator.'],
-    ['Simulateur : arpèges C1 ↔ C2', 'Simulator: L1 ↔ L2 arpeggios', 'Le bouton « ♫ Arpèges C1 ↔ C2 » alterne les deux couches en croches, avec un bourdon sur la note la plus grave choisie.', 'The “♫ Arpeggios L1 ↔ L2” button alternates the two layers in eighth notes, with a drone on the chosen lowest note.'],
-    ['Cerveau analytique : même paire, autres accords', 'Analytical brain: same pair, other chords', 'Quand C1 et C2 sont deux triades sans note commune, l\'analyse liste les accords sur lesquels cette même paire fonctionne, avec le rôle de chaque note.', 'When L1 and L2 are two triads with no common note, the analysis lists the chords this same pair works over, with the role of each note.']
 ];
 const APP_TOUR = [
     [null, 'Bienvenue', 'Welcome', 'Cadran Chromatique réunit la théorie, un simulateur, l\'entraînement de l\'oreille et des grilles d\'accords. Voici les 7 onglets en quelques secondes.', 'Chromatic Dial brings together theory, a simulator, ear training and chord charts. Here are the 7 tabs in a few seconds.'],
@@ -8091,7 +8431,7 @@ const APP_TOUR = [
     ['masterclass', '4. Modules de cours', '4. Course modules', 'Onze chapitres, de la révolution de Yamaguchi à Giant Steps.', 'Eleven chapters, from Yamaguchi\'s revolution to Giant Steps.'],
     ['catalogue', '5. Catalogue', '5. Catalogue', 'Toutes les formes de 1 à 12 notes, avec leur code de Yamaguchi.', 'Every shape from 1 to 12 notes, with its Yamaguchi code.'],
     ['training', '6. Entraînement', '6. Ear training', 'Reconnais les formes et les intervalles à l\'oreille, fais des dictées, accorde-toi. Le réglage « Timbre » en haut de page change le son d\'écoute.', 'Recognise shapes and intervals by ear, do dictations, tune up. The “Sound” setting at the top changes the listening sound.'],
-    ['grids', '7. Grilles d\'accords', '7. Chord charts', 'Compose une grille, vois les gammes de chaque accord et joue-la en accompagnement, avec mixage, tempo progressif, boucle de mesures et paires de triades à jouer par-dessus.', 'Build a chart, see the scales of each chord and play it as backing, with mixer, tempo trainer, bar loop and triad pairs to play over it.']
+    ['grids', '7. Grilles d\'accords', '7. Chord charts', 'Compose une grille, vois les gammes de chaque accord et joue-la en accompagnement, avec mixage, tempo progressif, boucle de mesures et paires de triades à jouer par-dessus. Un générateur crée des exercices (II-V-I, cycles) dans toutes les tonalités, et un lien iReal Pro collé devient une grille.', 'Build a chart, see the scales of each chord and play it as backing, with mixer, tempo trainer, bar loop and triad pairs to play over it. A generator builds exercises (ii-V-I, cycles) through all keys, and a pasted iReal Pro link becomes a chart.']
 ];
 const appModal = { kind: null, step: 0, back: null };
 function appCloseModal(done) {
@@ -8104,7 +8444,7 @@ function appCloseModal(done) {
 function appShowNews() {
     appCloseModal(false); appModal.kind = 'news'; appModal.back = document.activeElement;
     const m = document.createElement('div'); m.id = 'app-modal'; m.className = 'app-center'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'app-mt');
-    m.innerHTML = `<div class="app-card"><h2 id="app-mt">${tr('Nouveautés de la version', 'What\'s new in version')} 4.22</h2><ul>${APP_NEWS22.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.21</h3><ul>${APP_NEWS21.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.20</h3><ul>${APP_NEWS20.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><div class="app-nav"><button type="button" class="app-btn" data-app="tour">${tr('Voir la visite guidée', 'Take the guided tour')}</button><button type="button" class="app-btn app-pri" data-app="close" id="app-mfirst">${tr('Compris', 'Got it')}</button></div></div>`;
+    m.innerHTML = `<div class="app-card"><h2 id="app-mt">${tr('Nouveautés de la version', 'What\'s new in version')} 4.24</h2><ul>${APP_NEWS24.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.23</h3><ul>${APP_NEWS23.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><h3 class="app-h3">${tr('Version', 'Version')} 4.22</h3><ul>${APP_NEWS22.map(n => `<li><b>${esc(tr(n[0], n[1]))}</b> : ${esc(tr(n[2], n[3]))}</li>`).join('')}</ul><div class="app-nav"><button type="button" class="app-btn" data-app="tour">${tr('Voir la visite guidée', 'Take the guided tour')}</button><button type="button" class="app-btn app-pri" data-app="close" id="app-mfirst">${tr('Compris', 'Got it')}</button></div></div>`;
     document.body.appendChild(m); const f = document.getElementById('app-mfirst'); if (f) f.focus();
 }
 function appShowTour(step) {
