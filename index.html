@@ -7715,7 +7715,8 @@ function grSchedSlot(P, slot, t, spb) {
     if (st === 'swing') {
         const v = grVoice(P, s.r, vp), start = slot.start % P.pul, vol = Math.min(0.085, 0.3 / vp.length) * 1.1;
         let hit = false;
-        for (let j = 0; j < slot.beats; j++) if (grMarked(start + j, GR.set.comp)) { hit = true; grAcc('chord', v, t + j * spb, spb * 0.55, vol, 0.7, slot.b * 11 + slot.i * 5 + j); }
+        if (GR.set.comp === 'hold') { hit = true; grAcc('chord', v, t, dur * 0.97, Math.min(0.085, 0.3 / vp.length), 0.62, slot.b * 11 + slot.i * 5); }   // accord tenu : on entend sa couleur pendant toute sa durée
+        else for (let j = 0; j < slot.beats; j++) if (grMarked(start + j, GR.set.comp)) { hit = true; grAcc('chord', v, t + j * spb, spb * 0.55, vol, 0.7, slot.b * 11 + slot.i * 5 + j); }
         if (!hit) grAcc('chord', v, t, spb * 0.55, vol, 0.7, slot.b * 11 + slot.i * 5);   // aucun temps marqué dans ce créneau : l'accord est joué sur son premier temps
         grWalk(s.r, s.q, slot.beats, grNextRoot(P, slot)).forEach((m, j) => grAcc('bass', [m], t + j * spb, spb * 0.92, 0.26, 0.74));
     } else if (st !== 'bass') grAcc('chord', grVoice(P, s.r, vp), t, dur * 0.97, Math.min(0.085, 0.3 / vp.length), 0.62, slot.b * 11 + slot.i * 5);
@@ -7908,7 +7909,7 @@ function grCleanSet(s) {
         bpm, loop: typeof o.loop === 'boolean' ? o.loop : d.loop, count: typeof o.count === 'boolean' ? o.count : d.count,
         click: typeof o.click === 'boolean' ? o.click : d.click, written: typeof o.written === 'boolean' ? o.written : d.written,
         named: typeof o.named === 'boolean' ? o.named : d.named, no5: typeof o.no5 === 'boolean' ? o.no5 : d.no5,
-        style: ['pad', 'padbass', 'bass', 'swing'].includes(o.style) ? o.style : d.style, sound: GR_SOUNDS.some(x => x[0] === o.sound) ? o.sound : d.sound, comp: ['24', '13', 'all'].includes(o.comp) ? o.comp : d.comp, clickOn: ['all', '24', '13'].includes(o.clickOn) ? o.clickOn : d.clickOn, live: typeof o.live === 'boolean' ? o.live : d.live, over: ['off', 'up', 'down', 'updown', 'cell'].includes(o.over) ? o.over : d.over,
+        style: ['pad', 'padbass', 'bass', 'swing'].includes(o.style) ? o.style : d.style, sound: GR_SOUNDS.some(x => x[0] === o.sound) ? o.sound : d.sound, comp: ['24', '13', 'all', 'hold'].includes(o.comp) ? o.comp : d.comp, clickOn: ['all', '24', '13'].includes(o.clickOn) ? o.clickOn : d.clickOn, live: typeof o.live === 'boolean' ? o.live : d.live, over: ['off', 'up', 'down', 'updown', 'cell'].includes(o.over) ? o.over : d.over,
         perm: GR_PERMS.some(p => p.id === o.perm) ? o.perm : d.perm, order: ['fixed', 'rotate', 'smooth'].includes(o.order) ? o.order : d.order, rate: o.rate === 's' ? 's' : 'e',
         mode: o.mode === 'yam' ? 'yam' : 'notes', fn: [0, 5, 6, 7, 8].includes(o.fn) ? o.fn : 0, shown: 24,
         osound: GR_OSOUNDS.some(x => x[0] === o.osound) ? o.osound : d.osound,
@@ -7998,7 +7999,7 @@ function grRenderBar() {
         </div>
         <p class="gr-hint">${tr('Cellule du chapitre 7 : fondamentale, seconde, tierce et quinte (1-2-3-5) choisies selon la fonction de chaque note dans l\'accord (tierce majeure ou mineure selon l\'accord, quinte juste, b5 ou #5, seconde ou b9), en restant dans la gamme choisie. G1 à G4 : groupes selon la note de départ (fondamentale, seconde, tierce, quinte). « Même permutation partout » : l\'exercice du cours ; « Rotation » : une permutation du groupe par accord ; « Enchaînement fluide » : le motif dont la première note est la plus proche (un demi-ton ou un ton) de la dernière note du précédent.', 'Chapter 7 cell: root, second, third and fifth (1-2-3-5) chosen by their function in each chord (third major or minor as the chord requires, perfect, b5 or #5 fifth, second or b9) while staying inside the chosen scale. G1 to G4: groups by starting note (root, second, third, fifth). "Same permutation everywhere": the course exercise; "Rotate": one permutation of the group per chord; "Smooth linking": the pattern whose first note is closest (a half or whole step) to the last note of the previous one.')}</p>` : ''}
         <div class="gr-row">
-            ${S.style === 'swing' ? grSelHTML('gr-comp', tr('Accords marqués sur', 'Chords played on'), [['24', tr('Temps 2 et 4 (jazz)', 'Beats 2 and 4 (jazz)')], ['13', tr('Temps 1 et 3', 'Beats 1 and 3')], ['all', tr('Tous les temps', 'Every beat')]], S.comp) : ''}
+            ${S.style === 'swing' ? grSelHTML('gr-comp', tr('Accords marqués sur', 'Chords played on'), [['24', tr('Temps 2 et 4 (jazz)', 'Beats 2 and 4 (jazz)')], ['13', tr('Temps 1 et 3', 'Beats 1 and 3')], ['all', tr('Tous les temps', 'Every beat')], ['hold', tr('Accord tenu (sustain)', 'Held chord (sustain)')]], S.comp) : ''}
             ${S.click ? grSelHTML('gr-clickon', tr('Métronome sur', 'Metronome on'), [['all', tr('Tous les temps', 'Every beat')], ['24', tr('Temps 2 et 4 (jazz)', 'Beats 2 and 4 (jazz)')], ['13', tr('Temps 1 et 3', 'Beats 1 and 3')]], S.clickOn) : ''}
         </div>
         <div class="gr-row">
@@ -8277,7 +8278,7 @@ function grOnChange(e) {
     else if (id === 'gr-q') { grApplyChord(undefined, GR_QBY[t.value] ? t.value : 'maj7'); parts = ['cells', 'edit', 'compat']; }
     else if (id === 'gr-style') { S.style = ['pad', 'padbass', 'bass', 'swing'].includes(t.value) ? t.value : 'padbass'; parts = ['bar']; }
     else if (id === 'gr-sound') { S.sound = GR_SOUNDS.some(x => x[0] === t.value) ? t.value : 'piano'; parts = []; }
-    else if (id === 'gr-comp') { S.comp = ['24', '13', 'all'].includes(t.value) ? t.value : '24'; parts = []; }
+    else if (id === 'gr-comp') { S.comp = ['24', '13', 'all', 'hold'].includes(t.value) ? t.value : '24'; parts = []; }
     else if (id === 'gr-clickon') { S.clickOn = ['all', '24', '13'].includes(t.value) ? t.value : 'all'; parts = []; }
     else if (id === 'gr-live-c') { S.live = t.checked; GR.liveKey = null; parts = []; }
     else if (id === 'gr-over') { S.over = ['off', 'up', 'down', 'updown', 'cell'].includes(t.value) ? t.value : 'off'; GR.liveKey = null; parts = ['bar', 'compat']; }
