@@ -7210,13 +7210,18 @@ function grIrSongs(txt) {
     let raw = m[0];
     if (txt[m.index - 1] === "'" && raw.indexOf("'") >= 0) raw = raw.slice(0, raw.indexOf("'")); // href='…' ; sinon l'apostrophe fait partie du titre
     raw = raw.trim().slice(9);
-    if (/%[0-9A-Fa-f]{2}/.test(raw)) raw = raw.replace(/[\r\n]+/g, '');
+    const encd = /%[0-9A-Fa-f]{2}/.test(raw);
+    if (encd) {   // lien encodé : un export iReal ne contient jamais d'espace. Retour à la ligne + texte avec espaces = signature (« Partagé depuis iReal Pro ») : coupé ; sinon lien replié par un client de messagerie : recollé
+        const ls = raw.split(/\r?\n/); raw = ls[0];
+        for (let i = 1; i < ls.length; i++) { const ln = ls[i].trim(); if (!ln || /\s/.test(ln)) break; raw += ln; }
+    }
     // séparateurs « = » en clair (champs encodés un par un) ou eux-mêmes encodés (%3D) : les deux écritures sont acceptées
     const songs = [], splitAll = (str, dec) => {
         str.split('===').forEach(chunk => {
             const p = chunk.split('='), k = p.findIndex(x => x.startsWith(GR_IR_MAGIC));
             if (k < 4) return; // titre de liste de lecture, ou champ de grille introuvable
             const f = dec ? p.map(grIrField) : p;
+            if (dec && encd) f[k] = grIrField(p[k].split(/\s/)[0]);   // champ de grille encodé : jamais d'espace, tout ce qui suit (texte collé après le lien) est ignoré
             songs.push({ title: f[0].trim(), composer: (f[1] || '').trim(), style: (f[k - 3] || '').trim(), key: (f[k - 2] || '').trim(), plain: grIrPlain(f[k]) });
         });
     };
